@@ -1,21 +1,60 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { employeeService } from "../services/employeeService";
+import { useToastMutation } from "@/hooks/useToastMutation";
 
-const KEY = ["employees"];
-
-export const useEmployees = ({ page = 0, size = 25, q = ""} = {}) => {
-  return useQuery({
-    queryKey: [...KEY, { page, size, q }],
-    queryFn: () => employeeService.getAll({ page, size, q}),
-    placeholderData: keepPreviousData,
-  });
+export const employeeKeys = {
+  all: ["employees"],
+  list: (params) => ["employees", "list", params],
+  detail: (id) => ["employees", "detail", id],
 };
 
-export const useEmployee = (id) => {
-  return useQuery({
-    queryKey: [...KEY, id],
+export const useEmployees = ({ page = 0, size = 25, q = "" } = {}) =>
+  useQuery({
+    queryKey: employeeKeys.list({ page, size, q }),
+    queryFn: () => employeeService.getAll({ page, size, q }),
+    placeholderData: keepPreviousData,
+  });
+
+export const useEmployee = (id) =>
+  useQuery({
+    queryKey: employeeKeys.detail(id),
     queryFn: () => employeeService.getById(id),
     enabled: !!id,
     retry: false,
   });
-};
+
+export const useCreateEmployee = () =>
+  useToastMutation({
+    mutationFn: (body) => employeeService.create(body),
+    invalidateKeys: [employeeKeys.all],
+    messages: {
+      loading: "Adding employee…",
+      success: "Successfully added employee",
+      error: "Failed to add employee",
+    },
+  });
+
+export const useUpdateEmployee = (id) =>
+  useToastMutation({
+    mutationFn: (body) => employeeService.update(id, body),
+    invalidateKeys: [employeeKeys.all],
+    messages: {
+      loading: "Saving changes…",
+      success: "Successfully updated employee",
+      error: "Failed to update employee",
+    },
+  });
+
+
+// SEARCH FUNCTION
+export function useEmployeeSearch(q) {
+  const { data, isPending } = useEmployees({ page: 0, size: 20, q });
+  return {
+    isPending,
+    items: (data?.content ?? []).map((e) => ({
+      id: e.id,
+      title: e.name,
+      sub: [e.employeeNumber, e.department].filter(Boolean).join(" · "),
+    })),
+  };
+}

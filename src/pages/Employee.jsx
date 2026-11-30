@@ -4,7 +4,7 @@ import { usePagination } from "../hooks/usePagination";
 import { useSelection } from "../hooks/useSelection";
 import { useQueryParams } from "../hooks/useQueryParams";
 import { useEmployees } from "../hooks/useEmployees";
-import EmployeeList from "../components/employee/EmployeeList";
+import EmployeeTable from "../components/employee/EmployeeTable";
 import { useLocation, useNavigate } from "react-router";
 import CoeInput from "@/components/layout/CoeInput";
 
@@ -67,8 +67,8 @@ function Employee() {
         onPreviewCoe={() => selectedEmployee && openCoe(selectedEmployee)}
       />
 
-      <div className="mx-auto max-w-6xl space-y-4 pt-6">
-        <EmployeeList
+      <div className="mt-16.5">
+        <EmployeeTable
           items={visible}
           isPending={isPending}
           isError={isError}

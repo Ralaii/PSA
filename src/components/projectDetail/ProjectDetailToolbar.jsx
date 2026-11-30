@@ -1,10 +1,12 @@
 import { useNavigate, useLocation } from "react-router";
 import { BsArrowLeft } from "react-icons/bs";
-import { FileDown, Users, Pencil } from "lucide-react";
+import { FileDown, Users, UserPlus, Pencil } from "lucide-react";
 import { Toolbar, ToolButton } from "../ui/Toolbar";
 import ActionButton from "../ui/ActionButton";
+import { HiUserRemove } from "react-icons/hi";
 
-function ProjectDetailToolbar({ onExport, onManageTeam, onEdit }) {
+
+function ProjectDetailToolbar({ onExport, onManageTeam, onAddMember, onEdit, onRemoveMember }) {
   const navigate = useNavigate();
   const { search } = useLocation();
 
@@ -22,6 +24,8 @@ function ProjectDetailToolbar({ onExport, onManageTeam, onEdit }) {
 
           <ActionButton icon={FileDown} label="Export Report" onClick={onExport} />
           <ActionButton icon={Users} label="Manage Team" onClick={onManageTeam} />
+          <ActionButton icon={UserPlus} label="Add Member" onClick={onAddMember} />
+          <ActionButton icon={HiUserRemove} label="Remove Member" onClick={onRemoveMember}/>
         </>
       }
       right={

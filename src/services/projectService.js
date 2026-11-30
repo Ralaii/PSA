@@ -14,8 +14,27 @@ export const projectService = {
       })
       .then((r) => r.data),
 
-  getById: (id) => api.get(`/api/project/${id}`).then((r) => r.data),
+  getById: (id) =>
+    api.get(`/api/project/${id}`)
+      .then((r) => r.data),
 
   search: (q) =>
-    api.get("/api/project/search", { params: { q } }).then((r) => r.data),
+    api.get("/api/project/search", { params: { q } })
+      .then((r) => r.data),
+
+  create: (body) =>
+    api.post("/api/project/new", body)
+      .then((r) => r.data),
+
+  addMember: (projectId, body) =>
+    api.post(`/api/project/${projectId}/members`, body)
+      .then((r) => r.data),
+
+  updateMember: (projectId, assignmentId, body) =>
+    api.patch(`/api/project/${projectId}/members/${assignmentId}`, body)
+      .then((r) => r.data),
+
+  updateProject: (id, body) =>
+    api.patch(`api/project/${id}`, body)
+      .then((r) => r.data)
 };
