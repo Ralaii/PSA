@@ -3,17 +3,32 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname.startsWith('/api/')) {
-      const target = new URL(url.pathname + url.search, env.BACKEND_URL);
-      const headers = new Headers(request.headers);
-      headers.delete('Origin');
-      headers.delete('Referer');
+      if (!env.BACKEND_URL) {
+        console.error('BACKEND_URL is missing from env');
+        return new Response('Proxy misconfigured: BACKEND_URL is not set', { status: 500 });
+      }
 
-      return fetch(new Request(target, {
-        method: request.method,
-        headers,
-        body: request.body,
-        redirect: 'manual',
-      }));
+      try {
+        const target = new URL(url.pathname + url.search, env.BACKEND_URL);
+        const headers = new Headers(request.headers);
+        headers.delete('Origin');
+        headers.delete('Referer');
+
+        console.log(`proxy ${request.method} ${url.pathname} -> ${target.host}`);
+
+        const res = await fetch(new Request(target, {
+          method: request.method,
+          headers,
+          body: request.body,
+          redirect: 'manual',
+        }));
+
+        console.log(`backend responded ${res.status} for ${url.pathname}`);
+        return res;
+      } catch (err) {
+        console.error('proxy error:', err && err.message ? err.message : String(err));
+        return new Response('Proxy error: could not reach the backend', { status: 502 });
+      }
     }
 
     return env.ASSETS.fetch(request);
