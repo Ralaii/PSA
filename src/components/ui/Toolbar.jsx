@@ -47,14 +47,16 @@ export function Toolbar({ left, right }) {
   return (
     <div
       ref={barRef}
-      className={`sticky -top-3 z-10 -mx-3 -mt-6 flex h-14 items-center justify-between gap-2 pr-2 pl-5 transition-colors sm:-top-6 sm:-mx-6 sm:-mt-6 ${
+      className={`@container sticky -top-3 z-10 -mx-3 -mt-6 flex h-14 items-center justify-between gap-2 pr-2 pl-5 transition-colors sm:-top-6 sm:-mx-6 sm:-mt-6 ${
         stuck
           ? "border-b border-zinc-200/60 bg-zinc-100/70 backdrop-blur-md dark:border-zinc-800/60 dark:bg-zinc-900/70"
           : "bg-zinc-100 dark:bg-zinc-900"
       }`}
     >
-      <div className="flex items-center gap-4">{left}</div>
-      <div className="flex items-center gap-2">{right}</div>
+      <div className="flex min-w-0 items-center gap-2 overflow-x-auto sm:gap-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-0.5">
+        {left}
+      </div>
+      <div className="flex shrink-0 items-center gap-2 mr-4">{right}</div>
     </div>
   );
 }

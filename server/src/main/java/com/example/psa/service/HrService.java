@@ -4,6 +4,7 @@ import com.example.psa.dto.pdf.CoeModel;
 import com.example.psa.dto.pdf.CoeProjectLine;
 import com.example.psa.dto.pdf.CoeRequest;
 import com.example.psa.dto.request.AddProjectMemberRequest;
+import com.example.psa.dto.request.EndProjectMemberRequest;
 import com.example.psa.entity.Employee;
 import com.example.psa.entity.Project;
 import com.example.psa.entity.ProjectAssignment;
@@ -11,11 +12,14 @@ import com.example.psa.pdf.CoeLogoResolver;
 import com.example.psa.pdf.PdfRenderer;
 import com.example.psa.repository.EmployeeRepository;
 import com.example.psa.repository.HrRepository;
+import com.example.psa.repository.ProjectAssignmentRepository;
 import com.example.psa.repository.ProjectRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -30,6 +34,7 @@ public class HrService {
     private final PdfRenderer pdfRenderer;
     private final CoeLogoResolver logoResolver;
     private final ProjectRepository projectRepository;
+    private final ProjectAssignmentRepository projectAssignmentRepository;
 
 //  ADD PROJECT MEMBER TO AN EXISTING PROJECT
     @Transactional
@@ -41,6 +46,10 @@ public class HrService {
         LocalDate startDate = request.startDate() == null
                 ? LocalDate.now()
                 : request.startDate();
+
+        if (request.endDate() != null && request.endDate().isBefore(startDate)) {
+            throw new IllegalArgumentException("End date is before start date");
+        }
 
         Optional<Employee> employeeOpt = employeeRepository.findById(request.employeeId());
         Optional<Project> projectOpt = projectRepository.findById(projectId);
@@ -59,6 +68,23 @@ public class HrService {
         hrRepository.save(pa);
     }
 
+//  REMOVE PROJECT MEMBER
+    @Transactional
+    public void removeProjectMember(UUID projectId, UUID assignmentId, EndProjectMemberRequest request) {
+        ProjectAssignment pa = projectAssignmentRepository.findByIdAndProjectId(assignmentId, projectId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Project assignment not found: " + assignmentId
+                ));
+
+        LocalDate endDate = request.endDate();
+
+        if (endDate.isBefore(pa.getStartDate())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "End date is before start date");
+        }
+        pa.setEndDate(endDate);
+    }
+
+//  GENERATE COE
     @Transactional(readOnly = true)
     public byte[] generateCoePdf(String employeeNumber, CoeRequest request) {
         Employee emp = employeeRepository.findByEmployeeNumber(employeeNumber)

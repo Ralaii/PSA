@@ -3,7 +3,7 @@ import { Toolbar, ToolButton } from "../ui/Toolbar";
 import ActionButton from "../ui/ActionButton";
 import { Plus } from "lucide-react";
 
-function ProjectToolbar({ pager, onPrev, onNext, disabled = false }) {
+function ProjectToolbar({ pager, onPrev, onNext, disabled = false, onAddProject }) {
   return (
     <Toolbar
       right={
@@ -12,7 +12,9 @@ function ProjectToolbar({ pager, onPrev, onNext, disabled = false }) {
           <ActionButton 
             icon={Plus} 
             label="Add New Project"
+            onClick={onAddProject}
           />
+
             <span className="hidden px-2 text-xs text-zinc-500 sm:inline">
               {pager.rangeStart} - {pager.end} of {pager.total}
             </span>

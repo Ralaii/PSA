@@ -1,12 +1,8 @@
-import { Eye } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  BsPencil,
-  BsInfoCircle,
   BsThreeDotsVertical,
 } from "react-icons/bs";
-import { IoMdDownload } from "react-icons/io";
 
 const MENU_HEIGHT = 130;
 

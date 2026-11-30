@@ -6,5 +6,5 @@ export function todayISO() {
 }
 
 export function isFormerMember(member, today = todayISO()) {
-  return !!member.endDate && member.endDate < today;
+  return !!member.endDate && member.endDate <= today;
 }

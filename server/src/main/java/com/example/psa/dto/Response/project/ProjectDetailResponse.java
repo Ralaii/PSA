@@ -10,6 +10,7 @@ import java.util.UUID;
 public record ProjectDetailResponse(
         UUID id,
         String name,
+        String projectNumber,
         String description,
         ProjectStatus status,
         LocalDate startDate,
@@ -18,7 +19,7 @@ public record ProjectDetailResponse(
 ) {
     public static ProjectDetailResponse from(Project proj, List<ProjectMemberResponse> members) {
         return new ProjectDetailResponse(
-                proj.getId(), proj.getName(), proj.getDescription(),
+                proj.getId(), proj.getName(), proj.getProjectNumber(), proj.getDescription(),
                 proj.getStatus(), proj.getStartDate(), proj.getEndDate(),
                 members
         );

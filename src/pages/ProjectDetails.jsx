@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import ProjectDetailToolbar from "../components/projectDetail/ProjectDetailToolbar";
 import ProjectHeaderSection from "../components/projectDetail/ProjectHeaderSection";
 import ProjectGeneralContent from "../components/projectDetail/ProjectGeneralContent";
 import ProjectTeamContent from "../components/projectDetail/ProjectTeamContent";
 import AddProjectMemberModal from "../components/projectDetail/AddProjectMemberModal";
+import RemoveProjectMemberModal from "../components/projectDetail/RemoveProjectMemberModal";
+import EditProjectDetailsModal from "../components/projectDetail/EditProjectDetailsModal";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useProject } from "@/hooks/useProject";
 import { isFormerMember } from "@/utils/project";
@@ -19,8 +21,10 @@ const triggerClass = [
 
 function ProjectDetails() {
   const [addOpen, setAddOpen] = useState(false);
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+
   const { id } = useParams();
-  const navigate = useNavigate();
   const { data: project, isPending, isError } = useProject(id);
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -58,14 +62,14 @@ function ProjectDetails() {
       content: <ProjectTeamContent members={members} />,
     },
   ];
-
   return (
     <>
       <ProjectDetailToolbar
         onExport={() => {}}
         onManageTeam={() => handleTabChange("team")}
         onAddMember={() => setAddOpen(true)}
-        onEdit={() => navigate(`/project/${id}/edit`)}
+        onRemoveMember={() => setRemoveOpen(true)}
+        onEdit={() => setEditOpen(true)}
       />
 
       <div className="mx-4 mt-4">
@@ -103,6 +107,19 @@ function ProjectDetails() {
           projectId={project.id}
           excludeIds={currentIds}
           onClose={() => setAddOpen(false)}
+        />
+      )}
+      {removeOpen && (
+        <RemoveProjectMemberModal
+          projectId={project.id}
+          members={currentMembers}
+          onClose={() => setRemoveOpen(false)}
+        />
+      )}
+      {editOpen && (
+        <EditProjectDetailsModal
+          project={project}
+          onClose={() => setEditOpen(false)}
         />
       )}
     </>

@@ -3,7 +3,7 @@ import EmployeeRow from "./EmployeeRow";
 const th =
   "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400";
 
-function EmployeeList({
+function EmployeeTable({
   items,
   isPending,
   isError,
@@ -27,8 +27,8 @@ function EmployeeList({
 
   return (
     <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <table className="w-full min-w-3xl border-collapse">
-        <thead className="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800">
+      <table className="w-full min-w-[640px] text-left text-sm">
+        <thead className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-muted-foreground dark:border-zinc-700 dark:bg-zinc-800">
           <tr>
             <th></th>
             <th className={th}>Employee No.</th>
@@ -61,4 +61,4 @@ function EmployeeList({
   );
 }
 
-export default EmployeeList;
+export default EmployeeTable;

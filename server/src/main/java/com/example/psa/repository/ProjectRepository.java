@@ -12,13 +12,11 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 public interface ProjectRepository extends JpaRepository<Project, UUID> {
-    public Optional<Project> findByIdOrderByStatusAsc(UUID id);
-    public Optional<Project> findByIdOrderByStatusDesc(UUID id);
-    public Optional<Project> findByName(String name);
+
+    boolean existsByProjectNumber(String projectNumber);
 
     @Query(value = """
     select new com.example.psa.dto.response.project.ProjectListResponse(

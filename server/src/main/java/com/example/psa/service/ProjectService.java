@@ -1,11 +1,14 @@
 package com.example.psa.service;
 
+import com.example.psa.dto.request.AddProjectRequest;
+import com.example.psa.dto.request.UpdateProjectRequest;
 import com.example.psa.dto.response.common.PageResponse;
 import com.example.psa.dto.response.project.*;
 import com.example.psa.dto.response.search.ProjectSearchResponse;
 import com.example.psa.entity.Project;
 import com.example.psa.enums.ProjectStatus;
 import com.example.psa.repository.ProjectRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -18,6 +21,7 @@ import tools.jackson.core.type.TypeReference;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -25,6 +29,47 @@ import java.util.UUID;
 public class ProjectService {
     private final ProjectRepository projectRepository;
     private final RedisCache redisCache;
+
+//  UPDATE PROJECT
+    @Transactional
+    public void updateProject(UUID projectId, UpdateProjectRequest request) {
+        Project project =  projectRepository.findById(projectId)
+                .orElseThrow(() -> new EntityNotFoundException("Project not found"));
+
+        if (request.endDate() != null && request.startDate() != null
+        && request.endDate().isBefore(request.startDate())) {
+            throw new IllegalArgumentException("End date can't be before start date");
+        }
+
+        boolean unchanged =
+                Objects.equals(project.getStatus(), request.status())
+                && Objects.equals(project.getDescription(), request.description())
+                && Objects.equals(project.getStartDate(), request.startDate())
+                && Objects.equals(project.getEndDate(), request.endDate());
+
+        if (unchanged) {
+            return;
+        }
+
+        request.applyTo(project);
+        projectRepository.save(project);
+    }
+
+//  ADD PROJECT
+    @Transactional
+    public void addProject(AddProjectRequest request) {
+        String projectNum = request.projectNumber().trim();
+
+        if (projectRepository.existsByProjectNumber(projectNum)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Project number already exists");
+        }
+
+        if (request.endDate() != null && request.endDate().isBefore(request.startDate())) {
+            throw new IllegalArgumentException("End date can't be before start date");
+        }
+        Project project = request.toEntity();
+        projectRepository.save(project);
+    }
 
 //  FETCH PROJECT DETAILS
     public ProjectDetailResponse getProjectDetail(UUID id) {

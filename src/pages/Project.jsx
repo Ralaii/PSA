@@ -6,11 +6,13 @@ import { usePagination } from "@/hooks/usePagination";
 import { useProjects } from "@/hooks/useProject";
 import { STATUS_TABS } from "@/config/projectStatus";
 import { useQueryParams } from "@/hooks/useQueryParams";
+import AddProjectModal from "@/components/project/AddProjectModal";
 
 const PAGE_SIZE = 25;
 const FILTER_DEFAULTS = { q: "" }
 
 function Project() {
+  const [addOpen, setAddOpen] = useState(false)
   const { values, resetKey } = useQueryParams(FILTER_DEFAULTS);
   const [page, setPage] = useState(0);
   const [tab, setTab] = useState("ALL");
@@ -42,6 +44,7 @@ function Project() {
         pager={pager}
         onPrev={pager.prev}
         onNext={pager.next}
+        onAddProject={() => setAddOpen(true)}
         disabled={isPlaceholderData}
       />
 
@@ -49,7 +52,7 @@ function Project() {
         <div className="overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <TabsList variant="line" className="w-max min-w-full justify-start">
             {STATUS_TABS.map((t) => (
-              <TabsTrigger key={t.value} value={t.value} className="flex-none px-3">
+              <TabsTrigger key={t.value} value={t.value} className="flex-none px-3 cursor-pointer">
                 {t.label}
 
                 <span className="text-xs text-muted-foreground">
@@ -68,6 +71,13 @@ function Project() {
           </TabsContent>
         ))}
       </Tabs>
+      {
+        addOpen && (
+          <AddProjectModal
+            onClose={() => setAddOpen(false)}
+          />
+        )
+      }
     </>
   );
 }
