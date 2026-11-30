@@ -1,0 +1,9 @@
+target
+.idea
+.mvn
+.git
+.env
+*.iml
+*.log
+HELP.md
+compose.yaml
