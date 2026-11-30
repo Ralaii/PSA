@@ -35,6 +35,6 @@ export const projectService = {
       .then((r) => r.data),
 
   updateProject: (id, body) =>
-    api.patch(`api/project/${id}`, body)
+    api.patch(`/api/project/${id}`, body)
       .then((r) => r.data)
 };
