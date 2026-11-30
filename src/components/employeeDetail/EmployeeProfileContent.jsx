@@ -1,5 +1,5 @@
 import { formatDate, formatEnum } from "@/lib/format";
-import Field from "../ui/field";
+import Field from "../ui/Field";
 
 function EmployeeProfileContent({ employee }) {
   return (
