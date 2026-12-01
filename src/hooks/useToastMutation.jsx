@@ -27,8 +27,12 @@ export function useToastMutation({
 
       return promise;
     },
-    onSuccess: (data, variables, context) => {
-      invalidateKeys.forEach((queryKey) => qc.invalidateQueries({ queryKey }));
+    onSuccess: async (data, variables, context) => {
+      await Promise.all(
+        invalidateKeys.map((key) => 
+          qc.invalidateQueries({ queryKey: key, refetchType: "all" })
+        )
+      )
       return onSuccess?.(data, variables, context);
     },
   })

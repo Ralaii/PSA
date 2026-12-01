@@ -37,7 +37,12 @@ function Project() {
   return Object.fromEntries(
     (data?.counts ?? []).map(({ status, count }) => [status, count])
   );
-}, [data?.counts]);
+  }, [data?.counts]);
+
+  const allCount = useMemo(
+    () => (data?.counts ?? []).reduce((sum, c) => sum + c.count, 0),
+    [data?.counts]
+  );
   return (
     <>
       <ProjectToolbar
@@ -56,9 +61,7 @@ function Project() {
                 {t.label}
 
                 <span className="text-xs text-muted-foreground">
-                  {t.value === "ALL"
-                    ? data?.projects?.totalElements ?? 0
-                    : statusCounts[t.value] ?? 0}
+                  {t.value === "ALL" ? allCount : statusCounts[t.value] ?? 0}
                 </span>
               </TabsTrigger>
             ))}

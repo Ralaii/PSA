@@ -6,6 +6,8 @@ import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
@@ -46,7 +48,26 @@ public class RedisCache {
         return freshData;
     }
 
-    public void evictAll(String cacheName) {
+    public void evictAllAfterCommit(String... cacheNames) {
+        Runnable evict = () -> {
+            for (String cacheName : cacheNames) {
+                evictAll(cacheName);
+            }
+        };
+
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    evict.run();
+                }
+            });
+        } else {
+            evict.run();
+        }
+    }
+
+    private void evictAll(String cacheName) {
         try {
             List<String> keys = new ArrayList<>();
             ScanOptions options = ScanOptions.scanOptions()
@@ -63,4 +84,6 @@ public class RedisCache {
             errorHandler.handleManualError("EVICT", new RuntimeException(e), cacheName, "*");
         }
     }
+
+
 }
