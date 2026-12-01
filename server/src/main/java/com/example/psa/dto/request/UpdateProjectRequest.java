@@ -2,12 +2,15 @@ package com.example.psa.dto.request;
 
 import com.example.psa.entity.Project;
 import com.example.psa.enums.ProjectStatus;
+import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record UpdateProjectRequest(
+        @NotNull(message = "Project status is required")
         ProjectStatus status,
+
         LocalDate startDate,
         LocalDate endDate,
         String description,

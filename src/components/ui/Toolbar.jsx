@@ -53,7 +53,7 @@ export function Toolbar({ left, right }) {
           : "bg-zinc-100 dark:bg-zinc-900"
       }`}
     >
-      <div className="flex min-w-0 items-center gap-2 overflow-x-auto sm:gap-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-0.5">
+      <div className="flex min-w-0 items-center gap-2 overflow-x-auto px-0.5 py-1 sm:gap-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {left}
       </div>
       <div className="flex shrink-0 items-center gap-2 mr-4">{right}</div>

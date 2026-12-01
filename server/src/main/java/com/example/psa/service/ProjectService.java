@@ -53,6 +53,7 @@ public class ProjectService {
 
         request.applyTo(project);
         projectRepository.save(project);
+        redisCache.evictAllAfterCommit("projectList", "projectDetail");
     }
 
 //  ADD PROJECT
@@ -69,17 +70,31 @@ public class ProjectService {
         }
         Project project = request.toEntity();
         projectRepository.save(project);
+        redisCache.evictAllAfterCommit("projectList");
     }
 
-//  FETCH PROJECT DETAILS
-    public ProjectDetailResponse getProjectDetail(UUID id) {
+//  FETCH PROJECT DETAIL
+    @Transactional(readOnly = true)
+    public ProjectDetailResponse getProjectDetail(UUID projectId) {
+        return redisCache.getOrLoad(
+                "projectDetail",
+                projectId.toString(),
+                new TypeReference<ProjectDetailResponse>() {},
+                Duration.ofHours(1),
+                () -> loadProjectDetail(projectId)
+        );
+    }
+
+//  HELPER METHOD FOR FETCH PROJECT DETAILS
+    private ProjectDetailResponse loadProjectDetail(UUID id) {
         Project project = projectRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new EntityNotFoundException("Project not found"));
         List<ProjectMemberResponse> members = projectRepository.findProjectMembersByProjectId(id);
         return ProjectDetailResponse.from(project, members);
     }
 
 //  FETCH PROJECTS LISTS
+    @Transactional(readOnly = true)
     public ProjectPageResponse getProjectLists(String q, ProjectStatus status, Pageable pageable) {
         String term = (q == null) ? "" : q.trim();
 
@@ -93,15 +108,13 @@ public class ProjectService {
                     + ":" + pageable.getPageSize()
                     + ":" + pageable.getSort();
 
-            redisCache.getOrLoad(
+            projects = redisCache.getOrLoad(
                     "projectList",
                     key,
                     new TypeReference<PageResponse<ProjectListResponse>>() {},
                     Duration.ofHours(1),
                     () -> fetchProjectsFromDb(status, pageable)
             );
-
-            projects =  fetchProjectsFromDb(status, pageable);
         }
         List<ProjectStatusResponse> counts = fetchProjectCounts();
         return new ProjectPageResponse(projects, counts);

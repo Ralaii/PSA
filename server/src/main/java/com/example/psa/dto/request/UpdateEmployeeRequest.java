@@ -1,5 +1,6 @@
 package com.example.psa.dto.request;
 
+import com.example.psa.entity.Employee;
 import com.example.psa.enums.CivilStatus;
 import com.example.psa.enums.EmploymentCategory;
 import com.example.psa.enums.EmploymentStatus;
@@ -9,9 +10,9 @@ import jakarta.validation.constraints.Pattern;
 
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 public record UpdateEmployeeRequest(
-
         @Pattern(regexp = ".*\\S.*", message = "First name cannot be blank")
         String firstName,
 
@@ -20,7 +21,7 @@ public record UpdateEmployeeRequest(
 
         String middleName,
 
-//        @Pattern(regexp = "^EMP-\\d{4}-\\d+$", message = "Format must be EMP-YYYY-N")
+//        @Pattern(regexp = ".*\\S.*", message = "Employee number cannot be blank")
         String employeeNum,
 
         UUID positionId,
@@ -31,7 +32,7 @@ public record UpdateEmployeeRequest(
         CivilStatus civilStatus,
         String pagibigNum,
         String philhealthNum,
-        String philsisNum,
+        String philsysNum,
         String tinNum,
         String telephoneNum,
         String phoneNum,
@@ -42,4 +43,37 @@ public record UpdateEmployeeRequest(
 
         EmploymentStatus status,
         EmploymentCategory category
-) {}
+) {
+        /** Copies the plain fields. Uniqueness and position lookups stay in the service. */
+        public void applyTo(Employee e) {
+                setTrimmedIfPresent(firstName, e::setFirstName);
+                setTrimmedIfPresent(lastName, e::setLastName);
+                setIfPresent(birthDate, e::setBirthDate);
+                setIfPresent(civilStatus, e::setCivilStatus);
+                setIfPresent(status, e::setStatus);
+                setIfPresent(category, e::setEmploymentCategory);
+
+                setOptionalIfPresent(middleName, e::setMiddleName);
+                setOptionalIfPresent(pagibigNum, e::setPagibigNum);
+                setOptionalIfPresent(philhealthNum, e::setPhilhealthNum);
+                setOptionalIfPresent(philsysNum, e::setPhilsysNum);
+                setOptionalIfPresent(tinNum, e::setTinNum);
+                setOptionalIfPresent(telephoneNum, e::setTelephoneNum);
+                setOptionalIfPresent(phoneNum, e::setPhoneNum);
+        }
+
+        private static <T> void setIfPresent(T value, Consumer<T> setter) {
+                if (value != null) setter.accept(value);
+        }
+
+        private static void setTrimmedIfPresent(String value, Consumer<String> setter) {
+                if (value != null) setter.accept(value.trim());
+        }
+
+        private static void setOptionalIfPresent(String value, Consumer<String> setter) {
+                if (value != null) {
+                        String t = value.trim();
+                        setter.accept(t.isBlank() ? null : t);
+                }
+        }
+}
