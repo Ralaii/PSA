@@ -1,7 +1,7 @@
 import { BsBriefcase, BsBuilding, BsGeoAlt, BsPerson } from "react-icons/bs";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
-import { getEmployeeStatus } from "@/config/employeeStatus";
+import { getEmployeeStatus } from "@/config/auth/employee/employeeStatus";
 import { formatDate, getInitials } from "@/utils/format";
 import InfoStat from "../layout/InfoStat";
 

@@ -8,16 +8,16 @@ import java.util.UUID;
 
 @Data
 @Entity
-@Table(name = "employee_address")
-public class EmployeeAddress {
+@Table(name = "people_address")
+public class PeopleAddress {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id")
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "employee_id")
-    private Employee employee;
+    @JoinColumn(name = "people_id")
+    private People people;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "address_type")

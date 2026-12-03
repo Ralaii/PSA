@@ -1,15 +1,12 @@
 package com.example.psa.dto.request;
 
 import com.example.psa.entity.User;
+import com.example.psa.enums.AccountStatus;
+import com.example.psa.enums.Role;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record RegisterRequest(
-//        @NotBlank(message = "First Name required")
-//        String firstName,
-//
-//        @NotBlank(message = "Last Name required")
-//        String lastName,
 
         @NotBlank(message = "Username required")
         @Size(min =4, max =20, message = "Username must be between 3 and 20 characters")
@@ -22,8 +19,10 @@ public record RegisterRequest(
 ) {
         public User toEntity(String encryptedPassword) {
                 User user = new User();
-                user.setUsername(username);
+                user.setUsername(username.trim());
                 user.setPassword(encryptedPassword);
+                user.setRole(Role.APPLICANT);
+                user.setStatus(AccountStatus.ACTIVE);
                 return user;
         }
 }

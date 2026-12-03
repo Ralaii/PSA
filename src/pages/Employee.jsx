@@ -15,7 +15,7 @@ function Employee() {
   const navigate = useNavigate();
   const { search } = useLocation();
 
-  const goToDetail = (e) => navigate({ pathname: `/employee/${e.id}`, search });
+  const goToDetail = (e) => navigate({ pathname: e.id, search });
 
   const { values, resetKey } = useQueryParams(FILTER_DEFAULTS);
   const selection = useSelection();
@@ -51,7 +51,7 @@ function Employee() {
     setCoeOpen(true);
   }
 
-  const detailEmployee = (e) => `/employee/${e.id}${search}`;
+  const detailEmployee = (e) => `${e.id}${search}`;
 
   return (
     <div>

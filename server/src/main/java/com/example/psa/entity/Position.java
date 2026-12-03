@@ -10,7 +10,7 @@ import java.util.UUID;
 @Table(name = "positions")
 @Getter
 @Setter
-public class EmployeePosition {
+public class Position {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

@@ -7,18 +7,16 @@ import { useSettings } from "../../context/SettingContext";
 // Hover-expand only on devices that can hover and are wider than a phone
 const HOVER_QUERY = "(hover: hover) and (min-width: 768px)";
 
-function Sidebar({ collapsed, setCollapsed, mobileOpen, onCloseMobile }) {
+function Sidebar({ role, collapsed, setCollapsed, mobileOpen, onCloseMobile }) {
   const { hoverExpand } = useSettings();
   const [hovered, setHovered] = useState(false);
 
-  const canHoverExpand = () => {
+  const canHoverExpand = () =>
     hoverExpand && window.matchMedia(HOVER_QUERY).matches;
-    return hoverExpand;
-  }
 
   useEffect(() => {
     if (!hoverExpand) setHovered(false);
-  }, [hoverExpand])
+  }, [hoverExpand]);
 
   // The phone drawer is always full width, whatever the desktop state is
   const rail = collapsed && !mobileOpen;
@@ -65,7 +63,11 @@ function Sidebar({ collapsed, setCollapsed, mobileOpen, onCloseMobile }) {
           />
         </div>
 
-        <SidebarLinks collapsed={!expanded} onNavigate={onCloseMobile} />
+        <SidebarLinks
+          role={role}
+          collapsed={!expanded}
+          onNavigate={onCloseMobile}
+        />
       </aside>
     </>
   );

@@ -4,23 +4,32 @@ import com.example.psa.dto.pdf.CoeModel;
 import com.example.psa.dto.pdf.CoeProjectLine;
 import com.example.psa.dto.pdf.CoeRequest;
 import com.example.psa.dto.request.AddProjectMemberRequest;
+import com.example.psa.dto.request.CreateJobPostingRequest;
 import com.example.psa.dto.request.EndProjectMemberRequest;
-import com.example.psa.entity.Employee;
-import com.example.psa.entity.Project;
-import com.example.psa.entity.ProjectAssignment;
+import com.example.psa.dto.response.common.PageResponse;
+import com.example.psa.dto.response.jobposting.*;
+import com.example.psa.entity.*;
+import com.example.psa.enums.ApplicationStatus;
+import com.example.psa.enums.JobPostingStatus;
+import com.example.psa.exception.ResourceNotFoundException;
 import com.example.psa.pdf.CoeLogoResolver;
 import com.example.psa.pdf.PdfRenderer;
-import com.example.psa.repository.EmployeeRepository;
-import com.example.psa.repository.HrRepository;
-import com.example.psa.repository.ProjectAssignmentRepository;
-import com.example.psa.repository.ProjectRepository;
+import com.example.psa.repository.*;
+import com.example.psa.repository.projection.JobPostingSpecs;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -35,8 +44,110 @@ public class HrService {
     private final CoeLogoResolver logoResolver;
     private final ProjectRepository projectRepository;
     private final ProjectAssignmentRepository projectAssignmentRepository;
+    private final JobPostingRepository jobPostingRepository;
+    private final PositionRepository positionRepository;
+    private final BranchRepository branchRepository;
+    private final UserRepository userRepository;
 
-//  ADD PROJECT MEMBER TO AN EXISTING PROJECT
+
+//  CREATE/ADD NEW JOBLISTS ON HR SIDE
+    @CacheEvict(value = "jobPostingList", allEntries = true)
+    @Transactional
+    public UUID createJobPost(CreateJobPostingRequest request, UUID userId) {
+        if (request.status() == JobPostingStatus.CLOSED) {
+            throw new IllegalArgumentException("A new posting can't be created as closed.");
+        }
+
+        String name = request.positionName().trim().replaceAll("\\s+", " ");
+
+        Position position = positionRepository.findByNameIgnoreCase(name)
+                .orElseGet(() -> {
+                    Position p = new Position();
+                    p.setName(name);
+                    return positionRepository.save(p);
+                });
+
+        Branch branch = branchRepository.findByIdAndActiveTrue(request.branchId())
+                .orElseThrow(() -> new ResourceNotFoundException("Branch not found or inactive."));
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        JobPosting posting = request.toEntity(position, branch);
+        posting.setPostedBy(user);
+        if (posting.getStatus() == JobPostingStatus.POSTED) {
+            posting.setPostedAt(Instant.now());
+        }
+        return jobPostingRepository.save(posting).getId();
+    }
+
+    //  FETCHING JOB POSTING DETAILS ON HR SIDE
+    @Transactional(readOnly = true)
+    public JobPostingDetailsResponse getJobPostingDetails(UUID id) {
+        JobPosting posting = jobPostingRepository.findWithDetailsById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Job posting not found"));
+
+        Map<ApplicationStatus, Long> statusCounts = new LinkedHashMap<>();
+        for (ApplicationStatus s : ApplicationStatus.values()) {
+            if (s != ApplicationStatus.DRAFT) statusCounts.put(s, 0L);
+        }
+        jobPostingRepository.countByStatus(id)
+                .forEach(c -> statusCounts.put(c.status(), c.total()));
+
+        long applicantCount = statusCounts
+                .values().stream().mapToLong(Long::longValue).sum();
+
+        long filledSlots = statusCounts
+                .getOrDefault(ApplicationStatus.HIRED, 0L);
+
+        return JobPostingDetailsResponse.from(posting, filledSlots, applicantCount, statusCounts);
+    }
+
+//  FETCHING APPLICANTS OF A JOB POSTING ON HR SIDE
+    @Transactional(readOnly = true)
+    public PageResponse<ApplicantResponse> getJobPostingApplicants(
+            UUID id, ApplicationStatus status, Pageable pageable) {
+
+        if (status == ApplicationStatus.DRAFT) {
+            throw new IllegalArgumentException("Draft applications aren't available.");
+        }
+        if (!jobPostingRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Job posting not found");
+        }
+
+        Pageable safe = PageRequest.of(pageable.getPageNumber(), Math.min(pageable.getPageSize(), 100));
+
+        return PageResponse.from(jobPostingRepository.findApplicants(id, status, safe));
+    }
+
+
+//  FETCHING JOBLISTS ON HR SIDE
+    @Transactional(readOnly = true)
+    @Cacheable(
+            value = "jobPostingList",
+            key = "(#status == null ? 'ALL' : #status) + ':' + #mine + ':' + (#q == null ? '' : #q) + ':' "
+                    + "+ (#mine ? #userId : 'shared') + ':' "
+                    + "+ #pageable.pageNumber + ':' + #pageable.pageSize + ':' + #pageable.sort"
+    )
+    public JobPostingListResponse JobList(JobPostingStatus status, boolean mine, String q,
+                                       UUID userId, Pageable pageable) {
+        Specification<JobPosting> base = JobPostingSpecs.filter(mine, q, userId);
+        Specification<JobPosting> spec =
+                status == null ? base : base.and(JobPostingSpecs.hasStatus(status));
+
+        Page<JobPostingSummary> page = jobPostingRepository.findAll(spec, pageable)
+                .map(JobPostingSummary::from);
+
+        long draft  = jobPostingRepository.count(base.and(JobPostingSpecs.hasStatus(JobPostingStatus.DRAFT)));
+        long posted = jobPostingRepository.count(base.and(JobPostingSpecs.hasStatus(JobPostingStatus.POSTED)));
+        long closed = jobPostingRepository.count(base.and(JobPostingSpecs.hasStatus(JobPostingStatus.CLOSED)));
+
+        return new JobPostingListResponse(
+                PageResponse.from(page),
+                new JobPostingCounts(draft + posted + closed, draft, posted, closed));
+    }
+
+//  CREATE/ADD PROJECT MEMBER TO AN EXISTING PROJECT
     @Transactional
     public void addProjectMember(UUID projectId, AddProjectMemberRequest request) {
         if (request.employeeId() == null) {
@@ -103,7 +214,7 @@ public class HrService {
         CoeModel model = CoeModel.of(
                 honorific(emp),
                 fullName(emp),
-                emp.getLastName(),
+                emp.getPeople().getLastName(),
                 request,
                 null,
                 projects
@@ -118,7 +229,7 @@ public class HrService {
     }
 
     private String honorific(Employee emp) {
-        String g = emp.getGender();
+        String g = emp.getPeople().getGender();
         if (g == null) return "";
         return switch (g.trim().toLowerCase()) {
             case "male", "m" -> "MR.";
@@ -128,12 +239,12 @@ public class HrService {
     }
 
     private String fullName(Employee emp) {
-        String middleName = emp.getMiddleName();
+        String middleName = emp.getPeople().getMiddleName();
         String middleInitital = (middleName != null && !middleName.isBlank())
                 ? middleName.trim().substring(0, 1).toUpperCase() + "."
                 : "";
 
-        return Stream.of(emp.getFirstName(), middleInitital , emp.getLastName())
+        return Stream.of(emp.getPeople().getFirstName(), middleInitital , emp.getPeople().getLastName())
                 .filter(s -> s != null && !s.isBlank())
                 .collect(Collectors.joining(" "));
     }

@@ -3,27 +3,34 @@ import { Link } from "react-router";
 import { Eye, EyeOff } from "lucide-react";
 import { inputClass } from "../components/styles";
 import useAuth from "../hooks/useAuth";
+import { zodResolver } from "@hookform/resolvers/zod";
+import SpinnerOverlay from "../components/ui/SpinnerOverlay";
+import { useForm } from "react-hook-form"
+import { registerSchema } from "@/config/auth/authSchema";
 
 function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [confirmShowPassword, setConfirmShowPassword] = useState(false);
-  const [form, setForm] = useState({
-    fullName: "",
-    username: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
-  const { register, loading, error } = useAuth();
 
-  const handleChange = (e) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
+  const {
+    isRegistering: loading,
+    register: registerUser,
+  } = useAuth();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    register(form);
-  };
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      username: "",
+      password: "",
+      confirmPassword: ""
+    },
+  })
+
+  const onSubmit = (data) => registerUser(data);
 
   return (
     <>
@@ -36,26 +43,21 @@ function Register() {
         </p>
       </header>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label htmlFor="fullName" className="sr-only">Full name</label>
-          <input id="fullName" name="fullName" type="text" placeholder="Full name"
-            autoComplete="name" required value={form.fullName}
-            onChange={handleChange} className={inputClass} />
-        </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
 
         <div>
           <label htmlFor="username" className="sr-only">Username</label>
-          <input id="username" name="username" type="text" placeholder="Username"
-            autoComplete="username" required value={form.username}
-            onChange={handleChange} className={inputClass} />
-        </div>
-
-        <div>
-          <label htmlFor="email" className="sr-only">Email</label>
-          <input id="email" name="email" type="email" placeholder="Email"
-            autoComplete="email" required value={form.email}
-            onChange={handleChange} className={inputClass} />
+          <input 
+            {...register("username")}
+              id="username" 
+              type="text" 
+              placeholder="Username"
+              autoComplete="username" required className={inputClass} />
+            {errors.username && (
+              <p role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
+                {errors.username.message}
+              </p>
+            )}
         </div>
 
         <div>
@@ -67,11 +69,15 @@ function Register() {
               type={showPassword ? "text" : "password"}
               placeholder="Password"
               autoComplete="new-password"
-              required
-              value={form.password}
-              onChange={handleChange}
+              {...register("password")}
+              noValidate
               className={`${inputClass} pr-11`}
             />
+            {errors.password && (
+              <p role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
+                {errors.password.message}
+              </p>
+            )}
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
@@ -92,11 +98,14 @@ function Register() {
               type={confirmShowPassword ? "text" : "password"}
               placeholder="Confirm password"
               autoComplete="new-password"
-              required
-              value={form.confirmPassword}
-              onChange={handleChange}
+              {...register("confirmPassword")}
               className={`${inputClass} pr-11`}
             />
+            {errors.confirmPassword && (
+              <p role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
+                {errors.confirmPassword.message}
+              </p>
+            )}
             <button
               type="button"
               onClick={() => setConfirmShowPassword((v) => !v)}
@@ -107,12 +116,6 @@ function Register() {
             </button>
           </div>
         </div>
-
-        {error && (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {error}
-          </p>
-        )}
 
         <button
           type="submit"

@@ -19,7 +19,6 @@ export const EMPLOYEE_STATUS = {
   },
 };
 
-// Statuses that end employment, and the label for their end date
 export const SEPARATION_LABEL = {
   RESIGNED: "Date resigned",
   TERMINATED: "Date terminated",

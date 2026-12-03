@@ -37,7 +37,7 @@ public class SessionService {
                 .map(s -> {
                     s.setLastSeenAt(now);
                     return s.getUser();
-    });
+                });
     }
 
     @Transactional
@@ -45,7 +45,7 @@ public class SessionService {
         sessionRepository.deleteByExpiresAtBefore(Instant.now().minus(Duration.ofDays(1)));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional()
     public Optional<User> findActiveUser(UUID sessionId){
         Instant now = Instant.now();
         return sessionRepository.findById(sessionId)

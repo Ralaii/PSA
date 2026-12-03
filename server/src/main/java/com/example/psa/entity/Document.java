@@ -17,8 +17,8 @@ public class Document {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "employee_id", nullable = false)
-    private Employee employee;
+    @JoinColumn(name = "people_id", nullable = false)
+    private People people;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, name = "type")

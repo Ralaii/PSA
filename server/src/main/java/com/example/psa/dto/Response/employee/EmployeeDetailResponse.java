@@ -2,6 +2,7 @@ package com.example.psa.dto.response.employee;
 
 import com.example.psa.entity.Branch;
 import com.example.psa.entity.Employee;
+import com.example.psa.entity.People;
 import com.example.psa.enums.CivilStatus;
 import com.example.psa.enums.EmploymentCategory;
 import com.example.psa.enums.EmploymentStatus;
@@ -34,7 +35,9 @@ public record EmployeeDetailResponse(
         List<EmployeeProjectResponse> projects
 ) {
     public static EmployeeDetailResponse from(Employee e) {
-        String name = e.getFirstName() + " " + e.getLastName() + " " + (e.getMiddleName() != null ? " " + e.getMiddleName().charAt(0) : "");
+        People p = e.getPeople();
+
+        String name = e.getPeople().getFirstName() + " " + e.getPeople().getLastName() + " " + (e.getPeople().getLastName() != null ? " " + e.getPeople().getLastName().charAt(0) : "");
         return new EmployeeDetailResponse(
                 e.getId(),
                 e.getEmployeeNumber(),
@@ -42,20 +45,20 @@ public record EmployeeDetailResponse(
                 e.getPosition().getName(),
                 e.getDepartment(),
                 e.getBranch(),
-                e.getBirthDate(),
-                e.getGender(),
-                e.getCivilStatus(),
-                e.getPagibigNum(),
-                e.getPhilhealthNum(),
-                e.getPhilsysNum(),
-                e.getTelephoneNum(),
-                e.getPhoneNum(),
-                e.getEmail(),
+                p.getBirthDate(),
+                p.getGender(),
+                p.getCivilStatus(),
+                p.getPagibigNum(),
+                p.getPhilhealthNum(),
+                p.getPhilsysNum(),
+                p.getTelephoneNum(),
+                p.getPhoneNum(),
+                p.getEmail(),
                 e.getHireDate(),
                 e.getStatus(),
                 e.getEmploymentCategory(),
-                e.getAddresses().stream().map(AddressResponse::from).toList(),
-                e.getEducation().stream().map(EducationResponse::from).toList(),
+                p.getAddresses().stream().map(AddressResponse::from).toList(),
+                p.getEducation().stream().map(EducationResponse::from).toList(),
                 e.getProjectAssignments().stream().map(EmployeeProjectResponse::from).toList());
     }
 }

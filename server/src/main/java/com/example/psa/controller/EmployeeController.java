@@ -37,12 +37,14 @@ public class EmployeeController {
     }
 
     @PatchMapping("/{id}")
-    public UpdateEmployeeResponse updateEmployee(@PathVariable UUID id,@Valid @RequestBody UpdateEmployeeRequest updateEmployeeRequest){
+    public UpdateEmployeeResponse updateEmployee(@PathVariable UUID id,
+                                                 @Valid @RequestBody UpdateEmployeeRequest updateEmployeeRequest){
         return employeeUpdateService.updateEmployee(id, updateEmployeeRequest);
     }
 
     @GetMapping("/search")
-    public List<EmployeeSearchResponse> searchEmployees(@RequestParam String q, @RequestParam(defaultValue = "5") int limit) {
+    public List<EmployeeSearchResponse> searchEmployees(@RequestParam String q,
+                                                        @RequestParam(defaultValue = "5") int limit) {
         return  employeeService.searchEmployees(q, limit);
     }
 }

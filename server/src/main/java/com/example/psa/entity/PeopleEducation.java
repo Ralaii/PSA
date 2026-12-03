@@ -10,15 +10,15 @@ import java.util.UUID;
 @Getter
 @Setter
 @Entity
-@Table(name = "employee_education")
-public class EmployeeEducation {
+@Table(name = "people_education")
+public class PeopleEducation {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "employee_id", nullable = false)
-    private Employee employee;
+    @JoinColumn(name = "people_id", nullable = false)
+    private People people;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "education_level", nullable = false)

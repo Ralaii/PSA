@@ -5,6 +5,7 @@ import { useMe } from "../../hooks/useMe";
 import ServerErrorModal from "../ui/ServerErrorModal";
 import ServerDownBanner from "../ui/ServerDownBanner";
 import Spinner from "../ui/Spinner";
+import { ROLE_HOME } from "../../config/constant/role";
 
 function ProtectedRoute({ roles }) {
   const queryClient = useQueryClient();
@@ -29,8 +30,8 @@ function ProtectedRoute({ roles }) {
   };
 
   if (me) {
-    if (roles && !roles.includes(me.role)) return <Navigate to="/dashboard" replace />;
-    return <Outlet />;
+    if (roles && !roles.includes(me.role)) return <Navigate to={ROLE_HOME[me.role] ?? "/login"} replace />;
+    return <Outlet context={{ user: me }} />;
   }
 
   if (me === null) {
@@ -43,35 +44,21 @@ function ProtectedRoute({ roles }) {
 
   if (stopped) {
     return (
-      <>
-        {!bannerDismissed && (
-          <ServerDownBanner
-            onRetry={handleRetry}
-            onDismiss={() => setBannerDismissed(true)}
-            retrying={isFetching}
-          />
-        )}
-        <div className="flex h-screen flex-col items-center justify-center gap-3 text-center">
-          <p className="text-lg font-semibold">The server is down</p>
-          <button
-            type="button"
-            onClick={handleRetry}
-            className="cursor-pointer rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900"
-          >
-            Try again
-          </button>
-        </div>
-      </>
+      <ServerErrorModal
+        stopped
+        onRetry={handleRetry}
+        retrying={isFetching}
+      />
     );
   }
 
   if (isLoading && failureCount === 0) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <Spinner />
-      </div>
-    );
-  }
+  return (
+    <div className="flex h-screen items-center justify-center">
+      <Spinner />
+    </div>
+  );
+}
 
   return (
     <ServerErrorModal

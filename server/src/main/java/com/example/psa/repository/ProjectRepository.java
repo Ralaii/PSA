@@ -60,16 +60,17 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
         pa.id,
         e.id,
         pa.projectEmployeeNum,
-        concat(e.firstName, ' ', e.lastName),
+        concat(per.firstName, ' ', per.lastName),
         pa.projectPosition,
         pa.startDate,
         pa.endDate
         )
     from ProjectAssignment pa
     join pa.employee e
-    where pa.project.id = :projectId
-    order by pa.projectEmployeeNum
-""")
+    join e.people per
+        where pa.project.id = :projectId
+        order by pa.projectEmployeeNum
+    """)
     List<ProjectMemberResponse> findProjectMembersByProjectId(@Param("projectId") UUID projectId);
 
     @Query("""

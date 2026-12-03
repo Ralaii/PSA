@@ -1,6 +1,7 @@
 package com.example.psa.repository;
 
 import com.example.psa.entity.Employee;
+import com.example.psa.entity.People;
 import com.example.psa.entity.Project;
 import com.example.psa.entity.ProjectAssignment;
 import com.example.psa.enums.EmploymentStatus;
@@ -35,10 +36,11 @@ class EmployeeRepositoryTest {
     void findDetailsById_loadsAssignmentsAndProjects() {
         // ARRANGE
         Employee juan = new Employee();
+        People p = new People();
         juan.setEmployeeNumber("EMP-0001");
-        juan.setFirstName("Juan");
-        juan.setLastName("Dela Cruz");
-        juan.setEmail("juan@example.com");
+        p.setFirstName("Juan");
+        p.setLastName("Dela Cruz");
+        p.setEmail("juan@example.com");
         juan.setHireDate(LocalDate.of(2022, 6, 1));
         juan.setStatus(EmploymentStatus.EMPLOYED);
         em.persist(juan);

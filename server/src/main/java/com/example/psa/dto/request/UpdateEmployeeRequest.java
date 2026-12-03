@@ -1,6 +1,7 @@
 package com.example.psa.dto.request;
 
 import com.example.psa.entity.Employee;
+import com.example.psa.entity.People;
 import com.example.psa.enums.CivilStatus;
 import com.example.psa.enums.EmploymentCategory;
 import com.example.psa.enums.EmploymentStatus;
@@ -46,20 +47,21 @@ public record UpdateEmployeeRequest(
 ) {
         /** Copies the plain fields. Uniqueness and position lookups stay in the service. */
         public void applyTo(Employee e) {
-                setTrimmedIfPresent(firstName, e::setFirstName);
-                setTrimmedIfPresent(lastName, e::setLastName);
-                setIfPresent(birthDate, e::setBirthDate);
-                setIfPresent(civilStatus, e::setCivilStatus);
+                People p = e.getPeople();
+                setTrimmedIfPresent(firstName, p::setFirstName);
+                setTrimmedIfPresent(lastName, p::setLastName);
+                setIfPresent(birthDate, p::setBirthDate);
+                setIfPresent(civilStatus, p::setCivilStatus);
                 setIfPresent(status, e::setStatus);
                 setIfPresent(category, e::setEmploymentCategory);
 
-                setOptionalIfPresent(middleName, e::setMiddleName);
-                setOptionalIfPresent(pagibigNum, e::setPagibigNum);
-                setOptionalIfPresent(philhealthNum, e::setPhilhealthNum);
-                setOptionalIfPresent(philsysNum, e::setPhilsysNum);
-                setOptionalIfPresent(tinNum, e::setTinNum);
-                setOptionalIfPresent(telephoneNum, e::setTelephoneNum);
-                setOptionalIfPresent(phoneNum, e::setPhoneNum);
+                setOptionalIfPresent(middleName, p::setMiddleName);
+                setOptionalIfPresent(pagibigNum, p::setPagibigNum);
+                setOptionalIfPresent(philhealthNum, p::setPhilhealthNum);
+                setOptionalIfPresent(philsysNum, p::setPhilsysNum);
+                setOptionalIfPresent(tinNum, p::setTinNum);
+                setOptionalIfPresent(telephoneNum, p::setTelephoneNum);
+                setOptionalIfPresent(phoneNum, p::setPhoneNum);
         }
 
         private static <T> void setIfPresent(T value, Consumer<T> setter) {

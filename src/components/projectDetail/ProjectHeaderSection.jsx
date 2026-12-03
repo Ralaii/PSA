@@ -5,6 +5,7 @@ import StatusBadge from "../project/StatusBadge";
 import { STATUS_LABEL } from "@/config/projectStatus";
 import { formatDate, getInitials } from "@/utils/format";
 import { isFormerMember } from "@/utils/project";
+import ExpandableText from "@/components/ui/ExpandableText";
 
 function ProjectHeaderSection({ project }) {
   const memberCount = (project.members ?? []).filter((m) => !isFormerMember(m)).length;
@@ -55,9 +56,7 @@ function ProjectHeaderSection({ project }) {
       {project.description && (
         <div className="border-t border-zinc-200 px-5 py-4 dark:border-zinc-800">
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Project Description</p>
-          <p className="mt-1 whitespace-pre-line text-sm text-zinc-900 dark:text-zinc-100">
-            {project.description}
-          </p>
+          <ExpandableText key={project.id} text={project.description} />
         </div>
       )}
     </Card>

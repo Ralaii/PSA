@@ -1,6 +1,6 @@
 package com.example.psa.dto.response.employee;
 
-import com.example.psa.entity.EmployeeEducation;
+import com.example.psa.entity.PeopleEducation;
 import com.example.psa.enums.EducationLevel;
 
 import java.util.UUID;
@@ -15,7 +15,7 @@ public record EducationResponse(
         Integer yearTo,
         String honors
 ) {
-    public static EducationResponse from(EmployeeEducation x) {
+    public static EducationResponse from(PeopleEducation x) {
         return new EducationResponse(
                 x.getId(),
                 x.getEducationLevel(),

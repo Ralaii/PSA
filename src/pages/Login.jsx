@@ -4,7 +4,6 @@ import { Eye, EyeOff } from "lucide-react";
 import { inputClass } from "../components/styles";
 import useAuth from "../hooks/useAuth";
 import { zodResolver } from "@hookform/resolvers/zod"; 
-import SpinnerOverlay from "../components/ui/SpinnerOverlay";
 import { useForm } from "react-hook-form"
 import { loginSchema } from "@/config/auth/authSchema";
 
@@ -13,7 +12,7 @@ function Login() {
 
   const { 
     login, 
-    loading, 
+    isLoggingIn: loading,
     error 
   } = useAuth();
 

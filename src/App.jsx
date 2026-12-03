@@ -14,7 +14,15 @@ import ProtectedRoute from "./components/layout/ProtectedRoute";
 import GuestRoute from "./components/layout/GuestRoute";
 import Project from "./pages/Project";
 import ProjectDetails from "./pages/ProjectDetails";
+import RoleRedirect from "./config/RoleRedirect";
+import UserDashboard from "./pages/user/UserDashboard";
+import UserApplication from "./pages/user/UserApplication";
+import UserProfile from "./pages/user/UserProfile";
+import { ROLE } from "./config/constant/role";
+import JobPosting from "./pages/hr/JobPosting";
+import JobPostingDetail from "./pages/hr/JobPostingDetail";
 
+const STAFF = ['HR', 'ADMIN'];
 
 function App() {
   return(
@@ -29,31 +37,48 @@ function App() {
           </Route>
         </Route>
 
+        {/* SENDS EACH ROLE TO THEIR RESPECTIVE PORTAL */}
+        <Route element={<ProtectedRoute/>}>
+          <Route path="/" element={<RoleRedirect />} />
+        </Route>
 
-      <Route path="/" element={<Navigate to="/dashboard" replace/>}/>
-
-        {/* MAIN ROUTES OF THE LOGIN */}
-        <Route element={<ProtectedRoute roles={['HR', 'ADMIN', 'USER']}/>}>
+        {/* APPLICANT ROUTES */}
+        <Route element={<ProtectedRoute roles={[ROLE.APPLICANT]}/>}>
           <Route element={<MainLayout/>}>
-        
-            <Route path="/dashboard" element={<Dashboard/>}/>
-            <Route path="/project" element={<Project/>}/>   
-            <Route path="/project/:id" element={<ProjectDetails />} />         
-  {/* 
-            <Route path="/inbox" element={<Inbox/>}/>
-            <Route path="/inbox/:id" element={<InboxDetail/>}/> */}
+            <Route path="/applicant/dashboard" />
+            <Route path="/applicant/application-form" />
+            <Route path="/applicant/documents" />
+          </Route>
+        </Route>
 
-            <Route path="/project" element/>
-            <Route path="/project/:id" element/>
+        {/* USER ROUTES */}
+        <Route element={<ProtectedRoute roles={[ROLE.USER]}/>}>
+          <Route element={<MainLayout/>}>
+            <Route path="/user/dashboard" element={<UserDashboard/>}/>
+            <Route path="/user/application" element={<UserApplication/>}/>
+            <Route path="/user/profile" element={<UserProfile/>}/>
+          </Route>
+        </Route>
 
-            <Route path="/files" element/>
+        {/* HR AND ADMIN */}
+        <Route element={<ProtectedRoute roles={STAFF} />}>
+          <Route element={<MainLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/job-postings" element={<JobPosting />} />
+            <Route path="/job-postings/:id" element={<JobPostingDetail/>} />
+            <Route path="/project" element={<Project />} />
+            <Route path="/project/:id" element={<ProjectDetails />} />
+            <Route path="/employee" element={<Employee />} />
+            <Route path="/employee/:id" element={<EmployeeDetail />} />
+            <Route path="/files" />
+          </Route>
+        </Route>
 
-            <Route path="/employee" element={<Employee/>}/>
-            <Route path="/employee/:id" element={<EmployeeDetail/>}/>
-
-            <Route path="/settings" element={<Settings/>}/>
-            <Route path="/trash" element/>
-
+        {/* ADMIN ONLY */}
+        <Route element={<ProtectedRoute roles={[ROLE.ADMIN]} />}>
+          <Route element={<MainLayout />}>
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/trash" />
           </Route>
         </Route>
         
