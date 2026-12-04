@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { GoSidebarCollapse, GoSidebarExpand } from "react-icons/go";
 import PsaLogo from "../../assets/imgs/PsaLogo.webp";
+import record_track from "../../assets/imgs/record-track.png";
 import SidebarLinks from "../sidebar/SidebarLinks";
 import { useSettings } from "../../context/SettingContext";
 
@@ -55,9 +56,9 @@ function Sidebar({ role, collapsed, setCollapsed, mobileOpen, onCloseMobile }) {
           </button>
 
           <img
-            src={PsaLogo}
-            alt="PSA Logo"
-            className={`absolute right-2 h-10 w-auto shrink-0 transition-opacity duration-200 ${
+            src={record_track}
+            alt="Record Track Logo"
+            className={`absolute right-2 h-10 w-auto shrink-0 transition-opacity duration-200 bg-zinc-300 rounded-full ${
               expanded ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           />
