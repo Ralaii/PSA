@@ -6,6 +6,7 @@ import com.example.psa.entity.People;
 import com.example.psa.enums.CivilStatus;
 import com.example.psa.enums.EmploymentCategory;
 import com.example.psa.enums.EmploymentStatus;
+import com.example.psa.enums.Gender;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -19,11 +20,12 @@ public record EmployeeDetailResponse(
         String department,
         Branch branch,
         LocalDate birthDate,
-        String gender,
+        Gender gender,
         CivilStatus civilStatus,
         String pagibigNum,
         String philhealthNum,
-        String phylsisNum,
+        String philsysNum,
+        String tinNum,
         String telephoneNum,
         String phoneNum,
         String email,
@@ -51,6 +53,7 @@ public record EmployeeDetailResponse(
                 p.getPagibigNum(),
                 p.getPhilhealthNum(),
                 p.getPhilsysNum(),
+                p.getTinNum(),
                 p.getTelephoneNum(),
                 p.getPhoneNum(),
                 p.getEmail(),

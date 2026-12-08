@@ -1,24 +1,33 @@
 import { useState } from "react";
-import EmployeeToolbar from "../components/employee/EmployeeToolbar";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
+import EmployeeToolbar, { EMPLOYEE_TABS } from "../components/employee/EmployeeToolbar";
+import EmployeeTable from "../components/employee/EmployeeTable";
+import CoeTab from "../components/employee/CoeTab";
 import { usePagination } from "../hooks/usePagination";
-import { useSelection } from "../hooks/useSelection";
 import { useQueryParams } from "../hooks/useQueryParams";
 import { useEmployees } from "../hooks/useEmployees";
-import EmployeeTable from "../components/employee/EmployeeTable";
-import { useLocation, useNavigate } from "react-router";
-import CoeInput from "@/components/layout/CoeInput";
 
 const PAGE_SIZE = 25;
 const FILTER_DEFAULTS = { q: "" };
+const TAB_VALUES = EMPLOYEE_TABS.map((t) => t.value);
 
 function Employee() {
   const navigate = useNavigate();
   const { search } = useLocation();
 
-  const goToDetail = (e) => navigate({ pathname: e.id, search });
+  // Read separately from useQueryParams so switching tabs doesn't reset paging.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get("tab");
+  const tab = TAB_VALUES.includes(requestedTab) ? requestedTab : "records";
+
+  const handleTabChange = (value) =>
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("tab", value);
+      return next;
+    });
 
   const { values, resetKey } = useQueryParams(FILTER_DEFAULTS);
-  const selection = useSelection();
   const [page, setPage] = useState(0);
 
   const { data, isPending, isError } = useEmployees({
@@ -29,65 +38,49 @@ function Employee() {
 
   const pager = usePagination(employees, PAGE_SIZE, {
     resetKey,
-    onPageChange: selection.clear,
     page,
     setPage,
-    serverTotal: data?.totalElements ?? 0
+    serverTotal: data?.totalElements ?? 0,
   });
   const visible = pager.pageItems;
 
-  const allSelected = visible.length > 0 && visible.every((e) => selection.selected.has(e.id));
-  const someSelected = selection.size > 0 && !allSelected;
-
-  const toggleAll = () => allSelected ? selection.clear() : selection.setAll(visible.map((e) => e.id));
-
-  const [coeOpen, setCoeOpen] = useState(false)
-  const [coeEmployee, setCoeEmployee] = useState(null)
-  const selectedEmployee = selection.size === 1 ? visible.find((e) => selection.selected.has(e.id)) : null;
-
+  // Jumps to the COE tab with this employee picked. Not `replace`, so Back returns to Records.
   const openCoe = (employee) => {
-    if (!employee?.employeeNumber) return;
-    setCoeEmployee(employee);
-    setCoeOpen(true);
-  }
+    if (!employee?.id) return;
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("tab", "coe");
+      next.set("employee", employee.id);
+      return next;
+    });
+  };
 
   const detailEmployee = (e) => `${e.id}${search}`;
 
   return (
     <div>
       <EmployeeToolbar
+        tab={tab}
+        onTabChange={handleTabChange}
         pager={pager}
         onPrev={pager.prev}
         onNext={pager.next}
-        allSelected={allSelected}
-        someSelected={someSelected}
-        selectedCount={selection.size}
-        canSelect={visible.length > 0}
-        onToggleAll={toggleAll}
-        onPreviewCoe={() => selectedEmployee && openCoe(selectedEmployee)}
+        // onAdd={() => navigate("new")}  ← wire to your add-employee route
       />
 
       <div className="mt-16.5">
-        <EmployeeTable
-          items={visible}
-          isPending={isPending}
-          isError={isError}
-          selected={selection.selected}
-          onToggleSelect={selection.toggle}
-          onView={goToDetail}
-          onPreviewCoe={openCoe}
-          detailEmployee={detailEmployee}
-        />
-      </div>
-      {
-        coeEmployee && (
-          <CoeInput
-            open={coeOpen}
-            onOpenChange={setCoeOpen}
-            employeeNumber={coeEmployee.employeeNumber}
+        {tab === "records" ? (
+          <EmployeeTable
+            items={visible}
+            isPending={isPending}
+            isError={isError}
+            onPreviewCoe={openCoe}
+            detailEmployee={detailEmployee}
           />
-        )
-      }
+        ) : (
+          <CoeTab />
+        )}
+      </div>
     </div>
   );
 }

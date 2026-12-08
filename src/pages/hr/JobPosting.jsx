@@ -4,7 +4,7 @@ import JobPostingTable from "@/components/jobPosting/JobPostingTable";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { usePagination } from "@/hooks/usePagination";
 import { useQueryParams } from "@/hooks/useQueryParams";
-import { POSTING_TABS } from "@/config/auth/job/jobPostingStatus";
+import { POSTING_TABS } from "@/config/job/jobPostingStatus";
 import { useJobPostings } from "@/hooks/useJobPosting";
 import AddJobPostingModal from "@/components/jobPosting/AddJobPostingModal";
 

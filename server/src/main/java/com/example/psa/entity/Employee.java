@@ -2,6 +2,7 @@ package com.example.psa.entity;
 
 import com.example.psa.enums.EmploymentCategory;
 import com.example.psa.enums.EmploymentStatus;
+import com.example.psa.enums.RehireEligibility;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -59,6 +60,18 @@ public class Employee {
 
     @Column(name = "contract_end_date")
     private LocalDate contractEndDate;
+
+    @Column(name = "separation_date")
+    private LocalDate separationDate;
+
+    @Column(name = "separation_reason")
+    private String separationReason;
+
+    @Enumerated(EnumType.STRING)
+    private RehireEligibility rehireEligibility;
+
+    @Column(name = "rehire_remarks", columnDefinition = "text")
+    private String rehireRemarks;
 
     @LastModifiedDate
     @Column(name = "updated_at")

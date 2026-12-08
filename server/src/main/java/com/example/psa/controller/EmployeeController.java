@@ -2,9 +2,9 @@ package com.example.psa.controller;
 
 import com.example.psa.dto.request.UpdateEmployeeRequest;
 import com.example.psa.dto.response.employee.EmployeeDetailResponse;
+import com.example.psa.dto.response.employee.EmployeeEditResponse;
 import com.example.psa.dto.response.employee.EmployeeListResponse;
 import com.example.psa.dto.response.common.PageResponse;
-import com.example.psa.dto.response.employee.UpdateEmployeeResponse;
 import com.example.psa.dto.response.search.EmployeeSearchResponse;
 import com.example.psa.service.EmployeeService;
 import com.example.psa.service.EmployeeUpdateService;
@@ -36,9 +36,15 @@ public class EmployeeController {
         return employeeService.getEmployeeDetails(id);
     }
 
+    // values for the Edit Employee form
+    @GetMapping("/{id}/edit")
+    public EmployeeEditResponse getEmployeeForEdit(@PathVariable UUID id){
+        return employeeUpdateService.getEmployeeForEdit(id);
+    }
+
     @PatchMapping("/{id}")
-    public UpdateEmployeeResponse updateEmployee(@PathVariable UUID id,
-                                                 @Valid @RequestBody UpdateEmployeeRequest updateEmployeeRequest){
+    public EmployeeEditResponse updateEmployee(@PathVariable UUID id,
+                                               @Valid @RequestBody UpdateEmployeeRequest updateEmployeeRequest){
         return employeeUpdateService.updateEmployee(id, updateEmployeeRequest);
     }
 

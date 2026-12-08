@@ -6,6 +6,7 @@ import com.example.psa.entity.Project;
 import com.example.psa.entity.ProjectAssignment;
 import com.example.psa.enums.CivilStatus;
 import com.example.psa.enums.EmploymentStatus;
+import com.example.psa.enums.Gender;
 import com.example.psa.enums.ProjectStatus;
 import com.example.psa.repository.EmployeeRepository;
 import com.example.psa.repository.ProjectRepository;
@@ -54,7 +55,7 @@ public class DavDataSeeder implements CommandLineRunner {
         p.setMiddleName(middleName);
         p.setEmail(email);
         p.setBirthDate(LocalDate.of(1980, 1, 1));
-        p.setGender("Male");
+        p.setGender(Gender.MALE);
         p.setCivilStatus(CivilStatus.SINGLE);
         e.setHireDate(LocalDate.now());
         e.setStatus(EmploymentStatus.EMPLOYED);

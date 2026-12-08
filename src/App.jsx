@@ -21,6 +21,8 @@ import UserProfile from "./pages/user/UserProfile";
 import { ROLE } from "./config/constant/role";
 import JobPosting from "./pages/hr/JobPosting";
 import JobPostingDetail from "./pages/hr/JobPostingDetail";
+import ApplicantForm from "./pages/applicant/ApplicantForm";
+import EmployeeEdit from "./pages/EmployeeEdit";
 
 const STAFF = ['HR', 'ADMIN'];
 
@@ -42,16 +44,18 @@ function App() {
           <Route path="/" element={<RoleRedirect />} />
         </Route>
 
-        {/* APPLICANT ROUTES */}
+{/* REMOVE FOR NOW AS IT IS NO LONGER REQUIRED IF SCALING IS REQUIRED, DO LOOK AT ApplicantFormService for the API CALLS AND LOOK FOR THE ApplicantForm PAGE FOR THE FORM COMPONENTS AND FLOW, THEN TRACE WHAT API IS CALLED ON THE BACKEND SIDE. SOME THINGS ARE NOT FINISHED IN THE FRONTEND SIDE, ESPECIALLY THE DASHBOARD AND DOCUMENTS PAGE, BUT THE FORM IS WORKING AND SUBMISSION IS WORKING.
+
+        APPLICANT ROUTES 
         <Route element={<ProtectedRoute roles={[ROLE.APPLICANT]}/>}>
           <Route element={<MainLayout/>}>
             <Route path="/applicant/dashboard" />
-            <Route path="/applicant/application-form" />
+            <Route path="/applicant/application-form" element={<ApplicantForm/>} />
             <Route path="/applicant/documents" />
           </Route>
         </Route>
 
-        {/* USER ROUTES */}
+        USER/EMPLOYEE ROUTES
         <Route element={<ProtectedRoute roles={[ROLE.USER]}/>}>
           <Route element={<MainLayout/>}>
             <Route path="/user/dashboard" element={<UserDashboard/>}/>
@@ -59,17 +63,21 @@ function App() {
             <Route path="/user/profile" element={<UserProfile/>}/>
           </Route>
         </Route>
+           */}
 
         {/* HR AND ADMIN */}
         <Route element={<ProtectedRoute roles={STAFF} />}>
           <Route element={<MainLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/job-postings" element={<JobPosting />} />
-            <Route path="/job-postings/:id" element={<JobPostingDetail/>} />
+            {/* <Route path="/job-postings" element={<JobPosting />} /> REMOVE JOB POSTINGS AS NO MORE APPLICANT INTERFACE */} 
+            {/* <Route path="/job-postings/:id" element={<JobPostingDetail/>} /> REMOVE JOB POSTINGS AS NO MORE APPLICANT INTERFACE */}
             <Route path="/project" element={<Project />} />
             <Route path="/project/:id" element={<ProjectDetails />} />
+
             <Route path="/employee" element={<Employee />} />
             <Route path="/employee/:id" element={<EmployeeDetail />} />
+            <Route path="/employee/:id/edit" element={<EmployeeEdit />} />
+
             <Route path="/files" />
           </Route>
         </Route>

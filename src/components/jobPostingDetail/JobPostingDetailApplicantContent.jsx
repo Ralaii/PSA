@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { formatDate, getInitials } from "@/utils/format";
 import { useJobPostingApplicants } from "@/hooks/useJobPosting";
-import { APPLICATION_STATUS_LABELS, APPLICATION_STATUS_ORDER, JOB_APPLICATION_STATUS_STYLES } from "@/config/auth/job/jobPostingStatus";
+import { APPLICATION_STATUS_LABELS, APPLICATION_STATUS_ORDER, JOB_APPLICATION_STATUS_STYLES } from "@/config/job/jobPostingStatus";
 
 const PAGE_SIZE = 25;
 

@@ -1,6 +1,7 @@
 package com.example.psa.entity;
 
 import com.example.psa.enums.CivilStatus;
+import com.example.psa.enums.Gender;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -36,7 +37,8 @@ public class People {
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
-    private String gender;
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "civil_status")
@@ -51,6 +53,15 @@ public class People {
 
     @Column(unique = true)
     private String email;
+
+    @Column(name = "name_ext")
+    private String nameExt;
+
+    @Column(name = "alt_email")
+    private String altEmail;
+
+    @Column(name = "online_references", columnDefinition = "text")
+    private String onlineReferences;
 
     @OneToMany(mappedBy = "people", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PeopleAddress> addresses = new ArrayList<>();

@@ -1,4 +1,4 @@
-import { STATUS_LABEL } from "../../projectStatus";
+import { STATUS_LABEL } from "../projectStatus";
 
 const ITEMS = Object.entries(STATUS_LABEL).map(([id, title]) => ({
   id,

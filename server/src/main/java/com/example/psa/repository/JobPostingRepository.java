@@ -13,6 +13,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,7 +30,7 @@ public interface JobPostingRepository
 
     @Query("""
     select new com.example.psa.dto.response.jobposting.JobPostingStatusCount(a.status, count(a))
-    from Applications a
+    from Application a
     where a.jobPosting.id = :postingId
       and a.status <> com.example.psa.enums.ApplicationStatus.DRAFT
     group by a.status
@@ -40,7 +41,7 @@ public interface JobPostingRepository
     select new com.example.psa.dto.response.jobposting.ApplicantResponse(
         a.id, p.id, concat(p.firstName, ' ', p.lastName), p.email,
         a.status, a.previouslyEmployed, a.submittedAt, r.username, a.updatedAt)
-    from Applications a
+    from Application a
     join a.people p
     left join a.reviewedBy r
     where a.jobPosting.id = :postingId
@@ -49,7 +50,7 @@ public interface JobPostingRepository
     order by a.submittedAt desc
     """,
             countQuery = """
-    select count(a) from Applications a
+    select count(a) from Application a
     where a.jobPosting.id = :postingId
       and a.status <> com.example.psa.enums.ApplicationStatus.DRAFT
       and (:status is null or a.status = :status)
@@ -57,4 +58,12 @@ public interface JobPostingRepository
     Page<ApplicantResponse> findApplicants(@Param("postingId") UUID postingId,
                                            @Param("status") ApplicationStatus status,
                                            Pageable pageable);
+    @Query("""
+    select p from JobPosting p join fetch p.branch
+    where p.status = com.example.psa.enums.JobPostingStatus.POSTED
+      and (p.startsAt is null or p.startsAt <= :today)
+      and (p.closesAt is null or p.closesAt >= :today)
+    order by p.title
+""")
+    List<JobPosting> findOpen(@Param("today") LocalDate today);
 }

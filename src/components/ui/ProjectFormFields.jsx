@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import EntityCombobox from "@/components/ui/EntityCombobox";
-import { projectStatusPicker } from "@/config/auth/project/projectStatusPicker";
+import { projectStatusPicker } from "@/config/project/projectStatusPicker";
 
 function Field({ id, label, error, children }) {
   return (

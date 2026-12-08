@@ -1,0 +1,72 @@
+import { Controller, useFormContext, useWatch } from "react-hook-form";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useSectionAutoSave } from "@/hooks/useSectionAutoSave";
+import { jobPostingPicker } from "@/hooks/useApplicationForm";
+import EntityCombobox from "../ui/EntityCombobox";
+import { applicationFormService } from "@/services/ApplicantFormService";
+import FormSection from "./FormSection";
+import { nativeSelectClass } from "./TextField";
+
+export default function InfoSection({ enabled }) {
+  const { control, register, formState: { errors } } = useFormContext();
+  const { status, error } = useSectionAutoSave({
+    control, name: "info", save: applicationFormService.saveInfo, enabled,
+  });
+  const previouslyEmployed = useWatch({ control, name: "info.previouslyEmployed" });
+
+  return (
+    <FormSection id="info" title="Application Info" status={status} error={error}>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="info.posting">Position Applying For *</Label>
+          {/* EntityCombobox has no disabled prop, so block it once submitted */}
+          <div className={enabled ? "" : "pointer-events-none opacity-60"}>
+            <Controller
+              name="info.posting"
+              control={control}
+              rules={{ required: "Select a position" }}
+              render={({ field }) => (
+                <EntityCombobox
+                  id="info.posting"
+                  picker={jobPostingPicker}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
+            />
+          </div>
+          {errors.info?.posting && (
+            <p className="text-xs text-destructive">{errors.info.posting.message}</p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="info.previouslyEmployed">Have you worked for us before?</Label>
+          <Controller
+            name="info.previouslyEmployed"
+            control={control}
+            render={({ field }) => (
+              <select
+                id="info.previouslyEmployed"
+                className={nativeSelectClass}
+                value={String(field.value)}
+                onChange={(e) => field.onChange(e.target.value === "true")}
+              >
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+              </select>
+            )}
+          />
+        </div>
+      </div>
+
+      {previouslyEmployed && (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="info.previousEmploymentDetails">Tell us about your previous employment</Label>
+          <Textarea id="info.previousEmploymentDetails" rows={3} {...register("info.previousEmploymentDetails")} />
+        </div>
+      )}
+    </FormSection>
+  );
+}

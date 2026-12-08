@@ -16,13 +16,13 @@ import java.util.UUID;
 )
 @Getter
 @Setter
-public class Applications {
+public class Application {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "job_posting_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "job_posting_id")
     private JobPosting jobPosting;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -31,9 +31,9 @@ public class Applications {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
-    private ApplicationStatus status  = ApplicationStatus.DRAFT;
+    private ApplicationStatus status = ApplicationStatus.DRAFT;
 
-    @Column(name = "previously_employed")
+    @Column(name = "previously_employed", nullable = false)
     private boolean previouslyEmployed;
 
     @Column(name = "previous_employment_details", columnDefinition = "text")

@@ -10,6 +10,7 @@ import com.example.psa.dto.response.common.PageResponse;
 import com.example.psa.dto.response.jobposting.*;
 import com.example.psa.entity.*;
 import com.example.psa.enums.ApplicationStatus;
+import com.example.psa.enums.Gender;
 import com.example.psa.enums.JobPostingStatus;
 import com.example.psa.exception.ResourceNotFoundException;
 import com.example.psa.pdf.CoeLogoResolver;
@@ -229,12 +230,11 @@ public class HrService {
     }
 
     private String honorific(Employee emp) {
-        String g = emp.getPeople().getGender();
+        Gender g = emp.getPeople().getGender();
         if (g == null) return "";
-        return switch (g.trim().toLowerCase()) {
-            case "male", "m" -> "MR.";
-            case "female", "f" -> "MS.";
-            default -> "";
+        return switch (g) {
+            case MALE -> "MR.";
+            case FEMALE -> "MS.";
         };
     }
 

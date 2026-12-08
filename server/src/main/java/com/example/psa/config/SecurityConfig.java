@@ -46,12 +46,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register", "/api/auth/logout").permitAll()
-                        .requestMatchers("/api/applicant/**").hasAnyRole("APPLICANT")
+//                        .requestMatchers("/api/applicant/**").hasAnyRole("APPLICANT")
                         .requestMatchers("/api/user/**").authenticated()
                         .requestMatchers("/api/auth/me").authenticated()
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/branch/**").authenticated()
-
+                        .requestMatchers("/api/document/**").authenticated()
                         .requestMatchers(
                                 "/api/employees/**",
                                 "/api/project/**",

@@ -19,4 +19,7 @@ export const employeeService = {
 
   update: (id, body) =>
     api.patch(`/api/employees/${id}`, body).then((res) => res.data),
+
+  getForEdit: (id) =>
+    api.get(`/api/employees/${id}/edit`).then((res) => res.data),
 };

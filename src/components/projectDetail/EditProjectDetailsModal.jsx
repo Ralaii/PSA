@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useUpdateProject } from "@/hooks/useProject";
 import { formatDate } from "@/utils/format";
 import { ProjectFormFields } from "../ui/ProjectFormFields";
-import { findStatusItem } from "@/config/auth/project/projectStatusPicker";
+import { findStatusItem } from "@/config/project/projectStatusPicker";
 
 function EditProjectDetailsModal({ project, onClose }) {
   const update = useUpdateProject(project.id);

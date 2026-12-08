@@ -1,6 +1,6 @@
 import Field from "../ui/Field";
 import { formatDate, formatEnum } from "@/lib/format";
-import { SEPARATION_LABEL } from "@/config/auth/employee/employeeStatus";
+import { SEPARATION_LABEL } from "@/config/employee/employeeStatus";
 
 function EmployeeEmploymentContent({ employee }) {
   const separationLabel = SEPARATION_LABEL[employee?.status];

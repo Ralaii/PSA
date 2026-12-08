@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Combobox,
   ComboboxContent,
@@ -7,22 +7,15 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
+import { useDebounced } from "@/hooks/useDebounced";
+import { DEBOUNCE } from "@/config/debounce";
 
 const NO_IDS = new Set();
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-function useDebounced(value, ms = 300) {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), ms);
-    return () => clearTimeout(t);
-  }, [value, ms]);
-  return v;
-}
-
-function EntityCombobox({ id, picker, value, onChange }) {
+function EntityCombobox({ id, picker, value, onChange, autoFocus = false }) {
   const [q, setQ] = useState("");
-  const debounced = useDebounced(q.trim());
+  const debounced = useDebounced(q.trim(), DEBOUNCE.search);
   const { items, isPending } = picker.useSearch(debounced);
 
   const exclude = picker.excludeIds ?? NO_IDS;
@@ -55,7 +48,7 @@ function EntityCombobox({ id, picker, value, onChange }) {
         placeholder={picker.placeholder}
         className="h-10 w-full"
         showClear
-        autoFocus
+        autoFocus={autoFocus}
       />
       <ComboboxContent>
         <ComboboxEmpty>{emptyText}</ComboboxEmpty>

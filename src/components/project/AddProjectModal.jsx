@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useCreateProject } from "@/hooks/useProject";
 import { todayISO } from "@/utils/project";
 import { ProjectFormFields } from "../ui/ProjectFormFields";
-import { findStatusItem } from "@/config/auth/project/projectStatusPicker";
+import { findStatusItem } from "@/config/project/projectStatusPicker";
 
 function AddProjectModal({ onClose }) {
   const create = useCreateProject();

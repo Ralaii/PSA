@@ -1,6 +1,6 @@
 import { formatDate } from "@/utils/format";
 import CellLink from "../ui/CellLink";
-import { POSTING_BADGE } from "@/config/auth/job/jobPostingStatus";
+import { POSTING_BADGE } from "@/config/job/jobPostingStatus";
 
 const th =
   "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400";
