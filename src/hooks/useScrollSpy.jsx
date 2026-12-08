@@ -43,7 +43,9 @@ export function useScrollSpy(values, offset = SCROLL_OFFSET) {
 
   const scrollTo = useCallback((value) => {
     setActive(value);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce =
+      document.documentElement.classList.contains("reduce-motion") ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document
       .getElementById(sectionDomId(value))
       ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });

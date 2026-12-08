@@ -1,10 +1,8 @@
-import { Navigate } from 'react-router';
-import { useMe } from '../hooks/useMe';
-import { ROLE_HOME } from './constant/role';
-import SpinnerOverlay from '../components/ui/SpinnerOverlay';
+import { Navigate, useOutletContext } from 'react-router';
+import { homeFor } from './constant/role';
 
+/** "/": sends each role to its home. Rendered inside ProtectedRoute, so the user is loaded. */
 export default function RoleRedirect() {
-  const { data: me, isLoading } = useMe();
-  if (isLoading) return <SpinnerOverlay />;
-  return <Navigate to={ROLE_HOME[me.role] ?? "/login"} replace />;
+  const { user } = useOutletContext();
+  return <Navigate to={homeFor(user.role)} replace />;
 }

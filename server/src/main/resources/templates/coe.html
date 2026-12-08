@@ -38,9 +38,11 @@
         .initials { margin-top: 18px; font-size: 8pt; font-style: oblique; }
 
         /* page-1 footer, pulled into the page margin by @page :first */
-        #pageFooter { position: running(pageFooter); text-align: center; margin-left: -10px; }
-        #pageFooter .fi { display: inline-block; vertical-align: middle; text-align: left; margin-right: 2px; font-size: 8pt; line-height: 1.3; }
-        #pageFooter .fi.last { margin-right: 0; }
+        /* font-size 0 drops the whitespace gap between the inline-blocks, so the logos sit tight */
+        #pageFooter { position: running(pageFooter); text-align: center; margin-left: -10px; font-size: 0; }
+        #pageFooter .fi { display: inline-block; vertical-align: middle; text-align: left; margin-right: 0; }
+        /* 4 lines x 9pt x 1.2 ≈ the 41.6pt logo height; letter-spacing stretches the lines a little */
+        #pageFooter .fi.last { margin: 0 0 0 5px; font-size: 9pt; line-height: 1.2; letter-spacing: 0pt; }
         #pageFooter img { display: block; }
     </style>
 </head>
@@ -90,24 +92,27 @@
     for whatever purpose it may serve.</p>
 
 <p>Issued this <span th:text="${coe.issueDay()}">15</span><sup th:text="${coe.issueDaySuffix()}">th</sup>
-    day of <span th:text="${#temporals.format(coe.issueDate, 'MMMM yyyy')}">January 2026</span>, Makati City.</p>
+    day of <span th:text="${#temporals.format(coe.issueDate, 'MMMM yyyy')}">January 2026</span>, <span th:text="${signatory.issuePlace}">Makati City</span>.</p>
 
-<!-- ISSUER (placeholder, to be wired later) -->
+<!-- ISSUER: from Settings > COE signatory (coe_settings) -->
 <div class="issuer">
-    <strong>ISSUER NAME</strong><br />
-    (Issuer position)<br />
-    Officer-in-Charge<br />
-    NCR Provincial Statistical Office III
+    <strong th:text="${#strings.toUpperCase(signatory.signatoryName)}">ISSUER NAME</strong><br />
+    <span th:text="${signatory.signatoryPosition}">Issuer position</span><br />
+    <th:block th:if="${signatory.signatoryDesignation != null}">
+        <span th:text="${signatory.signatoryDesignation}">Officer-in-Charge</span><br />
+    </th:block>
+    <span th:text="${signatory.officeName}">NCR Provincial Statistical Office III</span>
 </div>
 
 <div class="initials" th:if="${coe.nameInitial != null}" th:text="${coe.nameInitial}">JCP/GAA/JAC/JLL</div>
 
 <!-- FOOTER: shown at the bottom of page 1 only -->
 <div id="pageFooter">
-    <div class="fi">
-        <img th:src="${footerQrLogo}" style="height: 41.6pt;" alt="QR code" />
-    </div>
-    <div class="fi">
+    <!-- left: chosen per COE from Settings > COE signatory > Footer logos -->
+    <div class="fi" th:if="${coe.footerLogo != null}">
+        <img th:src="${coe.footerLogo}" style="height: 41.6pt;" alt="" />
+    </div><!-- no whitespace here, so the two logos touch
+    right: fixed PSA QR logo --><div class="fi">
         <img th:src="${footerQrLogo}" style="height: 41.6pt;" alt="QR code" />
     </div>
     <div class="fi last">

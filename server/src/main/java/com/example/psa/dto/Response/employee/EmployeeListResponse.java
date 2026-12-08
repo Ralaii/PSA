@@ -3,6 +3,7 @@ package com.example.psa.dto.response.employee;
 
 import com.example.psa.entity.Employee;
 import com.example.psa.entity.People;
+import com.example.psa.enums.EmploymentStatus;
 
 import java.util.UUID;
 
@@ -13,29 +14,28 @@ public record EmployeeListResponse(
         String email,
         String position,
         String department,
-        String phoneNum
+        String phoneNum,
+        EmploymentStatus status
 ) {
     // used by the JPQL projection
     public EmployeeListResponse(UUID id, String employeeNumber,
                                 String firstName, String lastName, String middleName,
                                 String email, String position,
-                                String department, String phoneNum) {
-        this(id, employeeNumber, buildName(firstName, lastName, middleName),
-                email, position, department, phoneNum);
-    }
-
-    private static String buildName(String first, String last, String middle) {
-        return first + " " + last + (middle != null && !middle.isBlank() ? " " + middle : "");
+                                String department, String phoneNum,
+                                EmploymentStatus status) {
+        this(id, employeeNumber, EmployeeName.format(firstName, middleName, lastName),
+                email, position, department, phoneNum, status);
     }
 
     public static EmployeeListResponse from(Employee e) {
         People p = e.getPeople();
         return new EmployeeListResponse(
                 e.getId(), e.getEmployeeNumber(),
-                buildName(p.getFirstName(), p.getLastName(), p.getMiddleName()),
+                EmployeeName.format(p.getFirstName(), p.getMiddleName(), p.getLastName()),
                 p.getEmail(),
                 e.getPosition() != null ? e.getPosition().getName() : null,
                 e.getDepartment(),
-                p.getPhoneNum());
+                p.getPhoneNum(),
+                e.getStatus());
     }
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useParams, useSearchParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
+import { BsArrowLeft } from "react-icons/bs";
 import ProjectDetailToolbar from "../components/projectDetail/ProjectDetailToolbar";
 import ProjectHeaderSection from "../components/projectDetail/ProjectHeaderSection";
 import ProjectGeneralContent from "../components/projectDetail/ProjectGeneralContent";
@@ -10,14 +11,36 @@ import EditProjectDetailsModal from "../components/projectDetail/EditProjectDeta
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useProject } from "@/hooks/useProject";
 import { isFormerMember } from "@/utils/project";
+import { DetailPageSkeleton } from "@/components/skeleton/shared/DetailPageSkeleton";
 
-const TAB_VALUES = ["general", "team"];
+// "general" is kept as the URL value so existing ?tab= links still work.
+const TAB_VALUES = new Set(["general", "team"]);
 
 const triggerClass = [
-  "h-auto flex-none px-3 py-3.5 focus-visible:ring-inset",
+  "h-auto flex-none gap-2 px-3 py-3.5 focus-visible:ring-inset",
   "group-data-horizontal/tabs:after:bottom-0 after:bg-blue-600 dark:after:bg-zinc-200",
   "data-active:text-blue-600 dark:data-active:text-zinc-100 cursor-pointer",
 ].join(" ");
+
+function ProjectLoadError() {
+  return (
+    <div className="mx-4 mt-10 flex flex-col items-center rounded-xl border border-zinc-200 bg-white px-6 py-12 text-center dark:border-zinc-800 dark:bg-zinc-900">
+      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+        This project couldn't be loaded
+      </p>
+      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+        It may have been removed, or the server is unreachable.
+      </p>
+      <Link
+        to="/project"
+        className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
+      >
+        <BsArrowLeft aria-hidden="true" />
+        Back to projects
+      </Link>
+    </div>
+  );
+}
 
 function ProjectDetails() {
   const [addOpen, setAddOpen] = useState(false);
@@ -29,7 +52,7 @@ function ProjectDetails() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
-  const activeTab = TAB_VALUES.includes(requestedTab) ? requestedTab : "general";
+  const activeTab = TAB_VALUES.has(requestedTab) ? requestedTab : "general";
 
   const handleTabChange = (value) => {
     setSearchParams(
@@ -42,54 +65,60 @@ function ProjectDetails() {
     );
   };
 
-  if (isPending) return <p className="p-4">Loading…</p>;
-  if (isError) return <p className="p-4">Failed to load project.</p>;
+  if (isPending) return <DetailPageSkeleton label="Loading project…" />;
+  if (isError) return <ProjectLoadError />;
 
   const members = project.members ?? [];
   const currentMembers = members.filter((m) => !isFormerMember(m));
   const currentIds = new Set(currentMembers.map((m) => m.employeeId));
+  const openAdd = () => setAddOpen(true);
 
   const tabs = [
     {
       value: "general",
-      label: "General",
-      content: <ProjectGeneralContent project={project} />,
+      label: "Overview",
+      content: (
+        <ProjectGeneralContent
+          project={project}
+          currentMembers={currentMembers}
+          onViewTeam={() => handleTabChange("team")}
+          onAddMember={openAdd}
+        />
+      ),
     },
     {
       value: "team",
       label: "Team Members",
       count: currentMembers.length,
-      content: <ProjectTeamContent members={members} />,
+      content: <ProjectTeamContent members={members} onAddMember={openAdd} />,
     },
   ];
+
   return (
     <>
       <ProjectDetailToolbar
-        onExport={() => {}}
-        onManageTeam={() => handleTabChange("team")}
-        onAddMember={() => setAddOpen(true)}
+        onAddMember={openAdd}
         onRemoveMember={() => setRemoveOpen(true)}
+        canRemoveMember={currentMembers.length > 0}
         onEdit={() => setEditOpen(true)}
       />
 
       <div className="mx-4 mt-4">
-        <ProjectHeaderSection project={project} />
+        <ProjectHeaderSection project={project} memberCount={currentMembers.length} />
 
         <Tabs value={activeTab} onValueChange={handleTabChange} className="mt-4">
           <TabsList
             variant="line"
-            className="w-full justify-start gap-6 overflow-x-auto overflow-y-hidden border-b p-0 px-4 group-data-horizontal/tabs:h-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="w-full justify-start gap-4 overflow-x-auto overflow-y-hidden border-b p-0 px-2 group-data-horizontal/tabs:h-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {tabs.map((t) => (
               <TabsTrigger key={t.value} value={t.value} className={triggerClass}>
-                <span className="relative">
-                  {t.label}
-                  {t.count != null && (
-                    <span className="absolute -right-5 -top-2 min-w-4 rounded-full bg-blue-500 px-1 text-center text-[10px] leading-4 text-white">
-                      {t.count}
-                    </span>
-                  )}
-                </span>
+                {t.label}
+                {t.count != null && (
+                  <span className="min-w-5 rounded-full bg-zinc-200 px-1.5 text-center text-xs tabular-nums leading-5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                    {t.count}
+                  </span>
+                )}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -117,10 +146,7 @@ function ProjectDetails() {
         />
       )}
       {editOpen && (
-        <EditProjectDetailsModal
-          project={project}
-          onClose={() => setEditOpen(false)}
-        />
+        <EditProjectDetailsModal project={project} onClose={() => setEditOpen(false)} />
       )}
     </>
   );

@@ -5,12 +5,15 @@ import com.example.psa.dto.request.RegisterRequest;
 import com.example.psa.dto.response.auth.LoginResult;
 import com.example.psa.dto.response.auth.RegisterResponse;
 import com.example.psa.dto.response.auth.ResponseMe;
+import com.example.psa.entity.People;
 import com.example.psa.entity.User;
 import com.example.psa.entity.UserSession;
 import com.example.psa.enums.AccountStatus;
+import com.example.psa.exception.DuplicateResourceException;
 import com.example.psa.exception.UsernameTakenException;
 import com.example.psa.repository.AuthRepository;
 import com.example.psa.repository.EmployeeRepository;
+import com.example.psa.repository.PeopleRepository;
 import com.example.psa.repository.SessionRepository;
 import com.example.psa.repository.UserRepository;
 import com.example.psa.security.AuthCookieFactory;
@@ -44,6 +47,7 @@ public class AuthService {
     private final SessionRepository sessionRepository;
     private final EmployeeRepository employeeRepository;
     private final AuthRepository authRepository;
+    private final PeopleRepository peopleRepository;
     private final AuthCookieFactory authCookieFactory;
 
     @Transactional
@@ -52,8 +56,14 @@ public class AuthService {
             throw new UsernameTakenException("Username already exists");
         }
 
+        String email = request.cleanEmail();
+        if (email != null && peopleRepository.existsByEmailIgnoreCase(email)) {
+            throw new DuplicateResourceException("That email is already in use.");
+        }
+
         String saltedAndHashedPassword = passwordEncoder.encode(request.password());
-        User user = request.toEntity(saltedAndHashedPassword);
+        People people = peopleRepository.save(request.toPeople());
+        User user = request.toEntity(saltedAndHashedPassword, people);
 
         try {
             User savedUser = userRepository.saveAndFlush(user);

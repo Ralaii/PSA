@@ -2,20 +2,31 @@ import { ArrowLeft, Save, X } from "lucide-react";
 import { Toolbar, ToolButton } from "../ui/Toolbar";
 import ActionButton from "../ui/ActionButton";
 
-function EmployeeEditToolbar({ employeeName, dirtyCount = 0, saving = false, onBack, onDiscard, onSave }) {
+function EmployeeEditToolbar({
+  employeeName,
+  dirtyCount = 0,
+  saving = false,
+  onBack,
+  onDiscard,
+  onSave,
+  title = "Edit",
+  backLabel = "Back to employee",
+  saveLabel = "Save changes",
+  savingLabel = "Saving...",
+}) {
   return (
     <Toolbar
       className="top-0 border-b"
       innerClassName="mx-auto max-w-5xl px-4"
       left={
         <>
-          <ToolButton icon={<ArrowLeft className="size-5" />} label="Back to employee" onClick={onBack} />
+          <ToolButton icon={<ArrowLeft className="size-5" />} label={backLabel} onClick={onBack} />
           <div className="h-6 w-px shrink-0 bg-zinc-300 dark:bg-zinc-700" aria-hidden="true" />
           <h1 className="whitespace-nowrap text-sm font-medium">
             <span className="hidden text-muted-foreground md:inline">
               Employee{employeeName ? ` / ${employeeName}` : ""} /{" "}
             </span>
-            Edit
+            {title}
           </h1>
         </>
       }
@@ -33,7 +44,7 @@ function EmployeeEditToolbar({ employeeName, dirtyCount = 0, saving = false, onB
           <ActionButton icon={X} label="Discard" onClick={onDiscard} />
           <ActionButton
             icon={Save}
-            label={saving ? "Saving..." : "Save changes"}
+            label={saving ? savingLabel : saveLabel}
             onClick={saving ? undefined : onSave}
             disabled={saving}
           />

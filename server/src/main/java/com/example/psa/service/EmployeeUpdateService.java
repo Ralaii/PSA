@@ -1,5 +1,8 @@
 package com.example.psa.service;
 
+import com.example.psa.audit.AuditAction;
+import com.example.psa.audit.AuditDiff;
+import com.example.psa.audit.AuditEntry;
 import com.example.psa.dto.request.UpdateEmployeeRequest;
 import com.example.psa.dto.response.employee.EmployeeEditResponse;
 import com.example.psa.entity.Branch;
@@ -7,7 +10,6 @@ import com.example.psa.entity.Employee;
 import com.example.psa.entity.People;
 import com.example.psa.exception.DuplicateResourceException;
 import com.example.psa.exception.ResourceNotFoundException;
-import com.example.psa.repository.BranchRepository;
 import com.example.psa.repository.EmployeeRepository;
 import com.example.psa.repository.PeopleRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -17,28 +19,41 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class EmployeeUpdateService {
+    /** Government IDs: the audit log records that they changed, not their values. */
+    private static final Set<String> MASKED_FIELDS =
+            Set.of("pagibigNum", "philhealthNum", "philsysNum", "tinNum");
+
     private final EmployeeRepository employeeRepository;
-    private final BranchRepository branchRepository;
     private final PeopleRepository peopleRepository;
+    private final BranchService branchService;
+    private final AuditService auditService;
     private final RedisCache redisCache;
 
     @Transactional
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
-    public EmployeeEditResponse updateEmployee(UUID id, UpdateEmployeeRequest req) {
+    public EmployeeEditResponse updateEmployee(UUID actorUserId, UUID id, UpdateEmployeeRequest req) {
         Employee e = employeeRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Employee not found."));
+        EmployeeEditResponse before = EmployeeEditResponse.from(e);
 
         applyEmail(e.getPeople(), req);
         applyBranch(e, req);
         req.applyTo(e);
 
-        redisCache.evictAllAfterCommit("employee", "employeeList", "projectDetail");
-        return EmployeeEditResponse.from(e);
+        EmployeeEditResponse after = EmployeeEditResponse.from(e);
+        Map<String, Object> changes = AuditDiff.between(before, after, MASKED_FIELDS);
+        if (!changes.isEmpty()) {
+            auditService.log(actorUserId, new AuditEntry(AuditAction.UPDATE, "EMPLOYEE", e.getId(), changes));
+            redisCache.evictAllAfterCommit("employee", "employeeList", "projectDetail");
+        }
+        return after;
     }
 
     @Transactional(readOnly = true)
@@ -67,11 +82,6 @@ public class EmployeeUpdateService {
         Branch current = e.getBranch();
         if (current != null && current.getId().equals(req.branchId())) return;
 
-        Branch branch = branchRepository.findById(req.branchId())
-                .orElseThrow(() -> new EntityNotFoundException("Branch not found."));
-        if (!Boolean.TRUE.equals(branch.getActive())) {
-            throw new IllegalArgumentException("Branch is inactive.");
-        }
-        e.setBranch(branch);
+        e.setBranch(branchService.getActiveBranch(req.branchId()));
     }
 }

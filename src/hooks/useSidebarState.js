@@ -1,22 +1,12 @@
 import { useEffect, useState } from "react";
+import { useSettings } from "@/context/SettingContext";
 
 const DESKTOP_QUERY = "(min-width: 768px)";
 
 export function useSidebarState() {
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem("sidebarCollapsed") === "true";
-    } catch {
-      return false;
-    }
-  });
+  // shared with Settings > Preferences, which can collapse it too
+  const { sidebarCollapsed: collapsed, setSidebarCollapsed: setCollapsed } = useSettings();
   const [mobileOpen, setMobileOpen] = useState(false); // phones: drawer open or closed
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("sidebarCollapsed", String(collapsed));
-    } catch {}
-  }, [collapsed])
 
   // Close the drawer if the screen grows to desktop size
   useEffect(() => {

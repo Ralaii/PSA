@@ -7,31 +7,45 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-function MemberDialog({ 
-  open, 
-  onOpenChange, 
-  projectId, 
-  employeeId, 
-  member, excludeIds
+/**
+ * A yes/no question before an action.
+ * The dialog stays open while `loading`, so a slow request can't be dismissed halfway.
+ */
+function ConfirmDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  error,
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
+  onConfirm,
+  loading = false,
+  destructive = false,
+  children,
 }) {
+  const close = (next) => !loading && onOpenChange(next);
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+    <Dialog open={open} onOpenChange={close}>
+      <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
 
-        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        {children}
+
+        {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
         <DialogFooter>
           <button
             type="button"
-            onClick={() => onOpenChange(false)}
+            onClick={() => close(false)}
             disabled={loading}
             className="cursor-pointer rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-muted disabled:opacity-50"
           >
-            Cancel
+            {cancelLabel}
           </button>
           <button
             type="button"

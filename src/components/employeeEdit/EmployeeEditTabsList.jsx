@@ -11,7 +11,7 @@ function TabDot({ tone }) {
   );
 }
 
-function EmployeeEditTabsList({ value, onChange, getTone }) {
+function EmployeeEditTabsList({ value, onChange, getTone, sections = EDIT_SECTIONS }) {
   return (
     <nav
       aria-label="Employee sections"
@@ -20,7 +20,7 @@ function EmployeeEditTabsList({ value, onChange, getTone }) {
       <div className="px-3 sm:px-6">
         <Tabs value={value} onValueChange={onChange}>
           <TabsList variant="line">
-            {EDIT_SECTIONS.map((s) => (
+            {sections.map((s) => (
               <TabsTrigger key={s.value} value={s.value}>
                 {s.label}
                 <TabDot tone={getTone(s.value)} />

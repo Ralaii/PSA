@@ -9,5 +9,6 @@ public enum AuditAction {
     TRASH,
     RESTORE,
     PURGE,
-    SUBMIT
+    SUBMIT,
+    GENERATE
 }

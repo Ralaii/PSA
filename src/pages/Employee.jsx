@@ -1,14 +1,19 @@
 import { useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import EmployeeToolbar, { EMPLOYEE_TABS } from "../components/employee/EmployeeToolbar";
+import EmployeeToolbar from "../components/employee/EmployeeToolbar";
+import { EMPLOYEE_TABS } from "@/config/employee/employeeTabs";
 import EmployeeTable from "../components/employee/EmployeeTable";
 import CoeTab from "../components/employee/CoeTab";
 import { usePagination } from "../hooks/usePagination";
 import { useQueryParams } from "../hooks/useQueryParams";
 import { useEmployees } from "../hooks/useEmployees";
+import EmployeeStatusFilter from "../components/employee/EmployeeStatusFilter";
+import { EMPLOYEE_STATUS, EMPLOYEE_STATUS_FILTERS } from "@/config/employee/employeeStatus";
 
 const PAGE_SIZE = 25;
-const FILTER_DEFAULTS = { q: "" };
+// Status lives in the URL so it survives opening an employee and coming back.
+const FILTER_DEFAULTS = { q: "", status: "ALL" };
+const STATUS_VALUES = new Set(EMPLOYEE_STATUS_FILTERS.map((f) => f.value));
 const TAB_VALUES = EMPLOYEE_TABS.map((t) => t.value);
 
 function Employee() {
@@ -27,11 +32,13 @@ function Employee() {
       return next;
     });
 
-  const { values, resetKey } = useQueryParams(FILTER_DEFAULTS);
+  const { values, set, resetKey } = useQueryParams(FILTER_DEFAULTS);
+  const status = STATUS_VALUES.has(values.status) ? values.status : "ALL";
   const [page, setPage] = useState(0);
 
-  const { data, isPending, isError } = useEmployees({
-    page, size: PAGE_SIZE, q: values.q.trim(),
+  const q = values.q.trim();
+  const { data, isPending, isError, isPlaceholderData } = useEmployees({
+    page, size: PAGE_SIZE, q, status: status === "ALL" ? undefined : status,
   });
 
   const employees = data?.content ?? [];
@@ -56,6 +63,7 @@ function Employee() {
   };
 
   const detailEmployee = (e) => `${e.id}${search}`;
+  const goToCreate = () => navigate("/employee/new");
 
   return (
     <div>
@@ -63,20 +71,26 @@ function Employee() {
         tab={tab}
         onTabChange={handleTabChange}
         pager={pager}
-        onPrev={pager.prev}
-        onNext={pager.next}
-        // onAdd={() => navigate("new")}  ← wire to your add-employee route
+        disabled={isPlaceholderData}
+        onAdd={goToCreate}
       />
 
-      <div className="mt-16.5">
+      <div className="mt-5">
         {tab === "records" ? (
-          <EmployeeTable
-            items={visible}
-            isPending={isPending}
-            isError={isError}
-            onPreviewCoe={openCoe}
-            detailEmployee={detailEmployee}
-          />
+          <div className="space-y-3">
+            <EmployeeStatusFilter value={status} onChange={(v) => set("status", v)} />
+            <EmployeeTable
+              items={visible}
+              isPending={isPending}
+              isError={isError}
+              dimmed={isPlaceholderData}
+              query={q}
+              statusLabel={EMPLOYEE_STATUS[status]?.label}
+              onAdd={goToCreate}
+              onPreviewCoe={openCoe}
+              detailEmployee={detailEmployee}
+            />
+          </div>
         ) : (
           <CoeTab />
         )}

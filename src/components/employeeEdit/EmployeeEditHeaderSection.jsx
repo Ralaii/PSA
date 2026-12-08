@@ -1,4 +1,4 @@
-function EmployeeEditHeaderSection({ employee }) {
+function EmployeeEditHeaderSection({ employee, fallbackName = "" }) {
   const initials = `${employee.firstName?.[0] ?? ""}${employee.lastName?.[0] ?? ""}`.toUpperCase();
   const meta = [employee.employeeNumber, employee.position, employee.branchName].filter(Boolean);
 
@@ -9,7 +9,7 @@ function EmployeeEditHeaderSection({ employee }) {
       </div>
       <div className="min-w-0">
         <h2 className="truncate text-xl font-semibold">
-          {employee.firstName} {employee.lastName}
+          {[employee.firstName, employee.lastName].filter(Boolean).join(" ") || fallbackName}
         </h2>
         <p className="truncate text-sm text-muted-foreground">{meta.join(" · ")}</p>
       </div>

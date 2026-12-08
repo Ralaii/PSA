@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
 import { useGlobalSearch } from "../../hooks/search/useGlobalSearch";
+import { ListSkeleton } from "@/components/skeleton/shared/ListSkeleton";
 
 function GlobalSearchResults({ query = "", onSelect }) {
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ function GlobalSearchResults({ query = "", onSelect }) {
   return (
     <div className="absolute left-0 top-full z-30 mt-2 max-h-96 w-full min-w-72 overflow-y-auto rounded-lg border border-zinc-200 bg-white py-1 shadow-lg md:w-96 dark:border-zinc-700 dark:bg-zinc-900">
       {isLoading && groups.length === 0 && (
-        <p className="px-3 py-4 text-center text-sm text-zinc-500">Searching...</p>
+        <ListSkeleton label="Searching…" rows={3} className="divide-y-0" rowClassName="px-3 py-2" />
       )}
 
       {!isLoading && groups.length === 0 && (

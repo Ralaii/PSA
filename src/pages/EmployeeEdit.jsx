@@ -12,6 +12,7 @@ import EmployeeEditSection from "@/components/employeeEdit/EmployeeEditSection";
 import EmployeeEditGeneralContent from "@/components/employeeEdit/EmployeeEditGeneralContent";
 import EmployeeEditEmploymentContent from "@/components/employeeEdit/EmployeeEditEmploymentContent";
 import EmployeeEditGovIdsContent from "@/components/employeeEdit/EmployeeEditGovIdsContent";
+import { EmployeeEditSkeleton } from "@/components/skeleton/employee/EmployeeEditSkeleton";
 
 // stable reference for the scroll spy
 const SECTION_VALUES = EDIT_SECTIONS.map((s) => s.value);
@@ -62,9 +63,7 @@ function EmployeeEdit() {
   const { id } = useParams();
   const { data, isPending, isError, error, refetch } = useEmployeeForEdit(id);
 
-  if (isPending) {
-    return <p className="p-6 text-sm text-muted-foreground">Loading employee...</p>;
-  }
+  if (isPending) return <EmployeeEditSkeleton />;
   if (isError) {
     return (
       <div className="space-y-3 p-6">

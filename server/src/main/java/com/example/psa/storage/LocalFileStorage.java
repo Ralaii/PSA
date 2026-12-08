@@ -2,7 +2,7 @@ package com.example.psa.storage;
 
 import com.example.psa.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Profile;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -10,8 +10,12 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+/**
+ * Files on the server's own disk (the default). Point app.storage.local-dir (STORAGE_DIR)
+ * at a folder that is backed up and, in Docker, mounted as a volume.
+ */
 @Service
-@Profile("!prod")
+@ConditionalOnProperty(name = "app.storage.type", havingValue = "local", matchIfMissing = true)
 public class LocalFileStorage implements FileStorage {
     private final Path root;
 

@@ -5,13 +5,15 @@ import {
   getErrorMessage, useDeleteDocument, useDocuments, useUploadDocument,
 } from "@/hooks/useApplicationForm";
 import FormSection from "./FormSection";
-import { nativeSelectClass } from "./TextField";
+import { FormSelect } from "../ui/FormSelect";
+import { ListSkeleton } from "@/components/skeleton/shared/ListSkeleton";
 
 const TYPES = [
   ["RESUME", "Resume"], ["CERTIFICATE", "Certificate"], ["GOVERNMENT_ID", "Government ID"],
   ["CLEARANCE", "Clearance"], ["MEDICAL", "Medical"], ["OTHER", "Other"],
 ];
 const typeLabel = Object.fromEntries(TYPES);
+const TYPE_OPTIONS = TYPES.map(([value, label]) => ({ value, label }));
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export default function DocumentsSection({ disabled }) {
@@ -38,9 +40,16 @@ export default function DocumentsSection({ disabled }) {
       title="Documents"
       action={
         <div className="flex items-center gap-2">
-          <select aria-label="Document type" className={`${nativeSelectClass} w-40`} value={type} onChange={(e) => setType(e.target.value)} disabled={disabled}>
-            {TYPES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
+          <div className="w-40">
+            <FormSelect
+              aria-label="Document type"
+              className="h-9"
+              options={TYPE_OPTIONS}
+              value={type}
+              onChange={setType}
+              disabled={disabled}
+            />
+          </div>
           <Button type="button" size="sm" disabled={disabled || upload.isPending} onClick={() => inputRef.current?.click()}>
             {upload.isPending ? "Uploading..." : "Upload PDF"}
           </Button>
@@ -54,7 +63,7 @@ export default function DocumentsSection({ disabled }) {
       {message && <p className="text-sm text-destructive">{message}</p>}
 
       {isPending ? (
-        <p className="text-sm text-muted-foreground">Loading documents...</p>
+        <ListSkeleton label="Loading documents…" rows={3} action className="rounded-md border" rowClassName="px-3 py-2.5" />
       ) : docs.length === 0 ? (
         <p className="text-sm text-muted-foreground">No documents uploaded yet.</p>
       ) : (

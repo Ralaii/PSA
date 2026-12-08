@@ -1,5 +1,5 @@
 const base =
-  "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-semibold text-white shadow-sm transition-colors @4xl:px-3.5";
+  "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-semibold text-white shadow-sm transition-colors disabled:pointer-events-none disabled:opacity-50 @4xl:px-3.5";
 
 const variants = {
   primary:

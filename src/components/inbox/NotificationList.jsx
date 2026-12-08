@@ -1,4 +1,5 @@
 import NotificationItem from "./NotificationItem";
+import { ListSkeleton } from "@/components/skeleton/shared/ListSkeleton";
 
 function StatusRow({ children, className = "text-zinc-500" }) {
   return <li className={`px-4 py-12 text-center text-sm ${className}`}>{children}</li>;
@@ -16,7 +17,10 @@ function NotificationList({
 }) {
   let content;
 
-  if (isPending) content = <StatusRow>Loading…</StatusRow>;
+  if (isPending) {
+    return <ListSkeleton label="Loading notifications…" rows={6} icon action
+      className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900" />;
+  }
   else if (isError) content = <StatusRow className="text-red-500">Failed to load notifications.</StatusRow>;
   else if (items.length === 0) content = <StatusRow>No notifications found.</StatusRow>;
   else

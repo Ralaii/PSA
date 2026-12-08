@@ -38,13 +38,13 @@ function CoeTab() {
   );
 
   return (
-    // Fills the screen below the toolbar. Tweak 13rem if the preview is cut off or leaves a gap.
-    <div className="flex h-[calc(100dvh-13rem)] min-h-[560px] flex-col">
+    // Fills the screen below the toolbar. Tweak 10rem if the preview is cut off or leaves a gap.
+    <div className="flex h-[calc(100dvh-10rem)] min-h-[560px] flex-col">
       <CoeWorkspace
         key={employee?.employeeNumber ?? "none"}
         employeeNumber={employee?.employeeNumber ?? null}
         picker={picker}
-        formFirst
+        asCard
       />
     </div>
   );

@@ -9,6 +9,8 @@ import Inbox from "./pages/Inbox";
 import NotFound from "./pages/NotFound";
 import InboxDetail from "./pages/InboxDetail";
 import Settings from "./pages/Settings";
+import Trash from "./pages/Trash";
+import Files from "./pages/Files";
 import EmployeeDetail from "./pages/EmployeeDetail";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
 import GuestRoute from "./components/layout/GuestRoute";
@@ -23,6 +25,9 @@ import JobPosting from "./pages/hr/JobPosting";
 import JobPostingDetail from "./pages/hr/JobPostingDetail";
 import ApplicantForm from "./pages/applicant/ApplicantForm";
 import EmployeeEdit from "./pages/EmployeeEdit";
+import EmployeeCreate from "./pages/EmployeeCreate";
+import NoAccess from "./pages/NoAccess";
+import { NO_ACCESS_PATH } from "./config/constant/role";
 
 const STAFF = ['HR', 'ADMIN'];
 
@@ -39,9 +44,10 @@ function App() {
           </Route>
         </Route>
 
-        {/* SENDS EACH ROLE TO THEIR RESPECTIVE PORTAL */}
+        {/* ANY SIGNED-IN ROLE: "/" SENDS EACH ROLE TO ITS PORTAL; ROLES WITHOUT ONE GET NO-ACCESS */}
         <Route element={<ProtectedRoute/>}>
           <Route path="/" element={<RoleRedirect />} />
+          <Route path={NO_ACCESS_PATH} element={<NoAccess />} />
         </Route>
 
 {/* REMOVE FOR NOW AS IT IS NO LONGER REQUIRED IF SCALING IS REQUIRED, DO LOOK AT ApplicantFormService for the API CALLS AND LOOK FOR THE ApplicantForm PAGE FOR THE FORM COMPONENTS AND FLOW, THEN TRACE WHAT API IS CALLED ON THE BACKEND SIDE. SOME THINGS ARE NOT FINISHED IN THE FRONTEND SIDE, ESPECIALLY THE DASHBOARD AND DOCUMENTS PAGE, BUT THE FORM IS WORKING AND SUBMISSION IS WORKING.
@@ -75,18 +81,17 @@ function App() {
             <Route path="/project/:id" element={<ProjectDetails />} />
 
             <Route path="/employee" element={<Employee />} />
+            <Route path="/employee/new" element={<EmployeeCreate />} />
             <Route path="/employee/:id" element={<EmployeeDetail />} />
             <Route path="/employee/:id/edit" element={<EmployeeEdit />} />
-
-            <Route path="/files" />
-          </Route>
-        </Route>
-
-        {/* ADMIN ONLY */}
-        <Route element={<ProtectedRoute roles={[ROLE.ADMIN]} />}>
-          <Route element={<MainLayout />}>
             <Route path="/settings" element={<Settings />} />
-            <Route path="/trash" />
+
+            <Route path="/files" element={<Files />} />
+
+            {/* ADMIN ONLY: nested in the same layout, so it doesn't remount when moving to /trash */}
+            <Route element={<ProtectedRoute roles={[ROLE.ADMIN]} />}>
+              <Route path="/trash" element={<Trash />} />
+            </Route>
           </Route>
         </Route>
         

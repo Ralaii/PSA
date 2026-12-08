@@ -52,7 +52,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/branch/**").authenticated()
                         .requestMatchers("/api/document/**").authenticated()
+                        .requestMatchers("/api/positions/**").hasAnyRole("ADMIN", "HR")
+                        .requestMatchers("/api/settings/**").hasAnyRole("ADMIN", "HR")
                         .requestMatchers(
+                                "/api/dashboard/**",
                                 "/api/employees/**",
                                 "/api/project/**",
                                 "/api/hr/**"

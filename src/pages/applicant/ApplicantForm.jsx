@@ -10,6 +10,7 @@ import ContactSection from "@/components/applicantForm/ContactSection";
 import CoverLetterSection from "@/components/applicantForm/CoverLetterSection";
 import { EducationSection, WorkHistorySection } from "@/components/applicantForm/RepeatableSections";
 import DocumentsSection from "@/components/applicantForm/DocumentSection";
+import { FormSectionsSkeleton } from "@/components/skeleton/shared/FormSkeleton";
 
 function ApplicationFormBody({ data }) {
   const form = useForm({ defaultValues: withDefaults(data) });
@@ -91,7 +92,7 @@ function ApplicantForm() {
   const { data, isPending, isError, error, refetch } = useApplication();
 
   if (isPending) {
-    return <p className="p-6 text-sm text-muted-foreground">Loading your application...</p>;
+    return <FormSectionsSkeleton label="Loading your application…" sections={[4, 6, 6, 4]} className="p-6" />;
   }
   if (isError) {
     return (

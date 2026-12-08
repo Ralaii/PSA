@@ -1,13 +1,14 @@
 package com.example.psa.storage;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Profile;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+/** Supabase Storage bucket: only when app.storage.type=supabase (e.g. the hosted demo). */
 @Service
-@Profile("prod")
+@ConditionalOnProperty(name = "app.storage.type", havingValue = "supabase")
 public class SupabaseFileStorage implements FileStorage {
     private final RestClient client;
     private final String bucket;

@@ -9,10 +9,10 @@ export const employeeKeys = {
   edit: (id) => ["employees", "edit", id],
 };
 
-export const useEmployees = ({ page = 0, size = 25, q = "" } = {}) =>
+export const useEmployees = ({ page = 0, size = 25, q = "", status } = {}) =>
   useQuery({
-    queryKey: employeeKeys.list({ page, size, q }),
-    queryFn: () => employeeService.getAll({ page, size, q }),
+    queryKey: employeeKeys.list({ page, size, q, status }),
+    queryFn: () => employeeService.getAll({ page, size, q, status }),
     placeholderData: keepPreviousData,
   });
 

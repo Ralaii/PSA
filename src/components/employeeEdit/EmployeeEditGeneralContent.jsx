@@ -1,12 +1,13 @@
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/NativeSelect";
+import { Controller } from "react-hook-form";
+import { FormSelect } from "@/components/ui/FormSelect";
 import { GENDERS } from "@/config/gender";
 import { CIVIL_STATUSES } from "@/config/civil_status";
 import { Field, SectionTitle } from "./FormField";
-import { rules } from "@/config/employee/employeeEditFormRule";
+import { rules as editRules } from "@/config/employee/employeeEditFormRule";
 
-function EmployeeEditGeneralContent({ form }) {
-  const { register, formState: { errors } } = form;
+function EmployeeEditGeneralContent({ form, rules = editRules }) {
+  const { register, control, formState: { errors } } = form;
   return (
     <div>
       <SectionTitle>Personal</SectionTitle>
@@ -24,16 +25,22 @@ function EmployeeEditGeneralContent({ form }) {
           <Input id="birthDate" type="date" aria-invalid={!!errors.birthDate} {...register("birthDate", rules.birthDate)} />
         </Field>
         <Field label="Gender" htmlFor="gender" error={errors.gender}>
-          <NativeSelect id="gender" {...register("gender")}>
-            <option value="" disabled>Select gender</option>
-            {GENDERS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
-          </NativeSelect>
+          <Controller
+            name="gender"
+            control={control}
+            render={({ field }) => (
+              <FormSelect id="gender" placeholder="Select gender" options={GENDERS} {...field} />
+            )}
+          />
         </Field>
         <Field label="Civil status" htmlFor="civilStatus" error={errors.civilStatus}>
-          <NativeSelect id="civilStatus" {...register("civilStatus")}>
-            <option value="" disabled>Select civil status</option>
-            {CIVIL_STATUSES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-          </NativeSelect>
+          <Controller
+            name="civilStatus"
+            control={control}
+            render={({ field }) => (
+              <FormSelect id="civilStatus" placeholder="Select civil status" options={CIVIL_STATUSES} {...field} />
+            )}
+          />
         </Field>
       </div>
 

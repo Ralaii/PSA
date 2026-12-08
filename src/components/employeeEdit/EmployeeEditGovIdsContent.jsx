@@ -2,7 +2,9 @@ import { Input } from "@/components/ui/input";
 import { Field } from "./FormField";
 import { rules } from "@/config/employee/employeeEditFormRule";
 
-function EmployeeEditGovIdsContent({ form }) {
+const CLEAR_HINT = "9, 12 or 14 digits. Clear a field to remove the saved number.";
+
+function EmployeeEditGovIdsContent({ form, tinHint = CLEAR_HINT }) {
   const { register, formState: { errors } } = form;
   return (
     <div className="grid gap-4 md:grid-cols-2">
@@ -15,7 +17,7 @@ function EmployeeEditGovIdsContent({ form }) {
       <Field label="PhilSys number" htmlFor="philsysNum" error={errors.philsysNum} hint="16 digits">
         <Input id="philsysNum" inputMode="numeric" aria-invalid={!!errors.philsysNum} {...register("philsysNum", rules.philsysNum)} />
       </Field>
-      <Field label="TIN" htmlFor="tinNum" error={errors.tinNum} hint="9, 12 or 14 digits. Clear a field to remove the saved number.">
+      <Field label="TIN" htmlFor="tinNum" error={errors.tinNum} hint={tinHint}>
         <Input id="tinNum" inputMode="numeric" aria-invalid={!!errors.tinNum} {...register("tinNum", rules.tinNum)} />
       </Field>
     </div>

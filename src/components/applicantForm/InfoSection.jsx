@@ -6,7 +6,9 @@ import { jobPostingPicker } from "@/hooks/useApplicationForm";
 import EntityCombobox from "../ui/EntityCombobox";
 import { applicationFormService } from "@/services/ApplicantFormService";
 import FormSection from "./FormSection";
-import { nativeSelectClass } from "./TextField";
+import { FormSelect } from "../ui/FormSelect";
+
+const YES_NO = [{ value: "false", label: "No" }, { value: "true", label: "Yes" }];
 
 export default function InfoSection({ enabled }) {
   const { control, register, formState: { errors } } = useFormContext();
@@ -47,15 +49,15 @@ export default function InfoSection({ enabled }) {
             name="info.previouslyEmployed"
             control={control}
             render={({ field }) => (
-              <select
+              <FormSelect
                 id="info.previouslyEmployed"
-                className={nativeSelectClass}
+                className="h-10"
+                options={YES_NO}
                 value={String(field.value)}
-                onChange={(e) => field.onChange(e.target.value === "true")}
-              >
-                <option value="false">No</option>
-                <option value="true">Yes</option>
-              </select>
+                onChange={(v) => field.onChange(v === "true")}
+                onBlur={field.onBlur}
+                ref={field.ref}
+              />
             )}
           />
         </div>
