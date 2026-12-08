@@ -80,6 +80,7 @@ public class HrService {
         if (posting.getStatus() == JobPostingStatus.POSTED) {
             posting.setPostedAt(Instant.now());
         }
+        redisCache.evictAllAfterCommit("branchMasterlist", "positionMasterlist"); // both count job postings
         return jobPostingRepository.save(posting).getId();
     }
 

@@ -82,7 +82,8 @@ public class EmployeeCreateService {
         auditService.log(actorUserId,
                 new AuditEntry(AuditAction.CREATE, "EMPLOYEE", e.getId(), createdSummary(e, contract)));
 
-        redisCache.evictAllAfterCommit("employee", "employeeList");
+        // new employee + contract: both masterlists count them
+        redisCache.evictAllAfterCommit("employee", "employeeList", "branchMasterlist", "positionMasterlist");
         return EmployeeEditResponse.from(e);
     }
 

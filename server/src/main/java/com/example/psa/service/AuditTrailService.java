@@ -55,6 +55,8 @@ public class AuditTrailService {
                 auditLogRepository::findDocumentLabels));
         targets.putAll(labels(logs.getContent(), Set.of("POSITION"), AuditLogs::getEntity_id,
                 auditLogRepository::findPositionLabels));
+        targets.putAll(labels(logs.getContent(), Set.of("BRANCH"), AuditLogs::getEntity_id,
+                auditLogRepository::findBranchLabels));
         targets.putAll(labels(logs.getContent(), Set.of("APPLICATION"), AuditLogs::getEntity_id,
                 auditLogRepository::findApplicationLabels));
         targets.putAll(labels(logs.getContent(), Set.of("ACCOUNT"), AuditLogs::getEntity_id,

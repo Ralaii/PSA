@@ -52,6 +52,9 @@ public class EmployeeUpdateService {
         if (!changes.isEmpty()) {
             auditService.log(actorUserId, new AuditEntry(AuditAction.UPDATE, "EMPLOYEE", e.getId(), changes));
             redisCache.evictAllAfterCommit("employee", "employeeList", "projectDetail");
+            // Settings › Masterlist counts employees per branch and per position
+            if (changes.containsKey("branchId")) redisCache.evictAllAfterCommit("branchMasterlist");
+            if (changes.containsKey("position")) redisCache.evictAllAfterCommit("positionMasterlist");
         }
         return after;
     }

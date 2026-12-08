@@ -47,6 +47,13 @@ public interface AuditLogRepository extends JpaRepository<AuditLogs, UUID>, JpaS
     List<IdLabel> findPositionLabels(@Param("ids") Collection<UUID> ids);
 
     @Query("""
+        select new com.example.psa.dto.response.audit.IdLabel(b.id, b.name)
+        from Branch b
+        where b.id in :ids
+    """)
+    List<IdLabel> findBranchLabels(@Param("ids") Collection<UUID> ids);
+
+    @Query("""
         select new com.example.psa.dto.response.audit.IdLabel(u.id, u.username)
         from User u
         where u.id in :ids

@@ -17,10 +17,10 @@ public class Branch {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column
+    @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false)
+    @Column
     private String location;
 
     @Column(nullable = false)

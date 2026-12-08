@@ -44,7 +44,14 @@ public class PositionService {
     @Transactional(readOnly = true)
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     public List<PositionRow> masterlist() {
-        return positionRepository.findMasterlist();
+        // usage counts also change with employees, contracts and job postings; those writes evict it too
+        return redisCache.getOrLoad(
+                "positionMasterlist",
+                "all",
+                new TypeReference<List<PositionRow>>() {},
+                RedisCache.REFERENCE_TTL,
+                positionRepository::findMasterlist
+        );
     }
 
     /** "+ Add position" from a form. Returns the existing position when the name is already taken. */
@@ -68,7 +75,7 @@ public class PositionService {
                     Position saved = positionRepository.save(p);
                     auditService.log(actorUserId,
                             new AuditEntry(AuditAction.CREATE, "POSITION", saved.getId(), Map.of("name", name)));
-                    redisCache.evictAllAfterCommit("positions");
+                    redisCache.evictAllAfterCommit("positions", "positionMasterlist");
                     return saved;
                 });
     }
@@ -92,7 +99,7 @@ public class PositionService {
         positionRepository.saveAndFlush(p);
 
         auditService.log(actorUserId, new AuditEntry(AuditAction.UPDATE, "POSITION", id, Map.of("name", change)));
-        redisCache.evictAllAfterCommit("positions", "employee", "employeeList", "projectDetail");
+        redisCache.evictAllAfterCommit("positions", "positionMasterlist", "employee", "employeeList", "projectDetail");
         return positionRepository.findRow(id).orElseThrow();
     }
 
@@ -108,7 +115,7 @@ public class PositionService {
         }
         positionRepository.deleteById(id);
         auditService.log(actorUserId, new AuditEntry(AuditAction.DELETE, "POSITION", id, Map.of("name", row.name())));
-        redisCache.evictAllAfterCommit("positions");
+        redisCache.evictAllAfterCommit("positions", "positionMasterlist");
     }
 
     static String normalize(String name) {

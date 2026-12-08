@@ -19,6 +19,7 @@ export const TYPE_OPTIONS = [
   { value: "COE", label: "COEs" },
   { value: "DOCUMENT", label: "Documents" },
   { value: "POSITION", label: "Positions" },
+  { value: "BRANCH", label: "Branches" },
   { value: "APPLICATION", label: "Applications" },
   { value: "COE_SETTINGS", label: "COE signatory" },
   { value: "COE_FOOTER_LOGO", label: "COE footer logos" },
@@ -33,6 +34,7 @@ const NOUN = {
   COE: "COE",
   DOCUMENT: "document",
   POSITION: "position",
+  BRANCH: "branch",
   APPLICATION: "application",
   COE_SETTINGS: "the COE signatory",
   COE_FOOTER_LOGO: "a COE footer logo",
@@ -104,6 +106,11 @@ export function describe(log) {
   const noun = NOUN[log.entityType] ?? log.entityType?.toLowerCase() ?? "record";
   if (log.entityType === "POSITION" && log.action === "UPDATE" && c.name?.from) {
     return `Renamed position ${c.name.from} to ${c.name.to}`;
+  }
+  if (log.entityType === "BRANCH" && log.action === "UPDATE") {
+    if (c.active?.to === "false") return `Deactivated branch ${target ?? ""}`.trim();
+    if (c.active?.to === "true") return `Reactivated branch ${target ?? ""}`.trim();
+    if (c.name?.from) return `Renamed branch ${c.name.from} to ${c.name.to}`;
   }
   if (!target) return `${verb} ${noun}${log.entityId ? " (no longer exists)" : ""}`;
   return `${verb} ${noun} ${target}`;
