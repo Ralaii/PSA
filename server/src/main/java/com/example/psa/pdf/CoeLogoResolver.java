@@ -1,9 +1,7 @@
 package com.example.psa.pdf;
 
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -14,10 +12,6 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class CoeLogoResolver {
     private static final String DIR = "pdf-assets/";
-
-    private static final Map<String, String> FOOTER_LOGOS = Map.of(
-            "default", "footer-default.png"
-    );
 
     private static final Map<String, String> MIME_TYPES = Map.of(
             "png", "image/png",
@@ -36,17 +30,9 @@ public class CoeLogoResolver {
         return load("bagong-pilipinas-logo.png");
     }
 
+    /** Fixed right-hand footer logo. The left one is chosen per COE (see coe_footer_logos). */
     public String footerQr() {
-        return load("qr-placeholder.png");
-    }
-
-    public String footer(String key) {
-        String name = (key == null || key.isBlank()) ? "default" : key;
-        String file = FOOTER_LOGOS.get(name);
-        if (file == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown footer logo: " + name);
-        }
-        return load(file);
+        return load("psa-qr-logo.jpg");
     }
 
     private String load(String file) {

@@ -1,6 +1,7 @@
 import { formatDate } from "@/utils/format";
 import CellLink from "../ui/CellLink";
 import { POSTING_BADGE } from "@/config/job/jobPostingStatus";
+import { TableSkeleton } from "@/components/skeleton/shared/TableSkeleton";
 
 const th =
   "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400";
@@ -26,7 +27,13 @@ function JobPostingTable({ postings, isPending, isError, dimmed }) {
 
   if (isPending) {
     return (
-      <p className="py-10 text-center text-sm text-zinc-500">Loading…</p>
+      <TableSkeleton
+        label="Loading job postings…"
+        headers={["Title", "Branch", "Slots", "Status", "Posted By", "Posted", "Closes"]}
+        className="overflow-x-auto rounded-lg border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+        theadClassName="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800"
+        thClassName={th}
+      />
     );
   }
 

@@ -18,42 +18,27 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
     boolean existsByProjectNumber(String projectNumber);
 
+    /** Projects page, with or without a search. pattern from LikePattern.contains ("" = all); status null = any. */
     @Query(value = """
-    select new com.example.psa.dto.response.project.ProjectListResponse(
-        p.id, p.projectNumber, p.name, p.status, p.startDate, p.endDate
-            )
-    from Project p
-    """, countQuery = "select count(p) from Project p")
-    Page<ProjectListResponse> findAllProjectList(Pageable pageable);
-
-    @Query("""
     select new com.example.psa.dto.response.project.ProjectListResponse(
         p.id, p.projectNumber, p.name, p.status, p.startDate, p.endDate
     )
     from Project p
-    where p.status = :status
-""")
-    Page<ProjectListResponse> findProjectListByStatus(@Param("status") ProjectStatus status, Pageable pageable);
-
-    @Query("""
-    select p
+    where (:status is null or p.status = :status)
+      and (:pattern = ''
+           or lower(p.projectNumber) like :pattern escape '!'
+           or lower(p.name) like :pattern escape '!')
+    """, countQuery = """
+    select count(p)
     from Project p
-    where lower(p.projectNumber) like lower(concat('%', :q, '%'))
-        or lower(p.name) like lower(concat('%', :q, '%'))
-""")
-    Page<Project> searchProjectPage(@Param("q") String q,
-                                    Pageable pageable);
-
-    @Query("""
-    select p
-    from Project p
-    where p.status = :status
-        and (lower(p.projectNumber) like lower(concat('%', :q, '%'))
-            or lower(p.name) like lower(concat('%', :q, '%')))
-""")
-    Page<Project> searchProjectPageByStatus(@Param("q") String q,
-                                            @Param("status") ProjectStatus status,
-                                            Pageable pageable);
+    where (:status is null or p.status = :status)
+      and (:pattern = ''
+           or lower(p.projectNumber) like :pattern escape '!'
+           or lower(p.name) like :pattern escape '!')
+    """)
+    Page<ProjectListResponse> findProjectList(@Param("pattern") String pattern,
+                                              @Param("status") ProjectStatus status,
+                                              Pageable pageable);
 
     @Query("""
     select new com.example.psa.dto.response.project.ProjectMemberResponse(
@@ -78,11 +63,11 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
         p.id, p.name, p.projectNumber, p.status
         )
     from Project p
-    where lower (p.name) like lower(concat('%', :q, '%'))
-    or lower(p.projectNumber) like lower(concat('%', :q, '%'))
+    where lower(p.name) like :pattern escape '!'
+       or lower(p.projectNumber) like :pattern escape '!'
     order by p.name, p.projectNumber
 """)
-    List<ProjectSearchResponse> search(@Param("q") String q, Pageable pageable);
+    List<ProjectSearchResponse> search(@Param("pattern") String pattern, Pageable pageable);
 
     @Query("""
     select p.status, count(p)

@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { Loader2 } from "lucide-react";
 import {
   Dialog,
@@ -10,7 +10,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/form-field";
 import { useCoePreview } from "@/hooks/useHr";
+import { useFooterLogos } from "@/hooks/useAppSettings";
+import { FormSelect } from "@/components/ui/FormSelect";
 import { useEffect } from "react";
+import { DocumentSkeleton } from "@/components/skeleton/coe/DocumentSkeleton";
 
 const FIELDS = [
   { name: "referenceNumber", label: "Reference no.", maxLength: 50 },
@@ -22,8 +25,9 @@ const FIELDS = [
 
 // Preview + fields only. No dialog parts here, so it can render inside a Dialog
 // (employee details) or directly on a page (Employee › COE tab).
-// `picker` is shown at the top of the form; `formFirst` puts the form on the left as a card.
-export function CoeWorkspace({ employeeNumber, picker = null, formFirst = false }) {
+// The form sits to the right of the preview. `picker` is shown at the top of the form;
+// `asCard` wraps the form in a titled card (for use directly on a page).
+export function CoeWorkspace({ employeeNumber, picker = null, asCard = false }) {
   const form = useForm({
     defaultValues: {
       referenceNumber: "",
@@ -31,16 +35,27 @@ export function CoeWorkspace({ employeeNumber, picker = null, formFirst = false 
       startDate: "",
       endDate: "",
       nameInitial: "",
+      footerLogoId: "",
     },
   });
 
+  // Left footer logo choices (Settings › COE signatory). Preselect the default once loaded.
+  const { data: logos = [] } = useFooterLogos();
+  const defaultLogoId = logos.find((l) => l.isDefault)?.id ?? "";
+  useEffect(() => {
+    if (defaultLogoId && !form.getValues("footerLogoId")) {
+      form.setValue("footerLogoId", defaultLogoId);
+    }
+  }, [defaultLogoId, form]);
+
   const v = form.watch();
+  const chosenLogo = logos.find((l) => l.id === v.footerLogoId);
   const body = {
     startDate: v.startDate || null,
     endDate: v.endDate || null,
     referenceNumber: v.referenceNumber.trim(),
     coeNumber: v.coeNumber.trim(),
-    footerLogo: null,
+    footerLogoId: v.footerLogoId || null,
     nameInitial: v.nameInitial.trim() || null,
   };
 
@@ -60,6 +75,7 @@ export function CoeWorkspace({ employeeNumber, picker = null, formFirst = false 
     body.referenceNumber,
     body.coeNumber,
     body.nameInitial,
+    body.footerLogoId,
   ]);
 
   const firstError = error?.data?.errors?.[0];
@@ -75,20 +91,18 @@ export function CoeWorkspace({ employeeNumber, picker = null, formFirst = false 
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto lg:overflow-hidden">
-      <div
-        className={`grid gap-4 p-4 lg:h-full ${
-          formFirst ? "lg:grid-cols-[380px_1fr]" : "lg:grid-cols-[1fr_380px]"
-        }`}
-      >
+      <div className="grid gap-4 p-4 lg:h-full lg:grid-cols-[1fr_380px]">
         <section className="relative h-[70vh] overflow-hidden rounded-xl border bg-zinc-300 lg:h-full dark:border-zinc-800 dark:bg-muted">
           {url ? (
             <iframe src={url} title="COE preview" className="h-full w-full" />
+          ) : isPending ? (
+            <DocumentSkeleton />
           ) : (
             <div className="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
               {emptyText}
             </div>
           )}
-          {isPending && (
+          {isPending && url && (
             <div className="absolute inset-0 flex items-center justify-center bg-background/50">
               <Loader2 className="size-6 animate-spin" />
             </div>
@@ -97,12 +111,12 @@ export function CoeWorkspace({ employeeNumber, picker = null, formFirst = false 
 
         <aside
           className={
-            formFirst
-              ? "rounded-xl border border-zinc-200 bg-white p-4 lg:order-first lg:self-start dark:border-zinc-800 dark:bg-zinc-900"
+            asCard
+              ? "rounded-xl border border-zinc-200 bg-white p-4 lg:self-start dark:border-zinc-800 dark:bg-zinc-900"
               : "mt-0.5"
           }
         >
-          {formFirst && (
+          {asCard && (
             <h2 className="mb-4 text-base font-semibold">Certificate of Employment</h2>
           )}
           <form
@@ -127,6 +141,29 @@ export function CoeWorkspace({ employeeNumber, picker = null, formFirst = false 
                     />
                   </Field>
                 ))}
+                <Field className="col-span-2">
+                  <FieldLabel htmlFor="footerLogoId">Footer logo</FieldLabel>
+                  <Controller
+                    name="footerLogoId"
+                    control={form.control}
+                    render={({ field }) => (
+                      <FormSelect
+                        id="footerLogoId"
+                        {...field}
+                        disabled={!employeeNumber || logos.length === 0}
+                        placeholder={logos.length ? "Choose a logo" : "No logos yet — add one in Settings"}
+                        options={logos.map((l) => ({
+                          value: l.id,
+                          label: l.isDefault ? `${l.name} (default)` : l.name,
+                        }))}
+                        className="border-zinc-400 bg-zinc-50 shadow-sm dark:border-input dark:bg-input/30"
+                      />
+                    )}
+                  />
+                  {chosenLogo && (
+                    <img src={chosenLogo.image} alt="" className="mt-1 h-10 w-auto self-start rounded border bg-white p-0.5" />
+                  )}
+                </Field>
               </div>
             </FieldGroup>
             {errorMessage && <p className="mt-3 text-sm text-destructive">{errorMessage}</p>}

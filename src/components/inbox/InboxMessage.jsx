@@ -1,10 +1,9 @@
 import { typeMeta, fallbackMeta } from "./notificationMeta";
 import { timeAgo } from "../../utils/timeAgo";
+import { MessageSkeleton } from "@/components/skeleton/inbox/MessageSkeleton";
 
 function InboxMessage({ notification, isLoading, isError }) {
-  if (isLoading) {
-    return <p className="px-6 py-8 text-zinc-500">Loading...</p>;
-  }
+  if (isLoading) return <MessageSkeleton />;
 
   if (isError || !notification) {
     return <p className="px-6 py-8 text-zinc-500">Notification not found.</p>;

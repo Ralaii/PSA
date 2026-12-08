@@ -1,12 +1,18 @@
 import { useNavigate, useLocation } from "react-router";
 import { BsArrowLeft } from "react-icons/bs";
-import { FileDown, Users, UserPlus, Pencil } from "lucide-react";
+import { UserPlus, UserMinus, Pencil } from "lucide-react";
 import { Toolbar, ToolButton } from "../ui/Toolbar";
 import ActionButton from "../ui/ActionButton";
-import { HiUserRemove } from "react-icons/hi";
 
+// The detail page's own `tab` param means nothing to the list, so leave it behind.
+function listSearch(search) {
+  const params = new URLSearchParams(search);
+  params.delete("tab");
+  const s = params.toString();
+  return s ? `?${s}` : "";
+}
 
-function ProjectDetailToolbar({ onExport, onManageTeam, onAddMember, onEdit, onRemoveMember }) {
+function ProjectDetailToolbar({ onAddMember, onEdit, onRemoveMember, canRemoveMember = true }) {
   const navigate = useNavigate();
   const { search } = useLocation();
 
@@ -17,25 +23,21 @@ function ProjectDetailToolbar({ onExport, onManageTeam, onAddMember, onEdit, onR
           <ToolButton
             icon={<BsArrowLeft />}
             label="Back to projects"
-            onClick={() => navigate({ pathname: "/project", search })}
+            onClick={() => navigate({ pathname: "/project", search: listSearch(search) })}
           />
 
           <span className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
 
-          <ActionButton icon={FileDown} label="Export Report" onClick={onExport} />
-          <ActionButton icon={Users} label="Manage Team" onClick={onManageTeam} />
           <ActionButton icon={UserPlus} label="Add Member" onClick={onAddMember} />
-          <ActionButton icon={HiUserRemove} label="Remove Member" onClick={onRemoveMember}/>
+          <ActionButton
+            icon={UserMinus}
+            label="Remove Member"
+            onClick={onRemoveMember}
+            disabled={!canRemoveMember}
+          />
         </>
       }
-      right={
-        <ActionButton
-          icon={Pencil}
-          label="Edit Project Details"
-          onClick={onEdit}
-          className="mr-4"
-        />
-      }
+      right={<ActionButton icon={Pencil} label="Edit Project Details" onClick={onEdit} />}
     />
   );
 }

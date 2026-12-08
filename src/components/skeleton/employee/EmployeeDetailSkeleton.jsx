@@ -1,4 +1,4 @@
-import Card from "../ui/Card";
+import Card from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function EmployeeDetailSkeleton() {

@@ -19,4 +19,4 @@ export function buildPatch(values, dirty) {
   return body;
 }
 
-export const tabHas = (map, tab) => TAB_FIELDS[tab].some((f) => map?.[f]);
+export const tabHas = (map, tab, fields = TAB_FIELDS) => fields[tab].some((f) => map?.[f]);

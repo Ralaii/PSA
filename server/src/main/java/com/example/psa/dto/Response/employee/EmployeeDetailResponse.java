@@ -32,6 +32,8 @@ public record EmployeeDetailResponse(
         LocalDate hireDate,
         EmploymentStatus status,
         EmploymentCategory category,
+        LocalDate separatedAt,
+        String separationReason,
         List<AddressResponse> addresses,
         List<EducationResponse> education,
         List<EmployeeProjectResponse> projects
@@ -39,12 +41,12 @@ public record EmployeeDetailResponse(
     public static EmployeeDetailResponse from(Employee e) {
         People p = e.getPeople();
 
-        String name = e.getPeople().getFirstName() + " " + e.getPeople().getLastName() + " " + (e.getPeople().getLastName() != null ? " " + e.getPeople().getLastName().charAt(0) : "");
+        String name = EmployeeName.format(p.getFirstName(), p.getMiddleName(), p.getLastName());
         return new EmployeeDetailResponse(
                 e.getId(),
                 e.getEmployeeNumber(),
                 name,
-                e.getPosition().getName(),
+                e.getPosition() != null ? e.getPosition().getName() : null,
                 e.getDepartment(),
                 e.getBranch(),
                 p.getBirthDate(),
@@ -60,6 +62,8 @@ public record EmployeeDetailResponse(
                 e.getHireDate(),
                 e.getStatus(),
                 e.getEmploymentCategory(),
+                e.getSeparationDate(),
+                e.getSeparationReason(),
                 p.getAddresses().stream().map(AddressResponse::from).toList(),
                 p.getEducation().stream().map(EducationResponse::from).toList(),
                 e.getProjectAssignments().stream().map(EmployeeProjectResponse::from).toList());

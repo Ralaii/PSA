@@ -1,6 +1,7 @@
 import { useState } from "react";
 import NotificationItem from "./NotificationItem";
 import MarkAllReadButton from "./MarkAllReadButton";
+import { ListSkeleton } from "@/components/skeleton/shared/ListSkeleton";
 
 function NotificationPanel({ items, unreadCount, isPending, onRead, onMarkAllRead, onViewAll }) {
   const [tab, setTab] = useState("all");
@@ -32,10 +33,13 @@ function NotificationPanel({ items, unreadCount, isPending, onRead, onMarkAllRea
       </div>
 
       {/* List */}
+      {isPending && visible.length === 0 ? (
+        <ListSkeleton label="Loading notifications…" rows={4} icon />
+      ) : (
       <ul className="max-h-96 overflow-y-auto">
         {visible.length === 0 ? (
           <li className="px-4 py-10 text-center text-sm text-zinc-500">
-            {isPending ? "Loading…" : "You're all caught up."}
+            You&apos;re all caught up.
           </li>
         ) : (
           visible.map((n) => (
@@ -43,6 +47,7 @@ function NotificationPanel({ items, unreadCount, isPending, onRead, onMarkAllRea
           ))
         )}
       </ul>
+      )}
 
       {/* Footer */}
       <div className="border-t border-zinc-200 p-2 text-center dark:border-zinc-700">

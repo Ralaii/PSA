@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { formatDate, getInitials } from "@/utils/format";
 import { useJobPostingApplicants } from "@/hooks/useJobPosting";
 import { APPLICATION_STATUS_LABELS, APPLICATION_STATUS_ORDER, JOB_APPLICATION_STATUS_STYLES } from "@/config/job/jobPostingStatus";
+import { ListSkeleton } from "@/components/skeleton/shared/ListSkeleton";
 
 const PAGE_SIZE = 25;
 
@@ -77,7 +78,7 @@ function JobPostingApplicantsContent({ job }) {
       </div>
 
       {isPending && (
-        <p className="p-8 text-center text-sm text-muted-foreground">Loading applicants…</p>
+        <ListSkeleton label="Loading applicants…" rows={4} icon />
       )}
       {isError && (
         <p className="p-8 text-center text-sm text-muted-foreground">

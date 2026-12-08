@@ -19,6 +19,13 @@ import java.util.function.Supplier;
 @Component
 @RequiredArgsConstructor
 public class RedisCache {
+    /** Detail pages (employee, project, job posting): short, as several writes feed them. */
+    public static final Duration DETAIL_TTL = Duration.ofMinutes(2);
+    /** Dropdowns and settings: evicted on every change, the TTL is only a safety net. */
+    public static final Duration REFERENCE_TTL = Duration.ofHours(1);
+    /** Dashboard counts: not evicted, so kept short. */
+    public static final Duration DASHBOARD_TTL = Duration.ofMinutes(1);
+
     private final StringRedisTemplate redis;
     private final ObjectMapper objectMapper;
     private final RedisCacheErrorHandler errorHandler;

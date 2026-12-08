@@ -1,6 +1,9 @@
 package com.example.psa.service;
 
+import com.example.psa.audit.AuditAction;
+import com.example.psa.audit.AuditEntry;
 import com.example.psa.dto.pdf.CoeModel;
+import com.example.psa.dto.response.settings.CoeSettingsResponse;
 import com.example.psa.dto.pdf.CoeProjectLine;
 import com.example.psa.dto.pdf.CoeRequest;
 import com.example.psa.dto.request.AddProjectMemberRequest;
@@ -14,6 +17,8 @@ import com.example.psa.enums.Gender;
 import com.example.psa.enums.JobPostingStatus;
 import com.example.psa.exception.ResourceNotFoundException;
 import com.example.psa.pdf.CoeLogoResolver;
+import tools.jackson.core.type.TypeReference;
+import com.example.psa.dto.response.settings.CoeFooterLogoResponse;
 import com.example.psa.pdf.PdfRenderer;
 import com.example.psa.repository.*;
 import com.example.psa.repository.projection.JobPostingSpecs;
@@ -46,9 +51,12 @@ public class HrService {
     private final ProjectRepository projectRepository;
     private final ProjectAssignmentRepository projectAssignmentRepository;
     private final JobPostingRepository jobPostingRepository;
-    private final PositionRepository positionRepository;
+    private final PositionService positionService;
+    private final SettingsService settingsService;
+    private final AuditService auditService;
     private final BranchRepository branchRepository;
     private final UserRepository userRepository;
+    private final RedisCache redisCache;
 
 
 //  CREATE/ADD NEW JOBLISTS ON HR SIDE
@@ -59,14 +67,7 @@ public class HrService {
             throw new IllegalArgumentException("A new posting can't be created as closed.");
         }
 
-        String name = request.positionName().trim().replaceAll("\\s+", " ");
-
-        Position position = positionRepository.findByNameIgnoreCase(name)
-                .orElseGet(() -> {
-                    Position p = new Position();
-                    p.setName(name);
-                    return positionRepository.save(p);
-                });
+        Position position = positionService.findOrCreate(userId, request.positionName());
 
         Branch branch = branchRepository.findByIdAndActiveTrue(request.branchId())
                 .orElseThrow(() -> new ResourceNotFoundException("Branch not found or inactive."));
@@ -79,12 +80,23 @@ public class HrService {
         if (posting.getStatus() == JobPostingStatus.POSTED) {
             posting.setPostedAt(Instant.now());
         }
+        redisCache.evictAllAfterCommit("branchMasterlist", "positionMasterlist"); // both count job postings
         return jobPostingRepository.save(posting).getId();
     }
 
     //  FETCHING JOB POSTING DETAILS ON HR SIDE
     @Transactional(readOnly = true)
     public JobPostingDetailsResponse getJobPostingDetails(UUID id) {
+        return redisCache.getOrLoad(
+                "jobPostingDetail",
+                id.toString(),
+                new TypeReference<JobPostingDetailsResponse>() {},
+                RedisCache.DETAIL_TTL,
+                () -> loadJobPostingDetails(id)
+        );
+    }
+
+    private JobPostingDetailsResponse loadJobPostingDetails(UUID id) {
         JobPosting posting = jobPostingRepository.findWithDetailsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Job posting not found"));
 
@@ -178,6 +190,8 @@ public class HrService {
         pa.setProject(projectOpt.get());
         pa.setStartDate(startDate);
         hrRepository.save(pa);
+        // the project's member list and the employee's project list both show this
+        redisCache.evictAllAfterCommit("projectDetail", "employee");
     }
 
 //  REMOVE PROJECT MEMBER
@@ -194,39 +208,53 @@ public class HrService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "End date is before start date");
         }
         pa.setEndDate(endDate);
+        redisCache.evictAllAfterCommit("projectDetail", "employee");
     }
 
 //  GENERATE COE
-    @Transactional(readOnly = true)
-    public byte[] generateCoePdf(String employeeNumber, CoeRequest request) {
+    // not readOnly: the audit log entry is written in this transaction
+    @Transactional
+    public byte[] generateCoePdf(UUID actorUserId, String employeeNumber, CoeRequest request) {
         Employee emp = employeeRepository.findByEmployeeNumber(employeeNumber)
                 .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + employeeNumber));
         LocalDate from = request.startDate();
         LocalDate to = request.endDate();
 
-        List<CoeProjectLine> projects = (from == null && to == null)
-                ? hrRepository.findAllCoeProject(emp.getId())
-                : hrRepository.findCoeProject(
-                        emp.getId(),
-                        from != null ? from : LocalDate.of(1900, 1, 1),
-                        to != null ? to : LocalDate.of(9999, 12, 31)
-                );
+        List<CoeProjectLine> projects = hrRepository.findCoeProject(
+                emp.getId(),
+                from != null ? from : LocalDate.of(1900, 1, 1),
+                to != null ? to : LocalDate.of(9999, 12, 31)
+        );
+
+        CoeFooterLogoResponse footerLogo = settingsService.resolveFooterLogo(request.footerLogoId());
 
         CoeModel model = CoeModel.of(
                 honorific(emp),
                 fullName(emp),
                 emp.getPeople().getLastName(),
                 request,
-                null,
+                footerLogo == null ? null : footerLogo.image(),
                 projects
         );
 
-        return pdfRenderer.render("coe", Map.of(
+        CoeSettingsResponse signatory = settingsService.requireCoeSignatory();
+
+        byte[] pdf = pdfRenderer.render("coe", Map.of(
                 "coe", model,
+                "signatory", signatory,
                 "headerLeftLogo", logoResolver.headerLeft(),
                 "headerRightLogo", logoResolver.headerRight(),
                 "footerQrLogo", logoResolver.footerQr()
         ));
+
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("employeeNumber", emp.getEmployeeNumber());
+        details.put("coeNumber", request.coeNumber());
+        details.put("referenceNumber", request.referenceNumber());
+        details.put("signatory", signatory.signatoryName());
+        if (footerLogo != null) details.put("footerLogo", footerLogo.name());
+        auditService.log(actorUserId, new AuditEntry(AuditAction.GENERATE, "COE", emp.getId(), details));
+        return pdf;
     }
 
     private String honorific(Employee emp) {
@@ -247,9 +275,5 @@ public class HrService {
         return Stream.of(emp.getPeople().getFirstName(), middleInitital , emp.getPeople().getLastName())
                 .filter(s -> s != null && !s.isBlank())
                 .collect(Collectors.joining(" "));
-    }
-
-    private String resolveLogo(String footerLogo) {
-        return footerLogo;
     }
 }

@@ -6,13 +6,15 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 public record CoeRequest(
         LocalDate startDate,
         LocalDate endDate,
         @NotBlank @Size(max = 50) String referenceNumber,
         @NotBlank @Size(max = 50) String coeNumber,
-        String footerLogo,
+        /* left footer logo from Settings; null = the default one */
+        UUID footerLogoId,
         @Size(max = 30) String nameInitial
         ) {
         @JsonIgnore

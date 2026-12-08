@@ -1,8 +1,8 @@
-import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
+import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import FormSection from "./FormSection";
-import { nativeSelectClass } from "./TextField";
+import { FormSelect } from "../ui/FormSelect";
 import { useSectionAutoSave } from "@/hooks/useSectionAutoSave";
 import { EMPTY_EDU, EMPTY_WORK } from "@/config/applicant/ApplicantFormDefault";
 import { applicationFormService } from "@/services/ApplicantFormService";
@@ -40,15 +40,22 @@ const saveEducation = (rows) =>
   );
 
 function Cell({ name, column, disabled }) {
-  const { register } = useFormContext();
+  const { register, control } = useFormContext();
   if (column.options) {
     return (
-      <select aria-label={column.label} className={nativeSelectClass} {...register(name)}>
-        <option value="">Select level</option>
-        {column.options.map(([value, label]) => (
-          <option key={value} value={value}>{label}</option>
-        ))}
-      </select>
+      <Controller
+        name={name}
+        control={control}
+        render={({ field }) => (
+          <FormSelect
+            aria-label={column.label}
+            className="h-10"
+            placeholder="Select level"
+            options={column.options.map(([value, label]) => ({ value, label }))}
+            {...field}
+          />
+        )}
+      />
     );
   }
   return (

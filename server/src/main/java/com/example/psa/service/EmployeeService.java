@@ -1,8 +1,10 @@
 package com.example.psa.service;
 
+import com.example.psa.util.LikePattern;
 import com.example.psa.dto.response.common.PageResponse;
 import com.example.psa.dto.response.employee.EmployeeDetailResponse;
 import com.example.psa.dto.response.employee.EmployeeListResponse;
+import com.example.psa.enums.EmploymentStatus;
 import com.example.psa.dto.response.search.EmployeeSearchResponse;
 import com.example.psa.entity.Employee;
 import com.example.psa.repository.EmployeeRepository;
@@ -31,7 +33,7 @@ public class EmployeeService {
                 "employee",
                 id.toString(),
                 new TypeReference<EmployeeDetailResponse>() {},
-                Duration.ofHours(1),
+                RedisCache.DETAIL_TTL,
                 () -> loadEmployeeDetails(id)
         );
     }
@@ -44,45 +46,41 @@ public class EmployeeService {
 
     //  FETCH EMPLOYEES LISTS
     @Transactional(readOnly = true)
-    public PageResponse<EmployeeListResponse> getEmployeesList(String q, Pageable pageable) {
+    public PageResponse<EmployeeListResponse> getEmployeesList(String q, EmploymentStatus status, Pageable pageable) {
         String term = (q == null) ? "" : q.trim();
 
-        if (!term.isEmpty()) {
-            return searchEmployeesFromDb(term, pageable);
+        if (!term.isEmpty()) {   // searches aren't cached: too many distinct keys
+            return fetchEmployeesListFromDb(LikePattern.contains(term), status, pageable);
         }
 
-        String key = pageable.getPageNumber() + ":" + pageable.getPageSize() + ":" + pageable.getSort();
+        String key = pageable.getPageNumber() + ":" + pageable.getPageSize() + ":" + pageable.getSort()
+                + ":" + (status == null ? "ALL" : status.name());
         return redisCache.getOrLoad(
                 "employeeList",
                 key,
                 new TypeReference<PageResponse<EmployeeListResponse>>() {},
                 Duration.ofHours(1),
-                () -> fetchEmployeesListFromDb(pageable)
-        );
-    }
-
-    private PageResponse<EmployeeListResponse> searchEmployeesFromDb(String term, Pageable pageable) {
-        return PageResponse.from(
-                employeeRepository.searchPage(term, pageable)
-                        .map(EmployeeListResponse::from)
+                () -> fetchEmployeesListFromDb("", status, pageable)
         );
     }
 
     //  SEARCH QUERY
     @Transactional(readOnly = true)
     public List<EmployeeSearchResponse> searchEmployees(String q, int limit) {
-        String term = q == null ? "" : q.trim().toLowerCase();
+        String term = LikePattern.term(q);
         if (term.length() < 2) {
             return List.of();
         }
         int size = Math.clamp(limit, 1, 20);
-        return employeeRepository.search(term, PageRequest.of(0, size));
+        return employeeRepository.search(term, LikePattern.contains(term), LikePattern.startsWith(term),
+                PageRequest.of(0, size));
     }
 
     //  HELPER & FALLBACK METHOD (DB CALL) FOR getEmployeesList
-    private PageResponse<EmployeeListResponse> fetchEmployeesListFromDb(Pageable pageable) {
+    private PageResponse<EmployeeListResponse> fetchEmployeesListFromDb(String pattern, EmploymentStatus status,
+                                                                     Pageable pageable) {
         return PageResponse.from(
-                employeeRepository.findAllEmployeeList(pageable)
+                employeeRepository.findEmployeeList(pattern, status, pageable)
         );
     }
 }

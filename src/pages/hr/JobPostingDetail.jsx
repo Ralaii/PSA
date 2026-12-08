@@ -7,6 +7,7 @@ import { useJobPosting, useChangeJobPostingStatus } from "@/hooks/useJobPosting"
 import ClosePostingModal from "@/components/jobPostingDetail/ClosePostingDialog";
 import JobPostingHeaderSection from "@/components/jobPostingDetail/JobPostingDetailHeaderSection";
 import JobPostingDetailApplicantContent from "@/components/jobPostingDetail/JobPostingDetailApplicantContent";
+import { DetailPageSkeleton } from "@/components/skeleton/shared/DetailPageSkeleton";
 
 const TAB_VALUES = ["general", "applicants"];
 
@@ -38,7 +39,7 @@ function JobPostingDetail() {
     );
   };
 
-  if (isPending) return <p className="p-4">Loading…</p>;
+  if (isPending) return <DetailPageSkeleton label="Loading job posting…" />;
   if (isError) return <p className="p-4">Failed to load job posting.</p>;
 
   const handleChangeStatus = (status) => {

@@ -34,8 +34,9 @@ public class HrController {
 
     @PostMapping(value = "/preview-coe/{employeeNumber}/preview", produces = MediaType.APPLICATION_PDF_VALUE)
     public ResponseEntity<byte[]> previewHtml(@PathVariable String employeeNumber,
-                                              @Valid @RequestBody CoeRequest request) {
-        byte[] pdf = hrService.generateCoePdf(employeeNumber, request);
+                                              @Valid @RequestBody CoeRequest request,
+                                              @AuthenticationPrincipal TokenClaims claims) {
+        byte[] pdf = hrService.generateCoePdf(claims.userId(), employeeNumber, request);
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"coe.pdf\"")

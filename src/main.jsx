@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AppToaster } from './components/ui/AppToaster.jsx'
 import { SettingsProvider } from './context/SettingContext.jsx'
 
@@ -12,7 +12,17 @@ try {
   }
 } catch {}
 
-const queryClient = new QueryClient();
+// Any 401 means the session is gone (expired, revoked, logged out elsewhere).
+// Clearing "me" makes ProtectedRoute send the user to /login instead of leaving
+// the page half-broken. /me itself already resolves to null on 401.
+const onAuthError = (err) => {
+  if (err?.status === 401) queryClient.setQueryData(['me'], null)
+}
+
+const queryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: onAuthError }),
+  mutationCache: new MutationCache({ onError: onAuthError }),
+});
 
 async function enableMocking() {
   if (!import.meta.env.DEV) return;

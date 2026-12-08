@@ -42,6 +42,7 @@ public class ApplicationFormService {
     private final ApplicationRepository applicationRepository;
     private final JobPostingRepository jobPostingRepository;
     private final AuditService auditService;
+    private final RedisCache redisCache;
 
     // ---------- load ----------
     @Transactional
@@ -141,6 +142,7 @@ public class ApplicationFormService {
 
         app.setStatus(ApplicationStatus.SUBMITTED);
         app.setSubmittedAt(Instant.now());
+        redisCache.evictAllAfterCommit("jobPostingDetail");
         auditService.log(userId, AuditEntry.of(AuditAction.SUBMIT, "APPLICATION", app.getId()));
     }
 

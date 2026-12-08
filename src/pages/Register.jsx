@@ -24,6 +24,9 @@ function Register() {
   } = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
       username: "",
       password: "",
       confirmPassword: ""
@@ -39,11 +42,63 @@ function Register() {
           Create account
         </h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Fill in your details to get started
+          An admin approves new accounts before you can sign in
         </p>
       </header>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="firstName" className="sr-only">First name</label>
+            <input
+              {...register("firstName")}
+              id="firstName"
+              type="text"
+              placeholder="First name"
+              autoComplete="given-name"
+              className={inputClass}
+            />
+            {errors.firstName && (
+              <p role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
+                {errors.firstName.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <label htmlFor="lastName" className="sr-only">Last name</label>
+            <input
+              {...register("lastName")}
+              id="lastName"
+              type="text"
+              placeholder="Last name"
+              autoComplete="family-name"
+              className={inputClass}
+            />
+            {errors.lastName && (
+              <p role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
+                {errors.lastName.message}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="email" className="sr-only">Email (optional)</label>
+          <input
+            {...register("email")}
+            id="email"
+            type="email"
+            placeholder="Email (optional)"
+            autoComplete="email"
+            className={inputClass}
+          />
+          {errors.email && (
+            <p role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
+              {errors.email.message}
+            </p>
+          )}
+        </div>
 
         <div>
           <label htmlFor="username" className="sr-only">Username</label>

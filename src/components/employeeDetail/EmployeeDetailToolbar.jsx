@@ -4,6 +4,14 @@ import { FileText, FileSignature, Pencil } from "lucide-react";
 import { Toolbar, ToolButton } from "../ui/Toolbar";
 import ActionButton from "../ui/ActionButton";
 
+// The detail page's own `tab` param (general, employment, …) isn't a list tab, so drop it.
+function listSearch(search) {
+  const params = new URLSearchParams(search);
+  params.delete("tab");
+  const s = params.toString();
+  return s ? `?${s}` : "";
+}
+
 function EmployeeDetailToolbar({ onEdit, onPreviewCoe, onViewContract }) {
   const navigate = useNavigate();
   const { search } = useLocation();
@@ -15,7 +23,7 @@ function EmployeeDetailToolbar({ onEdit, onPreviewCoe, onViewContract }) {
           <ToolButton
             icon={<BsArrowLeft />}
             label="Back to employees"
-            onClick={() => navigate({ pathname: "/employee", search })}
+            onClick={() => navigate({ pathname: "/employee", search: listSearch(search) })}
           />
 
           <span className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
@@ -29,7 +37,6 @@ function EmployeeDetailToolbar({ onEdit, onPreviewCoe, onViewContract }) {
           icon={Pencil}
           label="Edit Employee Details"
           onClick={onEdit}
-          className="mr-4"
         />
       }
     />

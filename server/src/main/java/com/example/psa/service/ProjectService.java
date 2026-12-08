@@ -1,5 +1,6 @@
 package com.example.psa.service;
 
+import com.example.psa.util.LikePattern;
 import com.example.psa.dto.request.AddProjectRequest;
 import com.example.psa.dto.request.UpdateProjectRequest;
 import com.example.psa.dto.response.common.PageResponse;
@@ -10,7 +11,6 @@ import com.example.psa.enums.ProjectStatus;
 import com.example.psa.repository.ProjectRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -53,7 +53,7 @@ public class ProjectService {
 
         request.applyTo(project);
         projectRepository.save(project);
-        redisCache.evictAllAfterCommit("projectList", "projectDetail");
+        redisCache.evictAllAfterCommit("projectList", "projectDetail", "employee");
     }
 
 //  ADD PROJECT
@@ -80,7 +80,7 @@ public class ProjectService {
                 "projectDetail",
                 projectId.toString(),
                 new TypeReference<ProjectDetailResponse>() {},
-                Duration.ofHours(1),
+                RedisCache.DETAIL_TTL,
                 () -> loadProjectDetail(projectId)
         );
     }
@@ -101,7 +101,7 @@ public class ProjectService {
         PageResponse<ProjectListResponse> projects;
 
         if (!term.isEmpty()) {
-            projects = searchProjectsFromDb(term, status, pageable);
+            projects = fetchProjectsFromDb(LikePattern.contains(term), status, pageable);
         } else {
             String key = (status == null ? "ALL" : status.name())
                     + ":" + pageable.getPageNumber()
@@ -113,39 +113,28 @@ public class ProjectService {
                     key,
                     new TypeReference<PageResponse<ProjectListResponse>>() {},
                     Duration.ofHours(1),
-                    () -> fetchProjectsFromDb(status, pageable)
+                    () -> fetchProjectsFromDb("", status, pageable)
             );
         }
         List<ProjectStatusResponse> counts = fetchProjectCounts();
         return new ProjectPageResponse(projects, counts);
     }
 
-    private PageResponse<ProjectListResponse> searchProjectsFromDb(String term, ProjectStatus status, Pageable pageable) {
-        Page<Project> page = (status == null)
-                ? projectRepository.searchProjectPage(term, pageable)
-                : projectRepository.searchProjectPageByStatus(term, status, pageable);
-        return PageResponse.from(
-                page.map(ProjectListResponse::from)
-        );
-    }
-
 //  SEARCH QUERY
     @Transactional(readOnly = true)
     public List<ProjectSearchResponse> searchProjects(String q, int limit) {
-        String term = q == null ? "" : q.trim().toLowerCase();
+        String term = LikePattern.term(q);
         if (term.length() < 2) {
             return List.of();
         }
         int size = Math.clamp(limit, 1, 20);
-        return projectRepository.search(term, PageRequest.of(0, size));
+        return projectRepository.search(LikePattern.contains(term), PageRequest.of(0, size));
     }
 
 //  HELPER METHOD FOR PROJECT LISTS
-    private PageResponse<ProjectListResponse> fetchProjectsFromDb(ProjectStatus status,Pageable pageable) {
-        Page<ProjectListResponse> page = (status == null)
-                ? projectRepository.findAllProjectList(pageable)
-                : projectRepository.findProjectListByStatus(status, pageable);
-        return PageResponse.from(page);
+    private PageResponse<ProjectListResponse> fetchProjectsFromDb(String pattern, ProjectStatus status,
+                                                                  Pageable pageable) {
+        return PageResponse.from(projectRepository.findProjectList(pattern, status, pageable));
     }
 
 //  HELPER METHOD TO FETCH PROJECT STATUSES COUNT FOR LISTING

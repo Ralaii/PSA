@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router";
 import { loginRequest, logoutRequest, registerRequest } from "../services/authService";
 import { useQueryClient } from "@tanstack/react-query";
-import { ROLE_HOME } from "../config/constant/role";
+import { homeFor } from "../config/constant/role";
 import { useToastMutation } from "./useToastMutation";
 
 function useAuth() {
@@ -20,7 +20,7 @@ function useAuth() {
     },
     onSuccess: (data) => {
       queryClient.setQueryData(["me"], data);
-      navigate(from ?? ROLE_HOME[data.role] ?? "/login", { replace: true });
+      navigate(from ?? homeFor(data.role), { replace: true });
     },
   });
 
@@ -29,7 +29,7 @@ function useAuth() {
     mutationFn: registerRequest,
     messages: {
       loading: "Creating account...",
-      success: "Account created. You can log in now.",
+      success: "Account created. An admin needs to approve it before you can sign in.",
       error: "Registration failed.",
     },
     onSuccess: () => navigate("/login"),

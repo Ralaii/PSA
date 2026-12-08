@@ -1,10 +1,10 @@
 import api from "./api";
 
 export const employeeService = {
-  getAll: ({ page = 0, size = 25, q = "" } = {}) =>
+  getAll: ({ page = 0, size = 25, q = "", status } = {}) =>
     api
       .get("/api/employees", {
-        params: { page, size, sort: "employeeNumber,asc", q: q || undefined },
+        params: { page, size, sort: "employeeNumber,asc", q: q || undefined, status: status || undefined },
       })
       .then((res) => res.data),
 
