@@ -1,19 +1,11 @@
-import { useState } from 'react'
+import { useSettings } from "@/context/SettingContext";
 
+// The theme lives in SettingsContext so the topbar button and Settings > Preferences agree.
+// Toggling picks an explicit light/dark (it stops following the system).
 function useTheme() {
-  const [isDark, setIsDark] = useState(() =>
-    document.documentElement.classList.contains('dark')
-  )
-
-  const toggleTheme = () => {
-    const dark = document.documentElement.classList.toggle('dark')
-    setIsDark(dark)
-    try {
-      localStorage.setItem('theme', dark ? 'dark' : 'light')
-    } catch {}
-  }
-
-  return { isDark, toggleTheme }
+  const { isDark, setTheme } = useSettings();
+  const toggleTheme = () => setTheme(isDark ? "light" : "dark");
+  return { isDark, toggleTheme };
 }
 
-export default useTheme
+export default useTheme;

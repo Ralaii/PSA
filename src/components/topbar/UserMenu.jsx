@@ -26,12 +26,13 @@ function UserMenu({user, logout, isLoggingOut}) {
         </button>
       )}
     >
-      {({ close }) => <UserMenuDropdown 
-                        user={user} 
-                        onClose={close} 
-                        onLogout={logout}
-                      />}
-    </Dropdown>
+      {({ close }) => 
+      <UserMenuDropdown 
+        user={user} 
+        onClose={close} 
+        onLogout={logout}
+      />}
+      </Dropdown>
 
   )
 }

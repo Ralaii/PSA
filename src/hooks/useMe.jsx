@@ -1,6 +1,8 @@
 import { getMeRequest } from "@/services/authService";
 import { useQuery } from "@tanstack/react-query";
 
+const MAX_RETRIES = 3;
+
 export function useMe(options = {}) {
   return useQuery({
     queryKey: ["me"],

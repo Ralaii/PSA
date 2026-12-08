@@ -1,7 +1,8 @@
 package com.example.psa.dto.response.employee;
 
 import com.example.psa.entity.Employee;
-import com.example.psa.entity.EmployeePosition;
+import com.example.psa.entity.Position;
+import com.example.psa.entity.People;
 import com.example.psa.enums.CivilStatus;
 import com.example.psa.enums.EmploymentStatus;
 
@@ -12,7 +13,7 @@ import java.util.UUID;
 public record UpdateEmployeeResponse(
         UUID id,
         String employeeNum,
-        EmployeePosition position,
+        Position position,
         String firstName,
         String lastName,
         String middleName,
@@ -30,22 +31,23 @@ public record UpdateEmployeeResponse(
         String updatedBy
 ) {
     public static UpdateEmployeeResponse from(Employee e) {
+        People p = e.getPeople();
         return new UpdateEmployeeResponse(
                 e.getId(),
                 e.getEmployeeNumber(),
                 e.getPosition(),
-                e.getFirstName(),
-                e.getLastName(),
-                e.getMiddleName() != null ? e.getMiddleName() : null,
-                e.getBirthDate(),
-                e.getCivilStatus(),
-                e.getPagibigNum(),
-                e.getPhilhealthNum(),
-                e.getPhilsysNum(),
-                e.getTinNum(),
-                e.getTelephoneNum(),
-                e.getPhoneNum(),
-                e.getEmail(),
+                p.getFirstName(),
+                p.getLastName(),
+                p.getMiddleName(),
+                p.getBirthDate(),
+                p.getCivilStatus(),
+                p.getPagibigNum(),
+                p.getPhilhealthNum(),
+                p.getPhilsysNum(),
+                p.getTinNum(),
+                p.getTelephoneNum(),
+                p.getPhoneNum(),
+                p.getEmail(),
                 e.getStatus(),
                 e.getUpdatedAt(),
                 e.getUpdatedBy()

@@ -1,19 +1,16 @@
-import { Outlet } from "react-router";
+import { Outlet, useOutletContext } from "react-router";
 import Sidebar from "../layout/Sidebar";
 import Topbar from "../layout/Topbar";
 import { useSidebarState } from "../../hooks/useSidebarState";
 
 function MainLayout({ children }) {
-  const { 
-    collapsed, 
-    setCollapsed, 
-    mobileOpen, 
-    setMobileOpen 
-  } = useSidebarState();
+  const { user } = useOutletContext();
+  const { collapsed, setCollapsed, mobileOpen, setMobileOpen } = useSidebarState();
 
   return (
     <div className="flex h-screen overflow-hidden bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-white">
       <Sidebar
+        role={user.role}
         collapsed={collapsed}
         setCollapsed={setCollapsed}
         mobileOpen={mobileOpen}
@@ -21,9 +18,9 @@ function MainLayout({ children }) {
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar onMenuClick={() => setMobileOpen(true)} />
+        <Topbar user={user} onMenuClick={() => setMobileOpen(true)} />
         <main className="flex-1 overflow-y-auto p-3 sm:p-6">
-          {children ?? <Outlet />}
+          {children ?? <Outlet context={{ user }} />}
         </main>
       </div>
 

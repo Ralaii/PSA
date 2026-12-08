@@ -19,6 +19,10 @@ public class User {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "people_id", nullable = false, unique = true)
+    private People people;
+
     @Column(nullable = false, unique = true)
     private String username;
 

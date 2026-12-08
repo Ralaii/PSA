@@ -1,6 +1,6 @@
 package com.example.psa.dto.response.employee;
 
-import com.example.psa.entity.EmployeeAddress;
+import com.example.psa.entity.PeopleAddress;
 import com.example.psa.enums.AddressType;
 
 import java.util.UUID;
@@ -16,7 +16,7 @@ public record AddressResponse(
         String province,
         String postalCode
 ) {
-    public static AddressResponse from(EmployeeAddress a) {
+    public static AddressResponse from(PeopleAddress a) {
         return new AddressResponse(
                 a.getId(),
                 a.getAddressType(),

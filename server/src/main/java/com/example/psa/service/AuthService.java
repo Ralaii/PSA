@@ -5,13 +5,18 @@ import com.example.psa.dto.request.RegisterRequest;
 import com.example.psa.dto.response.auth.LoginResult;
 import com.example.psa.dto.response.auth.RegisterResponse;
 import com.example.psa.dto.response.auth.ResponseMe;
+import com.example.psa.entity.People;
 import com.example.psa.entity.User;
 import com.example.psa.entity.UserSession;
+import com.example.psa.enums.AccountStatus;
+import com.example.psa.exception.DuplicateResourceException;
 import com.example.psa.exception.UsernameTakenException;
 import com.example.psa.repository.AuthRepository;
 import com.example.psa.repository.EmployeeRepository;
+import com.example.psa.repository.PeopleRepository;
 import com.example.psa.repository.SessionRepository;
 import com.example.psa.repository.UserRepository;
+import com.example.psa.security.AuthCookieFactory;
 import com.example.psa.security.CustomUserDetails;
 import com.example.psa.security.JwtUtil;
 import com.example.psa.security.JwtUtil.TokenClaims;
@@ -29,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -42,6 +47,8 @@ public class AuthService {
     private final SessionRepository sessionRepository;
     private final EmployeeRepository employeeRepository;
     private final AuthRepository authRepository;
+    private final PeopleRepository peopleRepository;
+    private final AuthCookieFactory authCookieFactory;
 
     @Transactional
     public RegisterResponse register(RegisterRequest request) {
@@ -49,8 +56,14 @@ public class AuthService {
             throw new UsernameTakenException("Username already exists");
         }
 
+        String email = request.cleanEmail();
+        if (email != null && peopleRepository.existsByEmailIgnoreCase(email)) {
+            throw new DuplicateResourceException("That email is already in use.");
+        }
+
         String saltedAndHashedPassword = passwordEncoder.encode(request.password());
-        User user = request.toEntity(saltedAndHashedPassword);
+        People people = peopleRepository.save(request.toPeople());
+        User user = request.toEntity(saltedAndHashedPassword, people);
 
         try {
             User savedUser = userRepository.saveAndFlush(user);
@@ -81,6 +94,10 @@ public class AuthService {
             throw new AccessDeniedException("Unauthorized access");
         }
 
+        if (user.getStatus() != AccountStatus.ACTIVE) {
+            throw new AccessDeniedException("Account is not active");
+        }
+
         Instant now = Instant.now();
         UserSession session = new UserSession();
         session.setUser(user);
@@ -107,7 +124,9 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public ResponseMe getCurrentUser(TokenClaims claims) {
-        String name = employeeRepository.findEmployeeNameByUserId(claims.userId()).orElse(claims.username());
+        String name = employeeRepository
+                .findEmployeeNameByUserId(claims.userId())
+                .orElse(claims.username());
 
         return ResponseMe.from(claims, name);
     }
@@ -117,20 +136,15 @@ public class AuthService {
         if (claims != null && claims.sessionId() != null) {
             authRepository.revokeSession(claims.sessionId(), Instant.now());
         }
-        return ResponseCookie.from("access_token", "")
-                .httpOnly(true)
-                .secure(true)
-                .path("/")
-                .maxAge(0)
-                .sameSite("Strict")
-                .build();
+        return authCookieFactory.clear();
     }
 
     private boolean hasAuthorizedRole(CustomUserDetails userDetails) {
         return userDetails.getAuthorities()
                 .stream()
-                .anyMatch(a ->
-                        List.of("ROLE_ADMIN", "ROLE_HR")
-                                .contains(a.getAuthority()));
+                .anyMatch(a -> ALLOWED_ROLES.contains(a.getAuthority()));
     }
+
+    private static final Set<String> ALLOWED_ROLES =
+            Set.of("ROLE_ADMIN", "ROLE_HR", "ROLE_USER", "ROLE_APPLICANT");
 }

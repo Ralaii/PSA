@@ -6,12 +6,13 @@ export const employeeKeys = {
   all: ["employees"],
   list: (params) => ["employees", "list", params],
   detail: (id) => ["employees", "detail", id],
+  edit: (id) => ["employees", "edit", id],
 };
 
-export const useEmployees = ({ page = 0, size = 25, q = "" } = {}) =>
+export const useEmployees = ({ page = 0, size = 25, q = "", status } = {}) =>
   useQuery({
-    queryKey: employeeKeys.list({ page, size, q }),
-    queryFn: () => employeeService.getAll({ page, size, q }),
+    queryKey: employeeKeys.list({ page, size, q, status }),
+    queryFn: () => employeeService.getAll({ page, size, q, status }),
     placeholderData: keepPreviousData,
   });
 
@@ -32,6 +33,15 @@ export const useCreateEmployee = () =>
       success: "Successfully added employee",
       error: "Failed to add employee",
     },
+  });
+
+export const useEmployeeForEdit = (id) =>
+  useQuery({
+    queryKey: employeeKeys.edit(id),
+    queryFn: () => employeeService.getForEdit(id),
+    enabled: !!id,
+    retry: false,
+    gcTime: 0,
   });
 
 export const useUpdateEmployee = (id) =>

@@ -1,5 +1,5 @@
 import { NavLink } from "react-router";
-import { sidebarItems } from "../../config/sidebarItems";
+import { sidebarItems } from "./sidebarItems";
 
 const linkClass = ({ isActive }) =>
   `flex items-center gap-3 overflow-hidden rounded-lg px-4 py-2 text-zinc-900 transition dark:text-zinc-100 ${
@@ -8,10 +8,11 @@ const linkClass = ({ isActive }) =>
       : "hover:bg-zinc-100 dark:hover:bg-zinc-800"
   }`;
 
-function SidebarLinks({ collapsed, onNavigate }) {
+function SidebarLinks({ role, collapsed, onNavigate }) {
+  const items = sidebarItems[role] ?? [];
   return (
     <ul className="space-y-1">
-      {sidebarItems.map(({ to, label, icon: Icon }) => (
+      {items.map(({ to, label, icon: Icon }) => (
         <li key={to}>
           <NavLink
             to={to}

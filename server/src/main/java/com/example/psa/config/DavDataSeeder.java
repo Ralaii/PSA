@@ -1,10 +1,12 @@
 package com.example.psa.config;
 
 import com.example.psa.entity.Employee;
+import com.example.psa.entity.People;
 import com.example.psa.entity.Project;
 import com.example.psa.entity.ProjectAssignment;
 import com.example.psa.enums.CivilStatus;
 import com.example.psa.enums.EmploymentStatus;
+import com.example.psa.enums.Gender;
 import com.example.psa.enums.ProjectStatus;
 import com.example.psa.repository.EmployeeRepository;
 import com.example.psa.repository.ProjectRepository;
@@ -45,15 +47,16 @@ public class DavDataSeeder implements CommandLineRunner {
     }
 
     private Employee employee(String employeeNum, String firstName, String lastName, String middleName, String email) {
+        People p = new People();
         Employee e = new Employee();
         e.setEmployeeNumber(employeeNum);
-        e.setFirstName(firstName);
-        e.setLastName(lastName);
-        e.setMiddleName(middleName);
-        e.setEmail(email);
-        e.setBirthDate(LocalDate.of(1980, 1, 1));
-        e.setGender("Male");
-        e.setCivilStatus(CivilStatus.SINGLE);
+        p.setFirstName(firstName);
+        p.setLastName(lastName);
+        p.setMiddleName(middleName);
+        p.setEmail(email);
+        p.setBirthDate(LocalDate.of(1980, 1, 1));
+        p.setGender(Gender.MALE);
+        p.setCivilStatus(CivilStatus.SINGLE);
         e.setHireDate(LocalDate.now());
         e.setStatus(EmploymentStatus.EMPLOYED);
         return e;

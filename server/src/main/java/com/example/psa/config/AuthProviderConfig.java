@@ -22,13 +22,14 @@ public class AuthProviderConfig {
         provider.setPasswordEncoder(passwordEncoder);
         provider.setPreAuthenticationChecks(user -> {
             if(user instanceof CustomUserDetails cud && cud.isPending()) {
-                throw new AccountPendingException("Account pending approval");
+                throw new AccountPendingException(
+                        "Your account is waiting for an admin to approve it.");
             }
             if(!user.isAccountNonLocked()) {
-                throw new LockedException("Account locked");
+                throw new LockedException("Your access has been revoked. Contact an admin.");
             }
             if(!user.isEnabled()) {
-                throw new DisabledException("Account disabled");
+                throw new DisabledException("This account is inactive. Contact an admin.");
             }
         });
         return provider;

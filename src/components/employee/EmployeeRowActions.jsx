@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  BsThreeDotsVertical,
-} from "react-icons/bs";
+import { BsThreeDotsVertical } from "react-icons/bs";
 
-const MENU_HEIGHT = 130;
+const MENU_HEIGHT = 90;
 
 const itemClass =
   "flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm text-black transition hover:bg-zinc-300 dark:text-zinc-200 dark:hover:bg-zinc-800";
 
-function EmployeeRowActions({ employee, onEdit, onView, onPreviewCoe }) {
+// Generate COE is now its own button on the row, so this menu holds the rest.
+function EmployeeRowActions({ employee, onEdit, onView }) {
   const [pos, setPos] = useState(null); // null = closed
   const btnRef = useRef(null);
   const menuRef = useRef(null);
@@ -58,7 +57,7 @@ function EmployeeRowActions({ employee, onEdit, onView, onPreviewCoe }) {
       <button
         ref={btnRef}
         type="button"
-        aria-label="Actions"
+        aria-label={`More actions for ${employee.name}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}
@@ -75,31 +74,11 @@ function EmployeeRowActions({ employee, onEdit, onView, onPreviewCoe }) {
             style={{ top: pos.top, right: pos.right }}
             className="fixed z-50 w-40 overflow-hidden rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
           >
-            <button 
-              type="button" 
-              role="menuitem" 
-              className={itemClass} 
-              onClick={run(onView)}
-            >
+            <button type="button" role="menuitem" className={itemClass} onClick={run(onView)}>
               View details
             </button>
-
-            <button 
-              type="button" 
-              role="menuitem" 
-              className={itemClass} 
-              onClick={run(onEdit)}
-            >
+            <button type="button" role="menuitem" className={itemClass} onClick={run(onEdit)}>
               Edit
-            </button>
-
-            <button 
-              type="button" 
-              role="menuitem" 
-              className={itemClass}
-              onClick={run(onPreviewCoe)} 
-            >
-              Generate CoE
             </button>
           </div>,
           document.body

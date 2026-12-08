@@ -2,28 +2,26 @@ import { useState } from "react";
 import { useLocation } from "react-router";
 import { BsSearch } from "react-icons/bs";
 import { Menu, Moon, Sun } from "lucide-react";
-import { sidebarItems } from "../../config/sidebarItems";
+import { sidebarItems } from "../sidebar/sidebarItems";
 import NotificationDropdown from "../inbox/NotificationDropdown";
 import TopbarSearchInput from "../search/TopbarSearchInput";
 import useTheme from "../../hooks/useTheme";
 import { useTopbarSearch } from "../../hooks/search/useTopbarSearch";
-import { useMe } from "../../hooks/useMe";
 import UserMenu from "../topbar/UserMenu";
 import useAuth from "@/hooks/useAuth";
 
 const iconBtn =
   "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-900 transition hover:bg-zinc-300 dark:text-zinc-100 dark:hover:bg-zinc-800";
 
-function Topbar({ onMenuClick }) {
+function Topbar({ user, onMenuClick }) {
   const { pathname } = useLocation();
-  const current = sidebarItems.find((link) => pathname.startsWith(link.to));
+  const items = sidebarItems[user.role] ?? [];
+  const current = items.find((link) => pathname.startsWith(link.to));
   const title = current?.label ?? "";
   const { isDark, toggleTheme } = useTheme();
   const [searchOpen, setSearchOpen] = useState(false);
   const search = useTopbarSearch();
-
-  const { data: me} = useMe();
-  const { logout, isLoggingOut} = useAuth();
+  const { logout, isLoggingOut } = useAuth();
 
   return (
     <header className="shrink-0 border-b border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900">
@@ -74,8 +72,8 @@ function Topbar({ onMenuClick }) {
 
           {/* Profile: avatar always, name only on lg+ */}
           <UserMenu 
-            user={me} 
-            key={me?.id}
+            user={user} 
+            key={user?.id}
             logout={logout}
             isLoggingOut={isLoggingOut}
           />

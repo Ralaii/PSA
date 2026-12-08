@@ -46,9 +46,21 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register", "/api/auth/logout").permitAll()
+//                        .requestMatchers("/api/applicant/**").hasAnyRole("APPLICANT")
+                        .requestMatchers("/api/user/**").authenticated()
                         .requestMatchers("/api/auth/me").authenticated()
-                        .requestMatchers("/api/employees/**", "/api/project/**", "/api/hr/**").hasAnyRole("ADMIN", "HR")
-                        .requestMatchers("/api/projects/**").hasAnyRole("ADMIN", "HR")
+                        .requestMatchers("/api/admin/**").hasAnyRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/branch/**").authenticated()
+                        .requestMatchers("/api/document/**").authenticated()
+                        .requestMatchers("/api/positions/**").hasAnyRole("ADMIN", "HR")
+                        .requestMatchers("/api/settings/**").hasAnyRole("ADMIN", "HR")
+                        .requestMatchers(
+                                "/api/dashboard/**",
+                                "/api/employees/**",
+                                "/api/project/**",
+                                "/api/hr/**"
+                        ).hasAnyRole("ADMIN", "HR")
+
                         .anyRequest().denyAll()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)

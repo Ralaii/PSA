@@ -6,10 +6,11 @@ import {
   globalSearchPaths,
   globalPlaceholder,
 } from "../../config/searchScopes";
+import { DEBOUNCE } from "@/config/debounce";
 
 const SEARCH_DEFAULTS = { q: "" };
 
-export function useTopbarSearch(delay = 300) {
+export function useTopbarSearch(delay = DEBOUNCE.search) {
   const { pathname } = useLocation();
   const scope = searchScopes.find((s) => s.path === pathname);
   const mode = scope ? "page" : globalSearchPaths.includes(pathname) ? "global" : "none";

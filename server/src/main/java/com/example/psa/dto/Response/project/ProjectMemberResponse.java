@@ -1,5 +1,7 @@
 package com.example.psa.dto.response.project;
 
+import com.example.psa.entity.Employee;
+import com.example.psa.entity.People;
 import com.example.psa.entity.ProjectAssignment;
 
 import java.time.LocalDate;
@@ -15,11 +17,12 @@ public record ProjectMemberResponse(
         LocalDate endDate
 ) {
     public static ProjectMemberResponse from(ProjectAssignment a) {
-        var e = a.getEmployee();
-        String name = e.getFirstName() + " " + e.getLastName();
+        Employee e = a.getEmployee();
+        People p = e.getPeople();
+        String name = p.getFirstName() + " " + p.getLastName();
         return new ProjectMemberResponse(
                 a.getId(),
-                a.getEmployee().getId(),
+                e.getId(),
                 a.getProjectEmployeeNum(),
                 name,
                 a.getProjectPosition(),

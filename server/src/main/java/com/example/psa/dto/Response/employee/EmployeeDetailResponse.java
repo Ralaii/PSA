@@ -2,9 +2,11 @@ package com.example.psa.dto.response.employee;
 
 import com.example.psa.entity.Branch;
 import com.example.psa.entity.Employee;
+import com.example.psa.entity.People;
 import com.example.psa.enums.CivilStatus;
 import com.example.psa.enums.EmploymentCategory;
 import com.example.psa.enums.EmploymentStatus;
+import com.example.psa.enums.Gender;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -18,44 +20,52 @@ public record EmployeeDetailResponse(
         String department,
         Branch branch,
         LocalDate birthDate,
-        String gender,
+        Gender gender,
         CivilStatus civilStatus,
         String pagibigNum,
         String philhealthNum,
-        String phylsisNum,
+        String philsysNum,
+        String tinNum,
         String telephoneNum,
         String phoneNum,
         String email,
         LocalDate hireDate,
         EmploymentStatus status,
         EmploymentCategory category,
+        LocalDate separatedAt,
+        String separationReason,
         List<AddressResponse> addresses,
         List<EducationResponse> education,
         List<EmployeeProjectResponse> projects
 ) {
     public static EmployeeDetailResponse from(Employee e) {
-        String name = e.getFirstName() + " " + e.getLastName() + " " + (e.getMiddleName() != null ? " " + e.getMiddleName().charAt(0) : "");
+        People p = e.getPeople();
+
+        String name = EmployeeName.format(p.getFirstName(), p.getMiddleName(), p.getLastName());
         return new EmployeeDetailResponse(
                 e.getId(),
                 e.getEmployeeNumber(),
                 name,
-                e.getPosition().getName(),
+                e.getPosition() != null ? e.getPosition().getName() : null,
                 e.getDepartment(),
                 e.getBranch(),
-                e.getBirthDate(),
-                e.getGender(),
-                e.getCivilStatus(),
-                e.getPagibigNum(),
-                e.getPhilhealthNum(),
-                e.getPhilsysNum(),
-                e.getTelephoneNum(),
-                e.getPhoneNum(),
-                e.getEmail(),
+                p.getBirthDate(),
+                p.getGender(),
+                p.getCivilStatus(),
+                p.getPagibigNum(),
+                p.getPhilhealthNum(),
+                p.getPhilsysNum(),
+                p.getTinNum(),
+                p.getTelephoneNum(),
+                p.getPhoneNum(),
+                p.getEmail(),
                 e.getHireDate(),
                 e.getStatus(),
                 e.getEmploymentCategory(),
-                e.getAddresses().stream().map(AddressResponse::from).toList(),
-                e.getEducation().stream().map(EducationResponse::from).toList(),
+                e.getSeparationDate(),
+                e.getSeparationReason(),
+                p.getAddresses().stream().map(AddressResponse::from).toList(),
+                p.getEducation().stream().map(EducationResponse::from).toList(),
                 e.getProjectAssignments().stream().map(EmployeeProjectResponse::from).toList());
     }
 }

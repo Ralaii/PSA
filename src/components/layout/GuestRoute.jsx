@@ -1,59 +1,39 @@
 import { useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
-import { useQueryClient } from "@tanstack/react-query";
 import { useMe } from "../../hooks/useMe";
-import SpinnerOverlay from "../ui/SpinnerOverlay";
-import ServerErrorModal from "../ui/ServerErrorModal";
+import { homeFor } from "../../config/constant/role";
 import ServerDownBanner from "../ui/ServerDownBanner";
+import Spinner from "../ui/Spinner";
 
+/** Login and register: signed-in users are sent on to where they were going, or their home. */
 function GuestRoute() {
-  const queryClient = useQueryClient();
-  const [stopped, setStopped] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
 
-  const {
-    data: me, isLoading, isError, error, isFetching, failureCount, refetch,
-  } = useMe({ enabled: !stopped });
-
   const state = useLocation().state;
-  const from = state?.from ? state.from.pathname + state.from.search : "/dashboard";
+  const from = state?.from ? state.from.pathname + state.from.search : null;
 
-  if (me) return <Navigate to={from} replace />;
+  const { data: me, isPending, isError, error, isFetching, refetch } = useMe({ retry: false });
 
-  const serverDown = isError && (error.isNetworkError || error.status >= 500);
-  const showModal = !stopped && (serverDown || (isLoading && failureCount > 0));
-  const showBanner = stopped && !bannerDismissed;
+  if (me) return <Navigate to={from ?? homeFor(me.role)} replace />;
 
-  const handleStop = () => {
-    setStopped(true);
-    setBannerDismissed(false);
-    queryClient.cancelQueries({ queryKey: ["me"] });
-  };
+  // a signed-in user would otherwise see the login form flash before the redirect
+  if (isPending) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Spinner />
+      </div>
+    );
+  }
 
-  const handleRetry = () => {
-    setStopped(false);
-    setBannerDismissed(false);
-    refetch();
-  };
+  const serverDown = isError && (error?.isNetworkError || error?.status >= 500);
 
   return (
     <>
       <Outlet />
 
-      {isLoading && failureCount === 0 && !stopped && <SpinnerOverlay />}
-
-      {showModal && (
-        <ServerErrorModal
-          onRetry={handleRetry}
-          onStop={handleStop}
-          retrying={isFetching}
-          showLogin={false}
-        />
-      )}
-
-      {showBanner && (
+      {serverDown && !bannerDismissed && (
         <ServerDownBanner
-          onRetry={handleRetry}
+          onRetry={refetch}
           onDismiss={() => setBannerDismissed(true)}
           retrying={isFetching}
         />
