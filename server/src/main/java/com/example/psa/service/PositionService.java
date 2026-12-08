@@ -44,7 +44,6 @@ public class PositionService {
     @Transactional(readOnly = true)
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     public List<PositionRow> masterlist() {
-<<<<<<< HEAD
         // usage counts also change with employees, contracts and job postings; those writes evict it too
         return redisCache.getOrLoad(
                 "positionMasterlist",
@@ -53,9 +52,6 @@ public class PositionService {
                 RedisCache.REFERENCE_TTL,
                 positionRepository::findMasterlist
         );
-=======
-        return positionRepository.findMasterlist();
->>>>>>> c23e289e28cf962de4bba4d642666b892086edb1
     }
 
     /** "+ Add position" from a form. Returns the existing position when the name is already taken. */
@@ -79,11 +75,7 @@ public class PositionService {
                     Position saved = positionRepository.save(p);
                     auditService.log(actorUserId,
                             new AuditEntry(AuditAction.CREATE, "POSITION", saved.getId(), Map.of("name", name)));
-<<<<<<< HEAD
                     redisCache.evictAllAfterCommit("positions", "positionMasterlist");
-=======
-                    redisCache.evictAllAfterCommit("positions");
->>>>>>> c23e289e28cf962de4bba4d642666b892086edb1
                     return saved;
                 });
     }
@@ -107,11 +99,7 @@ public class PositionService {
         positionRepository.saveAndFlush(p);
 
         auditService.log(actorUserId, new AuditEntry(AuditAction.UPDATE, "POSITION", id, Map.of("name", change)));
-<<<<<<< HEAD
         redisCache.evictAllAfterCommit("positions", "positionMasterlist", "employee", "employeeList", "projectDetail");
-=======
-        redisCache.evictAllAfterCommit("positions", "employee", "employeeList", "projectDetail");
->>>>>>> c23e289e28cf962de4bba4d642666b892086edb1
         return positionRepository.findRow(id).orElseThrow();
     }
 
@@ -127,11 +115,7 @@ public class PositionService {
         }
         positionRepository.deleteById(id);
         auditService.log(actorUserId, new AuditEntry(AuditAction.DELETE, "POSITION", id, Map.of("name", row.name())));
-<<<<<<< HEAD
         redisCache.evictAllAfterCommit("positions", "positionMasterlist");
-=======
-        redisCache.evictAllAfterCommit("positions");
->>>>>>> c23e289e28cf962de4bba4d642666b892086edb1
     }
 
     static String normalize(String name) {

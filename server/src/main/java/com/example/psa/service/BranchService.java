@@ -5,14 +5,10 @@ import com.example.psa.audit.AuditDiff;
 import com.example.psa.audit.AuditEntry;
 import com.example.psa.dto.request.BranchRequest;
 import com.example.psa.dto.response.branch.BranchOption;
-<<<<<<< HEAD
 import com.example.psa.dto.response.branch.BranchRow;
 import com.example.psa.entity.Branch;
 import com.example.psa.exception.DuplicateResourceException;
 import com.example.psa.exception.ResourceNotFoundException;
-=======
-import com.example.psa.entity.Branch;
->>>>>>> c23e289e28cf962de4bba4d642666b892086edb1
 import com.example.psa.repository.BranchRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -23,17 +19,13 @@ import tools.jackson.core.type.TypeReference;
 
 import java.util.LinkedHashMap;
 import java.util.List;
-<<<<<<< HEAD
 import java.util.Map;
 import java.util.Set;
-=======
->>>>>>> c23e289e28cf962de4bba4d642666b892086edb1
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class BranchService {
-<<<<<<< HEAD
     private static final String ENTITY = "BRANCH";
     private static final String NOT_FOUND = "Branch not found.";
     /** Dropdown (active branches) and the masterlist with usage counts. */
@@ -49,16 +41,6 @@ public class BranchService {
     public List<BranchOption> listActiveBranches() {
         return redisCache.getOrLoad(
                 OPTIONS_CACHE,
-=======
-    private final BranchRepository branchRepository;
-    private final RedisCache redisCache;
-
-    /** Branches are only edited in the database, so this relies on the TTL to pick changes up. */
-    @Transactional(readOnly = true)
-    public List<BranchOption> listActiveBranches() {
-        return redisCache.getOrLoad(
-                "branches",
->>>>>>> c23e289e28cf962de4bba4d642666b892086edb1
                 "active",
                 new TypeReference<List<BranchOption>>() {},
                 RedisCache.REFERENCE_TTL,
@@ -72,16 +54,11 @@ public class BranchService {
     @Transactional(readOnly = true)
     public Branch getActiveBranch(UUID id) {
         Branch branch = branchRepository.findById(id)
-<<<<<<< HEAD
                 .orElseThrow(() -> new EntityNotFoundException(NOT_FOUND));
-=======
-                .orElseThrow(() -> new EntityNotFoundException("Branch not found."));
->>>>>>> c23e289e28cf962de4bba4d642666b892086edb1
         if (!Boolean.TRUE.equals(branch.getActive())) {
             throw new IllegalArgumentException("Branch is inactive.");
         }
         return branch;
-<<<<<<< HEAD
     }
 
     // ---- Settings > Masterlist > Branches (Admin only) ----
@@ -203,7 +180,5 @@ public class BranchService {
         static Snapshot of(Branch b) {
             return new Snapshot(b.getName(), b.getLocation(), b.getActive());
         }
-=======
->>>>>>> c23e289e28cf962de4bba4d642666b892086edb1
     }
 }
