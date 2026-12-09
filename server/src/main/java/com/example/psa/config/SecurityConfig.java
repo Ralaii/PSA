@@ -7,6 +7,8 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -22,6 +24,16 @@ import org.springframework.web.cors.CorsConfigurationSource;
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    /** Reachable without signing in (and without a CSRF token: there is no session to ride on yet). */
+    private static final String[] PUBLIC_POSTS = {
+            "/api/auth/login", "/api/auth/token", "/api/auth/register", "/api/auth/logout",
+            "/api/auth/invitations/*/accept",
+            "/api/auth/password/forgot",
+            "/api/auth/password/reset/*",
+            "/api/auth/email/resend",
+            "/api/auth/email/verify/*"
+    };
+
     private final JwtFilter jwtFilter;
     private final RateLimitFilter rateLimitFilter;
     private final CorsConfigurationSource corsConfigurationSource;
@@ -35,7 +47,10 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(cookieCsrfTokenRepository())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
-                        .ignoringRequestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/logout")
+                        .ignoringRequestMatchers(PUBLIC_POSTS)
+                        // mobile: a Bearer header can't be attached cross-site (CORS doesn't allow
+                        // Authorization from other origins), so CSRF can't happen on those requests
+                        .ignoringRequestMatchers(JwtFilter::hasBearer)
                 )
                 .sessionManagement( session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -45,10 +60,15 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register", "/api/auth/logout").permitAll()
+                        .requestMatchers(HttpMethod.POST, PUBLIC_POSTS).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/invitations/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/password/reset/*").permitAll()
 //                        .requestMatchers("/api/applicant/**").hasAnyRole("APPLICANT")
                         .requestMatchers("/api/user/**").authenticated()
                         .requestMatchers("/api/auth/me").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/email/status").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/email/send").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/auth/email").authenticated()
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/branch/**").authenticated()
                         .requestMatchers("/api/document/**").authenticated()
@@ -84,6 +104,15 @@ public class SecurityConfig {
         FilterRegistrationBean<RateLimitFilter> registration = new FilterRegistrationBean<>(filter);
         registration.setEnabled(false);
         return registration;
+    }
+
+    /**
+     * The Super Admin can do everything an Admin can, so every hasRole('ADMIN') /
+     * hasAnyRole('ADMIN', 'HR') check (URLs and @PreAuthorize) lets them through too.
+     */
+    @Bean
+    static RoleHierarchy roleHierarchy() {
+        return RoleHierarchyImpl.fromHierarchy("ROLE_SUPERADMIN > ROLE_ADMIN");
     }
 
     @Value("${app.cookie.secure:true}")

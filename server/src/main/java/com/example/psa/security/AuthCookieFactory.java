@@ -13,6 +13,9 @@ public class AuthCookieFactory {
     @Value("${app.cookie.secure:true}")
     private boolean secure;
 
+    @Value("${session.max-days:3}")
+    private long maxDays = 3;
+
     private ResponseCookie.ResponseCookieBuilder base(String value) {
         return ResponseCookie.from(COOKIE_NAME, value)
                 .httpOnly(true)
@@ -22,7 +25,7 @@ public class AuthCookieFactory {
     }
 
     public ResponseCookie create(String jwt) {
-        return base(jwt).maxAge(Duration.ofDays(3)).build();
+        return base(jwt).maxAge(Duration.ofDays(maxDays)).build();
     }
 
     public ResponseCookie clear() {

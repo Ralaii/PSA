@@ -46,6 +46,12 @@ public class EmployeeController {
         return employeeCreateService.createEmployee(claims.userId(), createEmployeeRequest);
     }
 
+    // the signed-in user's own employee record (My Profile)
+    @GetMapping("/me")
+    public EmployeeDetailResponse getMyEmployee(@AuthenticationPrincipal TokenClaims claims){
+        return employeeService.getMyEmployeeDetails(claims.userId());
+    }
+
     @GetMapping("/{id}")
     public EmployeeDetailResponse getEmployee(@PathVariable UUID id){
         return employeeService.getEmployeeDetails(id);

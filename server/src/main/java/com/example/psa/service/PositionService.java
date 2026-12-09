@@ -1,5 +1,6 @@
 package com.example.psa.service;
 
+import com.example.psa.exception.BadRequestException;
 import com.example.psa.audit.AuditAction;
 import com.example.psa.audit.AuditEntry;
 import com.example.psa.dto.response.position.PositionOption;
@@ -120,10 +121,10 @@ public class PositionService {
 
     static String normalize(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Position name is required.");
+            throw new BadRequestException("Position name is required.");
         }
         String n = name.trim().replaceAll("\s+", " ");
-        if (n.length() > 255) throw new IllegalArgumentException("Position name is too long.");
+        if (n.length() > 255) throw new BadRequestException("Position name is too long.");
         return n;
     }
 }

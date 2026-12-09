@@ -1,5 +1,6 @@
 package com.example.psa.service;
 
+import com.example.psa.exception.BadRequestException;
 import com.example.psa.util.LikePattern;
 import com.example.psa.audit.AuditAction;
 import com.example.psa.audit.AuditEntry;
@@ -57,7 +58,7 @@ public class DocumentService {
     @Transactional
     public UUID uploadOwn(UUID userId, DocumentType type, UUID applicationId, MultipartFile file) {
         if (!SELF_UPLOADABLE.contains(type)) {
-            throw new IllegalArgumentException("You can't upload this type of document.");
+            throw new BadRequestException("You can't upload this type of document.");
         }
 
         byte[] data = validatePdf(file);
@@ -81,9 +82,9 @@ public class DocumentService {
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     public UUID uploadForEmployee(UUID userId, UUID employeeId, DocumentType type,
                                   LocalDate expiresAt, MultipartFile file) {
-        if (type == null) throw new IllegalArgumentException("Choose a document type.");
+        if (type == null) throw new BadRequestException("Choose a document type.");
         if (expiresAt != null && expiresAt.isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("The expiry date is already in the past.");
+            throw new BadRequestException("The expiry date is already in the past.");
         }
         byte[] data = validatePdf(file);
         Employee employee = employeeRepository.findById(employeeId)
@@ -134,7 +135,7 @@ public class DocumentService {
             from = today;                                  // today <= expiresAt < today + 31
             to = today.plusDays(EXPIRING_SOON_DAYS + 1L);
         } else {
-            throw new IllegalArgumentException("Unknown expiry filter.");
+            throw new BadRequestException("Unknown expiry filter.");
         }
         String query = LikePattern.contains(q);
         var rows = documentRepository.findFiles(query,
@@ -156,7 +157,7 @@ public class DocumentService {
         }
         Application app = d.getApplication();
         if (app != null && app.getStatus() != ApplicationStatus.DRAFT) {
-            throw new IllegalArgumentException("This file belongs to a submitted application and can't be removed.");
+            throw new BadRequestException("This file belongs to a submitted application and can't be removed.");
         }
         moveToTrash(userId, d);
     }
@@ -211,17 +212,17 @@ public class DocumentService {
         People p = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"))
                 .getPeople();
-        if (p == null) throw new IllegalArgumentException("Complete your profile first.");
+        if (p == null) throw new BadRequestException("Complete your profile first.");
         return p;
     }
 
     private byte[] validatePdf(MultipartFile file) {
-        if (file.isEmpty()) throw new IllegalArgumentException("No file uploaded.");
-        if (file.getSize() > MAX_BYTES) throw new IllegalArgumentException("File is too large (max 5 MB).");
+        if (file.isEmpty()) throw new BadRequestException("No file uploaded.");
+        if (file.getSize() > MAX_BYTES) throw new BadRequestException("File is too large (max 5 MB).");
         try {
             byte[] data = file.getBytes();
             if (data.length < 5 || !new String(data, 0, 5, StandardCharsets.ISO_8859_1).equals("%PDF-")) {
-                throw new IllegalArgumentException("Only PDF files are allowed.");
+                throw new BadRequestException("Only PDF files are allowed.");
             }
             return data;
         } catch (IOException e) { throw new UncheckedIOException(e); }

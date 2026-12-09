@@ -1,3 +1,4 @@
+import { ROLE_LABEL } from "@/config/constant/role";
 // Turns audit_logs rows into sentences for Settings > Audit trail.
 // Actions and record types mirror the backend's AuditAction enum and entityType strings.
 
@@ -98,9 +99,11 @@ export function describe(log) {
   if (log.entityType === "BACKUP") return `${verb} a backup`;
   if (log.entityType === "ACCOUNT" && log.action === "UPDATE") {
     const who = target ?? "an account";
-    if (c.role?.to) return `Changed ${who}'s role to ${c.role.to === "ADMIN" ? "Admin" : c.role.to}`;
-    if (c.status?.to === "SUSPENDED") return `Revoked access for ${who}`;
-    if (c.status?.to === "ACTIVE") return `Restored access for ${who}`;
+    if (c.role?.to === "SUPERADMIN") return `Made ${who} the Super Admin`;
+    if (c.role?.to) return `Changed ${who}'s role to ${ROLE_LABEL[c.role.to] ?? c.role.to}`;
+    if (c.status?.to === "SUSPENDED") return `Disabled ${who}`;
+    if (c.status?.to === "ACTIVE") return `Enabled ${who}`;
+    if (c.status?.to === "PENDING") return `Sent ${who}'s sign-up back to awaiting approval`;
   }
 
   const noun = NOUN[log.entityType] ?? log.entityType?.toLowerCase() ?? "record";

@@ -1,5 +1,6 @@
 package com.example.psa.service;
 
+import com.example.psa.exception.BadRequestException;
 import com.example.psa.util.LikePattern;
 import com.example.psa.dto.request.AddProjectRequest;
 import com.example.psa.dto.request.UpdateProjectRequest;
@@ -38,7 +39,7 @@ public class ProjectService {
 
         if (request.endDate() != null && request.startDate() != null
         && request.endDate().isBefore(request.startDate())) {
-            throw new IllegalArgumentException("End date can't be before start date");
+            throw new BadRequestException("End date can't be before start date");
         }
 
         boolean unchanged =
@@ -66,7 +67,7 @@ public class ProjectService {
         }
 
         if (request.endDate() != null && request.endDate().isBefore(request.startDate())) {
-            throw new IllegalArgumentException("End date can't be before start date");
+            throw new BadRequestException("End date can't be before start date");
         }
         Project project = request.toEntity();
         projectRepository.save(project);

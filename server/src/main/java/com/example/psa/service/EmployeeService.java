@@ -38,6 +38,13 @@ public class EmployeeService {
         );
     }
 
+    // the signed-in staff member's own record, for the My Profile page
+    public EmployeeDetailResponse getMyEmployeeDetails(UUID userId) {
+        UUID id = employeeRepository.findEmployeeIdByUserId(userId)
+                .orElseThrow(() -> new EntityNotFoundException("Your account isn't linked to an employee record."));
+        return getEmployeeDetails(id);
+    }
+
     private EmployeeDetailResponse loadEmployeeDetails(UUID id) {
         Employee e = employeeRepository.findDetailsById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Employee not found."));

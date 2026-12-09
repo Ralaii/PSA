@@ -1,6 +1,7 @@
 import { Outlet, useOutletContext } from "react-router";
 import Sidebar from "../layout/Sidebar";
 import Topbar from "../layout/Topbar";
+import EmailVerifyBanner from "./EmailVerifyBanner";
 import { useSidebarState } from "../../hooks/useSidebarState";
 
 function MainLayout({ children }) {
@@ -19,6 +20,7 @@ function MainLayout({ children }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar user={user} onMenuClick={() => setMobileOpen(true)} />
+        <EmailVerifyBanner />
         <main className="flex-1 overflow-y-auto p-3 sm:p-6">
           {children ?? <Outlet context={{ user }} />}
         </main>

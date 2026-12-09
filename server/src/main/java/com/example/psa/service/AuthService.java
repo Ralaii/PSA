@@ -19,6 +19,10 @@ import com.example.psa.repository.UserRepository;
 import com.example.psa.security.AuthCookieFactory;
 import com.example.psa.security.CustomUserDetails;
 import com.example.psa.security.JwtUtil;
+import com.example.psa.security.LoginAttemptService;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.example.psa.security.JwtUtil.TokenClaims;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -49,6 +53,12 @@ public class AuthService {
     private final AuthRepository authRepository;
     private final PeopleRepository peopleRepository;
     private final AuthCookieFactory authCookieFactory;
+    private final LoginAttemptService loginAttempts;
+    private final EmailVerificationService emailVerificationService;
+
+    /** Longest a sign-in lasts, however active the user is (SESSION_MAX_DAYS). */
+    @Value("${session.max-days:3}")
+    private long sessionMaxDays = 3;
 
     @Transactional
     public RegisterResponse register(RegisterRequest request) {
@@ -67,6 +77,7 @@ public class AuthService {
 
         try {
             User savedUser = userRepository.saveAndFlush(user);
+            if (email != null) emailVerificationService.sendFor(savedUser);
             return new RegisterResponse(savedUser.getUsername());
         } catch (DataIntegrityViolationException e) {
             throw new UsernameTakenException("Username already exists");
@@ -75,13 +86,25 @@ public class AuthService {
 
     @Transactional
     public LoginResult login(LoginRequest request) {
+        if (loginAttempts.isLocked(request.username())) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Too many failed sign-in attempts. Try again in "
+                            + loginAttempts.lockMinutes() + " minutes.");
+        }
+
         Authentication accountAuthentication;
+        try {
             accountAuthentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
                             request.username(),
                             request.password()
                     )
             );
+        } catch (BadCredentialsException e) {
+            loginAttempts.recordFailure(request.username());
+            throw e;
+        }
+        loginAttempts.reset(request.username());
 
         Object principal = accountAuthentication.getPrincipal();
         if (!(principal instanceof  CustomUserDetails userDetails)) {
@@ -102,7 +125,7 @@ public class AuthService {
         UserSession session = new UserSession();
         session.setUser(user);
         session.setLastSeenAt(now);
-        session.setExpiresAt(Instant.now().plus(Duration.ofDays(3)));
+        session.setExpiresAt(now.plus(Duration.ofDays(sessionMaxDays)));
         sessionRepository.save(session);
 
         String jwt = jwtUtil.generateToken(
@@ -146,5 +169,5 @@ public class AuthService {
     }
 
     private static final Set<String> ALLOWED_ROLES =
-            Set.of("ROLE_ADMIN", "ROLE_HR", "ROLE_USER", "ROLE_APPLICANT");
+            Set.of("ROLE_SUPERADMIN", "ROLE_ADMIN", "ROLE_HR", "ROLE_USER", "ROLE_APPLICANT");
 }

@@ -6,6 +6,7 @@ export const employeeKeys = {
   all: ["employees"],
   list: (params) => ["employees", "list", params],
   detail: (id) => ["employees", "detail", id],
+  mine: ["employees", "mine"],
   edit: (id) => ["employees", "edit", id],
 };
 
@@ -21,6 +22,13 @@ export const useEmployee = (id) =>
     queryKey: employeeKeys.detail(id),
     queryFn: () => employeeService.getById(id),
     enabled: !!id,
+    retry: false,
+  });
+
+export const useMyEmployee = () =>
+  useQuery({
+    queryKey: employeeKeys.mine,
+    queryFn: () => employeeService.getMine(),
     retry: false,
   });
 

@@ -11,6 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -21,6 +24,7 @@ import java.time.LocalDate;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
+@ActiveProfiles("test")
 @Testcontainers
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class EmployeeRepositoryTest {
@@ -28,6 +32,14 @@ class EmployeeRepositoryTest {
     @Container
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16");
+
+    // Flyway builds its own connection (spring.flyway.url); point it at this container too
+    @DynamicPropertySource
+    static void flyway(DynamicPropertyRegistry r) {
+        r.add("spring.flyway.url", postgres::getJdbcUrl);
+        r.add("spring.flyway.user", postgres::getUsername);
+        r.add("spring.flyway.password", postgres::getPassword);
+    }
 
     @Autowired EmployeeRepository employeeRepository;
     @Autowired EntityManager em;
@@ -43,6 +55,8 @@ class EmployeeRepositoryTest {
         p.setEmail("juan@example.com");
         juan.setHireDate(LocalDate.of(2022, 6, 1));
         juan.setStatus(EmploymentStatus.EMPLOYED);
+        em.persist(p);
+        juan.setPeople(p);
         em.persist(juan);
 
         Project audit = new Project();
@@ -57,6 +71,7 @@ class EmployeeRepositoryTest {
         a.setEmployee(juan);
         a.setProjectEmployeeNum("AUD-010");
         a.setProjectPosition("Auditor");
+        a.setStartDate(LocalDate.of(2026, 3, 1));
         audit.getAssignments().add(a);
         em.persist(audit);
 

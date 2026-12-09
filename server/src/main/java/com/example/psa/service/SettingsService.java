@@ -1,5 +1,6 @@
 package com.example.psa.service;
 
+import com.example.psa.exception.BadRequestException;
 import com.example.psa.audit.AuditAction;
 import com.example.psa.audit.AuditDiff;
 import com.example.psa.audit.AuditEntry;
@@ -65,7 +66,7 @@ public class SettingsService {
     public CoeSettingsResponse requireCoeSignatory() {
         CoeSettingsResponse s = cachedCoeSettings();
         if (!s.hasSignatory()) {
-            throw new IllegalArgumentException(
+            throw new BadRequestException(
                     "No COE signatory yet. Set one in Settings > COE signatory.");
         }
         return s;
@@ -91,13 +92,13 @@ public class SettingsService {
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     public CoeFooterLogoResponse addFooterLogo(UUID actorUserId, String name, boolean makeDefault, MultipartFile file) {
         String clean = name == null ? "" : name.trim().replaceAll("\\s+", " ");
-        if (clean.isEmpty()) throw new IllegalArgumentException("Logo name is required.");
-        if (clean.length() > 100) throw new IllegalArgumentException("Logo name is too long (max 100).");
+        if (clean.isEmpty()) throw new BadRequestException("Logo name is required.");
+        if (clean.length() > 100) throw new BadRequestException("Logo name is too long (max 100).");
         if (footerLogoRepository.existsByNameIgnoreCase(clean)) {
-            throw new IllegalArgumentException("A footer logo named \"" + clean + "\" already exists.");
+            throw new BadRequestException("A footer logo named \"" + clean + "\" already exists.");
         }
-        if (file == null || file.isEmpty()) throw new IllegalArgumentException("Choose an image file.");
-        if (file.getSize() > MAX_LOGO_BYTES) throw new IllegalArgumentException("The logo must be 1 MB or smaller.");
+        if (file == null || file.isEmpty()) throw new BadRequestException("Choose an image file.");
+        if (file.getSize() > MAX_LOGO_BYTES) throw new BadRequestException("The logo must be 1 MB or smaller.");
 
         byte[] data;
         try {
@@ -173,7 +174,7 @@ public class SettingsService {
     private static String imageType(byte[] d) {
         if (d.length >= 8 && (d[0] & 0xFF) == 0x89 && d[1] == 'P' && d[2] == 'N' && d[3] == 'G') return "image/png";
         if (d.length >= 3 && (d[0] & 0xFF) == 0xFF && (d[1] & 0xFF) == 0xD8 && (d[2] & 0xFF) == 0xFF) return "image/jpeg";
-        throw new IllegalArgumentException("Only PNG or JPEG images are allowed.");
+        throw new BadRequestException("Only PNG or JPEG images are allowed.");
     }
 
     private CoeSettingsResponse cachedCoeSettings() {

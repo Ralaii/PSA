@@ -26,6 +26,15 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
     """)
     Optional<String> findEmployeeNameByUserId(@Param("userId") UUID userId);
 
+    // the employee record of a signed-in account (users.people_id = employees.people_id)
+    @Query("""
+        select e.id
+        from Employee e
+        join User u on u.people.id = e.people.id
+        where u.id = :userId
+    """)
+    Optional<UUID> findEmployeeIdByUserId(@Param("userId") UUID userId);
+
     @EntityGraph(attributePaths = {
             "people", "position", "branch",
             "projectAssignments", "projectAssignments.project"
@@ -94,4 +103,6 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
                                         Pageable pageable);
 
     Optional<Employee> findByEmployeeNumber(String employeeNumber);
+
+    boolean existsByPeopleId(UUID peopleId);
 }

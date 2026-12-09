@@ -1,10 +1,9 @@
 package com.example.psa;
 
+import com.example.psa.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class PsaApplicationTests {
+class PsaApplicationTests extends IntegrationTest {
 
 	@Test
 	void contextLoads() {

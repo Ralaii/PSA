@@ -22,6 +22,10 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter {
+    /** Mobile: a renewed token comes back in this response header instead of a cookie. */
+    public static final String RENEWED_TOKEN_HEADER = "X-Access-Token";
+    private static final String BEARER = "Bearer ";
+
     private final JwtUtil jwtUtil;
     private final SessionService sessionService;
     private final AuthCookieFactory cookieFactory;
@@ -30,7 +34,10 @@ public class JwtFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest req,
                                     HttpServletResponse res,
                                     FilterChain chain) throws ServletException, IOException {
-        String token = readCookie(req);
+        // mobile sends "Authorization: Bearer <jwt>", the web app sends the cookie
+        String bearer = readBearer(req);
+        boolean fromHeader = bearer != null;
+        String token = fromHeader ? bearer : readCookie(req);
 
         if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             JwtUtil.ParsedToken parsed = jwtUtil.parsedToken(token);
@@ -39,15 +46,28 @@ public class JwtFilter extends OncePerRequestFilter {
                 case VALID -> sessionService.findActiveUser(parsed.claims().sessionId())
                         .ifPresentOrElse(
                                 user -> authenticate(new TokenClaims(user.getId(), parsed.claims().sessionId(), user.getUsername(), user.getRole()), req),
-                                () -> clearCookies(res)
+                                () -> clearCookies(res, fromHeader)
                         );
-                case EXPIRED -> refresh(parsed.claims(), req, res);
-                case INVALID -> clearCookies(res);
+                case EXPIRED -> refresh(parsed.claims(), fromHeader, req, res);
+                case INVALID -> clearCookies(res, fromHeader);
             }
         }
         chain.doFilter(req, res);
     }
-    private void refresh(TokenClaims old, HttpServletRequest req, HttpServletResponse res){
+
+    /** True when the request authenticates with a Bearer header (mobile), which can't be sent cross-site. */
+    public static boolean hasBearer(HttpServletRequest req) {
+        return readBearer(req) != null;
+    }
+
+    private static String readBearer(HttpServletRequest req) {
+        String h = req.getHeader(HttpHeaders.AUTHORIZATION);
+        if (h == null || !h.regionMatches(true, 0, BEARER, 0, BEARER.length())) return null;
+        String t = h.substring(BEARER.length()).trim();
+        return t.isEmpty() ? null : t;
+    }
+
+    private void refresh(TokenClaims old, boolean fromHeader, HttpServletRequest req, HttpServletResponse res){
         sessionService.refresh(old.sessionId()).ifPresentOrElse(user -> {
             String newJwt = jwtUtil.generateToken(
                     user.getId(),
@@ -55,7 +75,11 @@ public class JwtFilter extends OncePerRequestFilter {
                     user.getUsername(),
                     user.getRole()
             );
-            res.addHeader(HttpHeaders.SET_COOKIE, cookieFactory.create(newJwt).toString());
+            if (fromHeader) {
+                res.setHeader(RENEWED_TOKEN_HEADER, newJwt);
+            } else {
+                res.addHeader(HttpHeaders.SET_COOKIE, cookieFactory.create(newJwt).toString());
+            }
 
         authenticate(new TokenClaims(
                 user.getId(),
@@ -64,7 +88,7 @@ public class JwtFilter extends OncePerRequestFilter {
                 user.getRole()),
                 req
         );
-        }, () -> clearCookies(res));
+        }, () -> clearCookies(res, fromHeader));
     }
 
     private void authenticate(TokenClaims claims, HttpServletRequest req) {
@@ -83,7 +107,8 @@ public class JwtFilter extends OncePerRequestFilter {
         return null;
     }
 
-    private void clearCookies(HttpServletResponse res) {
+    private void clearCookies(HttpServletResponse res, boolean fromHeader) {
+        if (fromHeader) return;   // mobile has no cookie to clear; the 401 tells it to sign in again
         res.addHeader(HttpHeaders.SET_COOKIE, cookieFactory.clear().toString());
     }
 }

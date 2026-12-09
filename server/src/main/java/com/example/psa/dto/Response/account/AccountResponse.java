@@ -16,9 +16,10 @@ public record AccountResponse(
         Role role,
         AccountStatus status,
         LocalDateTime createdAt,
-        boolean self
+        boolean self,
+        boolean emailVerified
 ) {
     public AccountResponse withSelf(boolean self) {
-        return new AccountResponse(id, username, firstName, lastName, email, role, status, createdAt, self);
+        return new AccountResponse(id, username, firstName, lastName, email, role, status, createdAt, self, emailVerified);
     }
 }

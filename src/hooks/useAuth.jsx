@@ -29,7 +29,7 @@ function useAuth() {
     mutationFn: registerRequest,
     messages: {
       loading: "Creating account...",
-      success: "Account created. An admin needs to approve it before you can sign in.",
+      success: "Account created. If you gave an email, open the confirmation link we sent. An admin needs to approve the account before you can sign in.",
       error: "Registration failed.",
     },
     onSuccess: () => navigate("/login"),

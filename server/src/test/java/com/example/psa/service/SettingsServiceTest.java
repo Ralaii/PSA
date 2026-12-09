@@ -1,5 +1,6 @@
 package com.example.psa.service;
 
+import com.example.psa.exception.BadRequestException;
 import com.example.psa.audit.AuditAction;
 import com.example.psa.audit.AuditEntry;
 import com.example.psa.dto.request.UpdateCoeSettingsRequest;
@@ -16,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -27,6 +29,7 @@ import static org.mockito.Mockito.*;
 class SettingsServiceTest {
     @Mock CoeSettingsRepository repository;
     @Mock AuditService auditService;
+    @Mock RedisCache redisCache;
     @InjectMocks SettingsService service;
 
     final UUID actorId = UUID.randomUUID();
@@ -40,12 +43,15 @@ class SettingsServiceTest {
         row.setOfficeName("NCR Provincial Statistical Office III");
         row.setIssuePlace("Makati City");
         when(repository.findById(CoeSettings.ID)).thenReturn(Optional.of(row));
+        // no cache: always load from the repository
+        lenient().when(redisCache.getOrLoad(any(), any(), any(), any(), any()))
+                .thenAnswer(inv -> inv.<Supplier<?>>getArgument(4).get());
     }
 
     @Test
     void requireCoeSignatory_failsUntilANameIsSet() {
         assertThatThrownBy(() -> service.requireCoeSignatory())
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("Settings");
     }
 

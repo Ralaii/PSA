@@ -2,6 +2,7 @@ package com.example.psa.service;
 
 import com.example.psa.exception.RedisCacheErrorHandler;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -30,7 +31,12 @@ public class RedisCache {
     private final ObjectMapper objectMapper;
     private final RedisCacheErrorHandler errorHandler;
 
+    /** false (CACHE_ENABLED=false): Redis is never contacted and every read goes to the database. */
+    @Value("${app.cache.enabled:true}")
+    private boolean enabled = true;
+
     public <T> T getOrLoad(String cacheName, String key, TypeReference<T> typeRef, Duration ttl, Supplier<T> dbFallback) {
+        if (!enabled) return dbFallback.get();
         String fullKey = cacheName + "::" + key;
 
         try {
@@ -56,6 +62,7 @@ public class RedisCache {
     }
 
     public void evictAllAfterCommit(String... cacheNames) {
+        if (!enabled) return;
         Runnable evict = () -> {
             for (String cacheName : cacheNames) {
                 evictAll(cacheName);

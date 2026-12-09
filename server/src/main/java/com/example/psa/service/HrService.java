@@ -1,5 +1,6 @@
 package com.example.psa.service;
 
+import com.example.psa.exception.BadRequestException;
 import com.example.psa.audit.AuditAction;
 import com.example.psa.audit.AuditEntry;
 import com.example.psa.dto.pdf.CoeModel;
@@ -64,7 +65,7 @@ public class HrService {
     @Transactional
     public UUID createJobPost(CreateJobPostingRequest request, UUID userId) {
         if (request.status() == JobPostingStatus.CLOSED) {
-            throw new IllegalArgumentException("A new posting can't be created as closed.");
+            throw new BadRequestException("A new posting can't be created as closed.");
         }
 
         Position position = positionService.findOrCreate(userId, request.positionName());
@@ -122,7 +123,7 @@ public class HrService {
             UUID id, ApplicationStatus status, Pageable pageable) {
 
         if (status == ApplicationStatus.DRAFT) {
-            throw new IllegalArgumentException("Draft applications aren't available.");
+            throw new BadRequestException("Draft applications aren't available.");
         }
         if (!jobPostingRepository.existsById(id)) {
             throw new ResourceNotFoundException("Job posting not found");
@@ -164,7 +165,7 @@ public class HrService {
     @Transactional
     public void addProjectMember(UUID projectId, AddProjectMemberRequest request) {
         if (request.employeeId() == null) {
-            throw new IllegalArgumentException("Employee is required");
+            throw new BadRequestException("Employee is required");
         }
 
         LocalDate startDate = request.startDate() == null
@@ -172,7 +173,7 @@ public class HrService {
                 : request.startDate();
 
         if (request.endDate() != null && request.endDate().isBefore(startDate)) {
-            throw new IllegalArgumentException("End date is before start date");
+            throw new BadRequestException("End date is before start date");
         }
 
         Optional<Employee> employeeOpt = employeeRepository.findById(request.employeeId());

@@ -114,7 +114,11 @@ public record CreateEmployeeRequest(
 
     /** Builds the new people row. Uniqueness checks stay in the service. */
     public People toPeople() {
-        People p = new People();
+        return copyInto(new People());
+    }
+
+    /** Writes the person fields onto p (a new person, or the one behind an existing account). */
+    public People copyInto(People p) {
         p.setFirstName(firstName.trim());
         p.setLastName(lastName.trim());
         p.setMiddleName(blankToNull(middleName));

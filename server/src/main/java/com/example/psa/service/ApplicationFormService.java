@@ -1,5 +1,6 @@
 package com.example.psa.service;
 
+import com.example.psa.exception.BadRequestException;
 import com.example.psa.audit.AuditAction;
 import com.example.psa.audit.AuditEntry;
 import com.example.psa.dto.applicantShared.JobPostingOption;
@@ -115,12 +116,12 @@ public class ApplicationFormService {
         if (clean(p.getEmail()) == null) missing.add("email");
         if (clean(p.getPhoneNum()) == null) missing.add("contact number");
         if (!missing.isEmpty()) {
-            throw new IllegalArgumentException("Please complete: " + String.join(", ", missing) + ".");
+            throw new BadRequestException("Please complete: " + String.join(", ", missing) + ".");
         }
 
         if (!EMAIL.matcher(p.getEmail()).matches()
                 || (p.getAltEmail() != null && !EMAIL.matcher(p.getAltEmail()).matches())) {
-            throw new IllegalArgumentException("Enter a valid email address.");
+            throw new BadRequestException("Enter a valid email address.");
         }
         JobPosting posting = app.getJobPosting();
         if (!isOpen(posting, today())) {
@@ -129,14 +130,14 @@ public class ApplicationFormService {
         }
         for (PeopleWorkHistory w : p.getWorkHistories()) {
             if (w.getEndDate() != null && w.getEndDate().isBefore(w.getStartDate())) {
-                throw new IllegalArgumentException("A work history entry ends before it starts.");
+                throw new BadRequestException("A work history entry ends before it starts.");
             }
         }
         int thisYear = today().getYear();
         for (PeopleEducation e : p.getEducation()) {
             if (e.getYearFrom() < 1900 || e.getYearFrom() > thisYear
                     || (e.getYearTo() != null && e.getYearTo() < e.getYearFrom())) {
-                throw new IllegalArgumentException("Check the years in your education entries.");
+                throw new BadRequestException("Check the years in your education entries.");
             }
         }
 
@@ -151,7 +152,7 @@ public class ApplicationFormService {
         People p = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"))
                 .getPeople();
-        if (p == null) throw new IllegalArgumentException("Complete your profile first.");
+        if (p == null) throw new BadRequestException("Complete your profile first.");
         return p;
     }
 
