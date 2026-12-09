@@ -57,6 +57,7 @@ public class ContractService {
     private final UserRepository userRepository;
     private final DocumentService documentService;
     private final AuditService auditService;
+    private final ContractEvaluationHistoryService evaluationHistory;
     private final RedisCache redisCache;
 
     // ---- reading ----
@@ -97,7 +98,8 @@ public class ContractService {
 
     /** Contracts page: one row per contract, its period including extensions. */
     @Transactional(readOnly = true)
-    public PageResponse<ContractListItem> list(String q, ContractStatus status, String sort, int page, int size) {
+    public PageResponse<ContractListItem> list(String q, ContractStatus status, boolean unsatisfactoryOnly,
+                                               String sort, int page, int size) {
         List<EmploymentContract> all = contractRepository.findAllForList();
         Map<UUID, List<EmploymentContract>> extensions = extensionsByParent(all);
         LocalDate today = LocalDate.now();
@@ -119,6 +121,7 @@ public class ContractService {
                             end, ext.size(), c.isUnsatisfactory(), ContractStatus.of(end, today));
                 })
                 .filter(r -> status == null || r.status() == status)
+                .filter(r -> !unsatisfactoryOnly || r.unsatisfactory())
                 .filter(r -> needle.isEmpty() || matches(r, needle))
                 .sorted(byEnd.thenComparing(ContractListItem::name, String.CASE_INSENSITIVE_ORDER))
                 .toList();
@@ -258,6 +261,7 @@ public class ContractService {
         c.setEvaluatedBy(userRepository.getReferenceById(actorUserId));
         c.setEvaluatedAt(Instant.now());
 
+        evaluationHistory.record(actorUserId, c);
         auditService.log(actorUserId, new AuditEntry(AuditAction.UPDATE, "CONTRACT_EVALUATION", c.getId(), changes));
         return toResponse(c, extensionsByParent(all).getOrDefault(c.getId(), List.of()), LocalDate.now());
     }

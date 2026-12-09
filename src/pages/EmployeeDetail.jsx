@@ -7,12 +7,14 @@ import { EmployeeDetailSkeleton } from "@/components/skeleton/employee/EmployeeD
 import { EmployeeErrorCard } from "@/components/error/EmployeeErrorCard";
 import CoeInput from "@/components/layout/CoeInput";
 import EmployeeDetailTabs from "@/components/employeeDetail/EmployeeDetailTabs";
+import EmployeeNumberDialog from "@/components/employeeDetail/EmployeeNumberDialog";
 
 function EmployeeDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { data: employee, isPending, isError, error } = useEmployee(id);
   const [coeOpen, setCoeOpen] = useState(false);
+  const [numberOpen, setNumberOpen] = useState(false);
   const [, setSearchParams] = useSearchParams();
   const showContracts = () =>
     setSearchParams((prev) => {
@@ -31,6 +33,7 @@ function EmployeeDetail() {
         onEdit={() => navigate(`/employee/${employee.id}/edit`)}
         onPreviewCoe={() => setCoeOpen(true)}
         onViewContract={showContracts}
+        onChangeNumber={() => setNumberOpen(true)}
       />
 
       <CoeInput
@@ -38,6 +41,8 @@ function EmployeeDetail() {
         onOpenChange={setCoeOpen}
         employeeNumber={employee.employeeNumber}
       />
+
+      <EmployeeNumberDialog open={numberOpen} onOpenChange={setNumberOpen} employee={employee} />
 
       <div className="mx-4 mt-4">
         <EmployeeHeaderSection employee={employee} />

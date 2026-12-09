@@ -18,6 +18,7 @@ export const ACTION_OPTIONS = [
 export const TYPE_OPTIONS = [
   { value: "EMPLOYEE", label: "Employees" },
   { value: "COE", label: "COEs" },
+  { value: "COE_REQUEST", label: "COE requests" },
   { value: "DOCUMENT", label: "Documents" },
   { value: "POSITION", label: "Positions" },
   { value: "BRANCH", label: "Branches" },
@@ -33,6 +34,7 @@ const VERB = Object.fromEntries(ACTION_OPTIONS.map((o) => [o.value, o.label]));
 const NOUN = {
   EMPLOYEE: "employee",
   COE: "COE",
+  COE_REQUEST: "a COE request",
   DOCUMENT: "document",
   POSITION: "position",
   BRANCH: "branch",
@@ -89,6 +91,11 @@ export function describe(log) {
   if (log.entityType === "COE" && log.action === "GENERATE") {
     const coe = c.coeNumber ? `COE-${c.coeNumber}` : "a COE";
     return target ? `${verb} ${coe} for ${target}` : `${verb} ${coe}`;
+  }
+  if (log.entityType === "COE_REQUEST") {
+    const coe = c.coeNumber ? `COE-${c.coeNumber}` : "a COE";
+    const what = log.action === "DELETE" ? `Removed the request log entry for ${coe}` : `Logged a request for ${coe}`;
+    return target ? `${what} for ${target}` : what;
   }
   if (log.entityType === "COE_SETTINGS") return `${verb} the COE signatory`;
   if (log.entityType === "COE_FOOTER_LOGO") {

@@ -10,6 +10,7 @@ export const contractKeys = {
   all: ["contracts"],
   forEmployee: (employeeId) => ["contracts", "employee", employeeId],
   list: (params) => ["contracts", "list", params],
+  evaluationHistory: (contractId) => ["contracts", "evaluation-history", contractId],
 };
 
 export function useContracts(employeeId, { enabled = true } = {}) {
@@ -49,6 +50,15 @@ export const useSaveExtension = (employeeId) =>
     invalidateKeys: changed,
     messages: { loading: "Saving extension…", success: "Extension saved", error: "Couldn't save the extension" },
   });
+
+/** Every saved state of a contract's remarks and Unsatisfactory tag, newest first. */
+export function useEvaluationHistory(employeeId, contractId, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: contractKeys.evaluationHistory(contractId),
+    queryFn: () => contractService.evaluationHistory(employeeId, contractId),
+    enabled: !!employeeId && !!contractId && enabled,
+  });
+}
 
 export const useSaveEvaluation = (employeeId) =>
   useToastMutation({

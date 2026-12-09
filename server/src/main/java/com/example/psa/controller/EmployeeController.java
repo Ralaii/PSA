@@ -30,6 +30,8 @@ public class EmployeeController {
     private final EmployeeService employeeService;
     private final EmployeeUpdateService employeeUpdateService;
     private final EmployeeCreateService employeeCreateService;
+    private final com.example.psa.service.EmployeeNumberService employeeNumberService;
+    private final com.example.psa.service.LengthOfServiceService lengthOfServiceService;
 
     @GetMapping
     public PageResponse<EmployeeListResponse> getEmployeesList(
@@ -50,6 +52,38 @@ public class EmployeeController {
     @GetMapping("/me")
     public EmployeeDetailResponse getMyEmployee(@AuthenticationPrincipal TokenClaims claims){
         return employeeService.getMyEmployeeDetails(claims.userId());
+    }
+
+    /** The next SR-<year>-<number> for a hire date; Add Employee fills it in, staff may change it. */
+    /** Current personnel ranked by recorded service, most first. */
+    @GetMapping("/length-of-service")
+    public PageResponse<com.example.psa.dto.response.dashboard.TenureRow> lengthOfService(
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "false") boolean review,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "25") int size) {
+        return lengthOfServiceService.list(q, review, page, size);
+    }
+
+    @GetMapping("/next-number")
+    public java.util.Map<String, String> nextEmployeeNumber(
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(
+                    iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate hireDate) {
+        return java.util.Map.of("number", employeeNumberService.suggest(hireDate));
+    }
+
+    @PutMapping("/{id}/employee-number")
+    public java.util.Map<String, String> changeEmployeeNumber(
+            @PathVariable UUID id,
+            @Valid @RequestBody com.example.psa.dto.request.employee.ChangeEmployeeNumberRequest req,
+            @AuthenticationPrincipal TokenClaims claims) {
+        return java.util.Map.of("number", employeeNumberService.change(claims.userId(), id, req.employeeNumber()));
+    }
+
+    @GetMapping("/{id}/employee-number/history")
+    public List<com.example.psa.dto.response.employee.EmployeeNumberHistoryResponse> employeeNumberHistory(
+            @PathVariable UUID id) {
+        return employeeNumberService.history(id);
     }
 
     @GetMapping("/{id}")

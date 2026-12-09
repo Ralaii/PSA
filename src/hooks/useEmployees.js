@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { employeeService } from "../services/employeeService";
 import { useToastMutation } from "@/hooks/useToastMutation";
+import { settingsKeys } from "@/hooks/useAppSettings";
 
 export const employeeKeys = {
   all: ["employees"],
@@ -8,7 +9,19 @@ export const employeeKeys = {
   detail: (id) => ["employees", "detail", id],
   mine: ["employees", "mine"],
   edit: (id) => ["employees", "edit", id],
+  nextNumber: (hireDate) => ["employees", "next-number", hireDate ?? ""],
+  numberHistory: (id) => ["employees", "number-history", id],
+  lengthOfService: (params) => ["employees", "length-of-service", params],
 };
+
+/** Current personnel ranked by recorded service (contracts and extensions), most first. */
+export const useLengthOfService = ({ page = 0, size = 25, q = "", review = false, enabled = true } = {}) =>
+  useQuery({
+    queryKey: employeeKeys.lengthOfService({ page, size, q, review }),
+    queryFn: () => employeeService.lengthOfService({ page, size, q, review }),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
 
 export const useEmployees = ({ page = 0, size = 25, q = "", status } = {}) =>
   useQuery({
@@ -63,6 +76,33 @@ export const useUpdateEmployee = (id) =>
     },
   });
 
+
+/** Suggested SR-<year>-<number> for the hire date; refetched when numbers may have changed. */
+export const useNextEmployeeNumber = (hireDate, { enabled = true } = {}) =>
+  useQuery({
+    queryKey: employeeKeys.nextNumber(hireDate),
+    queryFn: () => employeeService.nextNumber(hireDate),
+    enabled,
+    staleTime: 0,
+  });
+
+export const useEmployeeNumberHistory = (id, { enabled = true } = {}) =>
+  useQuery({
+    queryKey: employeeKeys.numberHistory(id),
+    queryFn: () => employeeService.numberHistory(id),
+    enabled: !!id && enabled,
+  });
+
+export const useChangeEmployeeNumber = (id) =>
+  useToastMutation({
+    mutationFn: (employeeNumber) => employeeService.changeNumber(id, employeeNumber),
+    invalidateKeys: [employeeKeys.all, settingsKeys.auditAll],
+    messages: {
+      loading: "Changing employee number…",
+      success: "Employee number changed",
+      error: "Couldn't change the employee number",
+    },
+  });
 
 // SEARCH FUNCTION
 export function useEmployeeSearch(q) {

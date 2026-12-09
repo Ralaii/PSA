@@ -20,9 +20,10 @@ public class ContractController {
     @GetMapping
     public PageResponse<ContractListItem> list(@RequestParam(required = false) String q,
                                                @RequestParam(required = false) ContractStatus status,
+                                               @RequestParam(defaultValue = "false") boolean unsatisfactory,
                                                @RequestParam(defaultValue = "endAsc") String sort,
                                                @RequestParam(defaultValue = "0") int page,
                                                @RequestParam(defaultValue = "20") int size) {
-        return contractService.list(q, status, sort, page, size);
+        return contractService.list(q, status, unsatisfactory, sort, page, size);
     }
 }

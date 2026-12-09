@@ -32,7 +32,7 @@ public class DashboardService {
             .collect(Collectors.toCollection(() -> EnumSet.noneOf(EmploymentStatus.class)));
 
     private final DashboardRepository dashboardRepository;
-    private final com.example.psa.repository.EmploymentContractRepository contractRepository;
+    private final LengthOfServiceService lengthOfServiceService;
     private final RedisCache redisCache;
 
     /** Seven count/list queries per load; cached briefly (keyed by day) instead of evicted on every write. */
@@ -51,18 +51,7 @@ public class DashboardService {
 
     /** Current personnel with the most recorded service (contracts and extensions), most first. */
     private java.util.List<com.example.psa.dto.response.dashboard.TenureRow> longestServing(LocalDate today) {
-        var people = dashboardRepository.findCurrentPersonnel(SEPARATED);
-        if (people.isEmpty()) return java.util.List.of();
-        var periods = contractRepository.findPeriodsFor(people.stream().map(r -> r.id()).toList()).stream()
-                .collect(Collectors.groupingBy(p -> p.employeeId(), Collectors.mapping(
-                        p -> new ServiceLengthCalculator.Period(p.startDate(), p.endDate()), Collectors.toList())));
-        return people.stream()
-                .map(r -> r.withServiceLength(ServiceLengthCalculator.of(
-                        periods.getOrDefault(r.id(), java.util.List.of()), today)))
-                .sorted(java.util.Comparator.comparingLong(
-                        (com.example.psa.dto.response.dashboard.TenureRow r) -> r.serviceLength().days()).reversed())
-                .limit(LIST_LIMIT)
-                .toList();
+        return lengthOfServiceService.ranked(today).stream().limit(LIST_LIMIT).toList();
     }
 
     private DashboardResponse loadDashboard(ZoneId zone, LocalDate today) {
@@ -75,9 +64,7 @@ public class DashboardService {
         Stats stats = new Stats(
                 employees.personnel(),
                 employees.activeContracts(),
-                dashboardRepository.countCoesIssued(
-                        monthStart.atStartOfDay(zone).toInstant(),
-                        monthStart.plusMonths(1).atStartOfDay(zone).toInstant()),
+                dashboardRepository.countCoesIssued(monthStart, monthStart.plusMonths(1)),
                 files.files(),
                 files.bytes()
         );

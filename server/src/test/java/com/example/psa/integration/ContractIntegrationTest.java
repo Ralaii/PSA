@@ -168,6 +168,8 @@ class ContractIntegrationTest extends IntegrationTest {
 
         mvc.perform(get("/api/contracts").param("q", lastName).cookie(hr).with(randomIp()))
                 .andExpect(jsonPath("$.content[0].unsatisfactory").value(true));
+        mvc.perform(get("/api/contracts").param("q", lastName).param("unsatisfactory", "true").cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$.totalElements").value(1));
 
         // an Admin can clear it too; the reason goes with it
         Cookie admin = login(createUser(Role.ADMIN));
@@ -179,6 +181,19 @@ class ContractIntegrationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.unsatisfactoryReason").doesNotExist());
         mvc.perform(get(base()).cookie(hr).with(randomIp()))
                 .andExpect(jsonPath("$.rehireFlags", hasSize(0)));
+
+        // HR can read the whole history, including the reason after it was cleared
+        mvc.perform(get(evaluation + "/history").cookie(hr).with(randomIp()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].unsatisfactory").value(false))
+                .andExpect(jsonPath("$[1].unsatisfactory").value(true))
+                .andExpect(jsonPath("$[1].unsatisfactoryReason").value("Repeated absences"))
+                .andExpect(jsonPath("$[1].changedBy").isNotEmpty());
+
+        // Contracts page: the Unsatisfactory filter (nothing tagged now)
+        mvc.perform(get("/api/contracts").param("q", lastName).param("unsatisfactory", "true").cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$.totalElements").value(0));
     }
 
     @Test

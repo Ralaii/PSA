@@ -18,6 +18,7 @@ const STATUS_TABS = [
   { value: "", label: "All" },
   { value: "ACTIVE", label: "Active" },
   { value: "END_OF_CONTRACT", label: "End of Contract" },
+  { value: "UNSATISFACTORY", label: "Unsatisfactory" },
 ];
 const th = "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 
@@ -29,7 +30,15 @@ function Contracts() {
   const [page, setPage] = useState(0);
 
   const search = useDebounced(q.trim(), DEBOUNCE.search);
-  const { data, isPending, isError, isPlaceholderData } = useContractList({ q: search, status, sort, page, size: PAGE_SIZE });
+  const flagged = status === "UNSATISFACTORY";
+  const { data, isPending, isError, isPlaceholderData } = useContractList({
+    q: search,
+    status: flagged ? "" : status,
+    unsatisfactory: flagged,
+    sort,
+    page,
+    size: PAGE_SIZE,
+  });
 
   const rows = data?.content ?? [];
   const total = data?.totalElements ?? 0;

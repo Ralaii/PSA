@@ -97,15 +97,26 @@ function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEn
                 {...register("title", { maxLength: { value: 255, message: "Keep it under 255 characters." } })} />
             </Field>
           </div>
-          <Field label="Position" htmlFor="positionId" error={errors.positionId}
-            hint="Not in the list? Type the name and choose Add.">
-            <Controller name="positionId" control={control}
-              rules={{ required: "Choose a position." }}
-              render={({ field }) => <PositionCombobox id="positionId" invalid={!!errors.positionId} {...field} />} />
-          </Field>
-          <Field label="Category" htmlFor="employmentCategory" hint="All contracts are Contractual.">
-            <Input id="employmentCategory" value="Contractual" disabled readOnly />
-          </Field>
+          <div className="md:col-span-2">
+            <Field label="Position" htmlFor="positionId" error={errors.positionId}
+              hint="Not in the list? Type the name and choose Add.">
+              <Controller name="positionId" control={control}
+                rules={{ required: "Choose a position." }}
+                render={({ field }) => <PositionCombobox id="positionId" invalid={!!errors.positionId} {...field} />} />
+            </Field>
+          </div>
+          {/* side by side on every screen size: both fields are short */}
+          <div className="grid grid-cols-2 gap-4 md:col-span-2">
+            <Field label="Category" htmlFor="employmentCategory" hint="All contracts are Contractual.">
+              <Input id="employmentCategory" value="Contractual" disabled readOnly />
+            </Field>
+            <Field label="Training hours (optional)" htmlFor="trainingHours" error={errors.trainingHours}>
+              <Input id="trainingHours" type="number" min={0} inputMode="numeric"
+                {...register("trainingHours", {
+                  validate: (v) => v === "" || (Number.isInteger(Number(v)) && Number(v) >= 0) || "Enter whole hours, 0 or more.",
+                })} />
+            </Field>
+          </div>
           <Field label="Start date" htmlFor="startDate" error={errors.startDate}>
             <Input id="startDate" type="date" aria-invalid={!!errors.startDate}
               {...register("startDate", { required: "Enter the start date." })} />
@@ -132,12 +143,6 @@ function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEn
             <Input id="trainingEnd" type="date" min={trainingStart || undefined}
               {...register("trainingEnd", {
                 validate: (v) => !v || !trainingStart || v >= trainingStart || "Training can't end before it starts.",
-              })} />
-          </Field>
-          <Field label="Training hours (optional)" htmlFor="trainingHours" error={errors.trainingHours}>
-            <Input id="trainingHours" type="number" min={0} inputMode="numeric"
-              {...register("trainingHours", {
-                validate: (v) => v === "" || (Number.isInteger(Number(v)) && Number(v) >= 0) || "Enter whole hours, 0 or more.",
               })} />
           </Field>
         </form>

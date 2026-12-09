@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { FileText, FileSignature, Pencil } from "lucide-react";
+import { FileText, FileSignature, Hash, Pencil } from "lucide-react";
 import { useMyEmployee } from "@/hooks/useEmployees";
 import { useMe } from "@/hooks/useMe";
 import { ROLE_LABEL } from "@/config/constant/role";
@@ -10,6 +10,7 @@ import Card from "@/components/ui/Card";
 import CoeInput from "@/components/layout/CoeInput";
 import EmployeeHeaderSection from "@/components/employeeDetail/EmployeeHeaderSection";
 import EmployeeDetailTabs from "@/components/employeeDetail/EmployeeDetailTabs";
+import EmployeeNumberDialog from "@/components/employeeDetail/EmployeeNumberDialog";
 import { EmployeeDetailSkeleton } from "@/components/skeleton/employee/EmployeeDetailSkeleton";
 import MyEmailCard from "@/components/profile/MyEmailCard";
 import SignInSecurityCard from "@/components/profile/SignInSecurityCard";
@@ -20,6 +21,7 @@ function Profile() {
   const { data: me } = useMe();
   const { data: employee, isPending, isError, error } = useMyEmployee();
   const [coeOpen, setCoeOpen] = useState(false);
+  const [numberOpen, setNumberOpen] = useState(false);
   const [, setSearchParams] = useSearchParams();
   const showContracts = () =>
     setSearchParams((prev) => {
@@ -59,6 +61,7 @@ function Profile() {
             <span className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
             <ActionButton icon={FileText} label="Generate COE" onClick={() => setCoeOpen(true)} />
             <ActionButton icon={FileSignature} label="View Contracts" onClick={showContracts} />
+            <ActionButton icon={Hash} label="Change Number" onClick={() => setNumberOpen(true)} />
           </>
         }
         right={
@@ -71,6 +74,7 @@ function Profile() {
       />
 
       <CoeInput open={coeOpen} onOpenChange={setCoeOpen} employeeNumber={employee.employeeNumber} />
+      <EmployeeNumberDialog open={numberOpen} onOpenChange={setNumberOpen} employee={employee} />
 
       <MyEmailCard />
       <SignInSecurityCard />

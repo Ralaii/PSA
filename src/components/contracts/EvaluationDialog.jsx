@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/employeeEdit/FormField";
 import { useSaveEvaluation } from "@/hooks/useContracts";
 import { period } from "./contractUtils";
+import EvaluationHistory from "./EvaluationHistory";
 
 /**
  * Supervisor remarks and the Unsatisfactory tag on one contract. A tag needs its reason,
@@ -53,7 +54,7 @@ function EvaluationDialog({ open, onOpenChange, employeeId, contract }) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !save.isPending && onOpenChange(o)}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Remarks</DialogTitle>
           <DialogDescription>
@@ -89,6 +90,8 @@ function EvaluationDialog({ open, onOpenChange, employeeId, contract }) {
             </Field>
           )}
         </form>
+
+        {open && contract && <EvaluationHistory employeeId={employeeId} contractId={contract.id} />}
 
         <DialogFooter>
           <Button type="button" variant="outline" size="lg" onClick={() => onOpenChange(false)} disabled={save.isPending}>

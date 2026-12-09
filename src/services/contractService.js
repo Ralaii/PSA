@@ -8,10 +8,10 @@ const base = (employeeId) => `/api/employees/${employeeId}/contracts`;
 export const contractService = {
   forEmployee: (employeeId) => api.get(base(employeeId)).then((r) => r.data),
 
-  list: ({ q, status, sort, page, size }) =>
+  list: ({ q, status, unsatisfactory, sort, page, size }) =>
     api
       .get("/api/contracts", {
-        params: { q: q || undefined, status: status || undefined, sort, page, size },
+        params: { q: q || undefined, status: status || undefined, unsatisfactory: unsatisfactory || undefined, sort, page, size },
       })
       .then((r) => r.data),
 
@@ -28,6 +28,9 @@ export const contractService = {
 
   evaluate: (employeeId, contractId, body) =>
     api.put(`${base(employeeId)}/${contractId}/evaluation`, body).then((r) => r.data),
+
+  evaluationHistory: (employeeId, contractId) =>
+    api.get(`${base(employeeId)}/${contractId}/evaluation/history`).then((r) => r.data),
 
   uploadFile: (employeeId, contractId, file) => {
     const fd = new FormData();

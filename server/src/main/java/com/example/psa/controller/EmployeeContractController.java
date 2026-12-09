@@ -22,6 +22,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class EmployeeContractController {
     private final ContractService contractService;
+    private final com.example.psa.service.ContractEvaluationHistoryService evaluationHistory;
 
     @GetMapping
     public EmployeeContractResponse get(@PathVariable UUID employeeId) {
@@ -63,6 +64,13 @@ public class EmployeeContractController {
                                      @Valid @RequestBody ContractEvaluationRequest req,
                                      @AuthenticationPrincipal TokenClaims claims) {
         return contractService.evaluate(claims.userId(), employeeId, contractId, req);
+    }
+
+    /** Every saved state of the remarks and Unsatisfactory tag, newest first (HR and Admins). */
+    @GetMapping("/{contractId}/evaluation/history")
+    public java.util.List<com.example.psa.dto.response.contract.ContractEvaluationHistoryResponse> evaluationHistory(
+            @PathVariable UUID employeeId, @PathVariable UUID contractId) {
+        return evaluationHistory.history(employeeId, contractId);
     }
 
     /** Upload (or replace) the scanned contract; works for contracts and extensions. */

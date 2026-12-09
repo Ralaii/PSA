@@ -7,3 +7,11 @@ export const previewCoe = async (employeeNumber, body) => {
   });
   return res.data;
 };
+// COE request log: COEs someone actually asked for (walk-in or email)
+export const coeRequestService = {
+  list: (employeeNumber) =>
+    api.get(`/api/hr/coe-requests/${encodeURIComponent(employeeNumber)}`).then((r) => r.data),
+  log: (employeeNumber, body) =>
+    api.post(`/api/hr/coe-requests/${encodeURIComponent(employeeNumber)}`, body).then((r) => r.data),
+  remove: (id) => api.delete(`/api/hr/coe-requests/${id}`).then((r) => r.data),
+};
