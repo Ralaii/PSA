@@ -64,12 +64,17 @@ public abstract class IntegrationTest {
     @Autowired protected PeopleRepository peopleRepository;
     @Autowired protected PasswordEncoder passwordEncoder;
 
-    /** An ACTIVE account with {@link #PASSWORD}. */
+    /** An ACTIVE account with {@link #PASSWORD} and a confirmed email. */
     protected User createUser(Role role) {
-        return RlsContext.asSystem(() -> createUserAsSystem(role));
+        return RlsContext.asSystem(() -> createUserAsSystem(role, true));
     }
 
-    private User createUserAsSystem(Role role) {
+    /** Same, but the email isn't confirmed. */
+    protected User createUnverifiedUser(Role role) {
+        return RlsContext.asSystem(() -> createUserAsSystem(role, false));
+    }
+
+    private User createUserAsSystem(Role role, boolean verified) {
         String tag = UUID.randomUUID().toString().substring(0, 8);
         People p = new People();
         p.setFirstName("Test");
@@ -83,6 +88,7 @@ public abstract class IntegrationTest {
         u.setPassword(passwordEncoder.encode(PASSWORD));
         u.setRole(role);
         u.setStatus(AccountStatus.ACTIVE);
+        if (verified) u.markEmailVerified(p.getEmail(), java.time.Instant.now());
         return userRepository.save(u);
     }
 

@@ -40,6 +40,24 @@ public class User {
     @Column(nullable = false)
     private AccountStatus status = AccountStatus.PENDING;
 
+    /** The address the person proved they own (by opening an emailed link). */
+    @Column(name = "verified_email")
+    private String verifiedEmail;
+
+    @Column(name = "email_verified_at")
+    private java.time.Instant emailVerifiedAt;
+
+    /** Verified while the person's current email is the one that was confirmed. */
+    public boolean isEmailVerified() {
+        String current = people == null ? null : people.getEmail();
+        return current != null && verifiedEmail != null && current.trim().equalsIgnoreCase(verifiedEmail.trim());
+    }
+
+    public void markEmailVerified(String email, java.time.Instant at) {
+        this.verifiedEmail = email;
+        this.emailVerifiedAt = at;
+    }
+
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();

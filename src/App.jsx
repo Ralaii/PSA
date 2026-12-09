@@ -21,6 +21,11 @@ import RoleRedirect from "./config/RoleRedirect";
 import UserDashboard from "./pages/user/UserDashboard";
 import UserApplication from "./pages/user/UserApplication";
 import UserProfile from "./pages/user/UserProfile";
+import Profile from "./pages/Profile";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+import VerifyEmail from "./pages/VerifyEmail";
+import ResendVerification from "./pages/ResendVerification";
 import { ROLE } from "./config/constant/role";
 import JobPosting from "./pages/hr/JobPosting";
 import JobPostingDetail from "./pages/hr/JobPostingDetail";
@@ -43,7 +48,15 @@ function App() {
             <Route path="/login" element={<Login/>}/>
             <Route path="/register" element={<Register/>}/>
             <Route path="/invite/:token" element={<AcceptInvite/>}/>
+            <Route path="/forgot-password" element={<ForgotPassword/>}/>
+            <Route path="/reset-password/:token" element={<ResetPassword/>}/>
           </Route>
+        </Route>
+
+        {/* email confirmation links work signed in or out */}
+        <Route element={<AuthLayout/>}>
+          <Route path="/verify-email" element={<ResendVerification/>}/>
+          <Route path="/verify-email/:token" element={<VerifyEmail/>}/>
         </Route>
 
         {/* ANY SIGNED-IN ROLE: "/" SENDS EACH ROLE TO ITS PORTAL; ROLES WITHOUT ONE GET NO-ACCESS */}
@@ -87,6 +100,7 @@ function App() {
             <Route path="/employee/:id" element={<EmployeeDetail />} />
             <Route path="/employee/:id/edit" element={<EmployeeEdit />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/profile" element={<Profile />} />
 
             <Route path="/files" element={<Files />} />
 

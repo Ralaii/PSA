@@ -95,7 +95,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String ip = clientIp(request);
 
         String path = request.getServletPath();
-        boolean strict = STRICT_PATHS.contains(path) || path.startsWith(STRICT_PREFIX);
+        boolean strict = STRICT_PATHS.contains(path) || path.startsWith(STRICT_PREFIX)
+                || path.startsWith("/api/auth/password/")
+                || path.equals("/api/auth/email/resend") || path.startsWith("/api/auth/email/verify/");
         Bucket bucket = strict
                 ? authBuckets.get(ip, k -> createBucket(AUTH_LIMIT_PER_MINUTE))
                 : generalBuckets.get(ip, k -> createBucket(GENERAL_LIMIT_PER_MINUTE));

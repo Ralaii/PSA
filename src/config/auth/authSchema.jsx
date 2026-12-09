@@ -28,3 +28,19 @@ export const registerSchema = z.object({
   message: "Passwords do not match",
   path: ["confirmPassword"],
 });
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().min(1, "Enter your email").email("Enter a valid email address"),
+});
+
+export const changeEmailSchema = z.object({
+  email: z.string().trim().min(1, "Enter your email").email("Enter a valid email address").max(255, "Email is too long"),
+  currentPassword: z.string().min(1, "Enter your current password"),
+});
+
+export const resetPasswordSchema = z.object({
+  password: z.string().min(8, "Password must be at least 8 characters long").max(72, "Password is too long"),
+  confirmPassword: z.string().min(1, "Confirm your password"),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
+});

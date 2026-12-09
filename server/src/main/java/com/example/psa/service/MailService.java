@@ -41,10 +41,15 @@ public class MailService {
             msg.setSubject(subject);
             msg.setText(body);
             sender.getObject().send(msg);
+            log.info("Sent email \"{}\" to {}", subject, to);
             return true;
         } catch (MailException e) {
             // Gmail "Username and Password not accepted" = MAIL_PASSWORD isn't an App Password
-            log.error("Could not send email to {}: {}", to, e.getMessage());
+            log.error("Could not send email \"{}\" to {}: {}", subject, to, e.getMessage());
+            return false;
+        } catch (RuntimeException e) {
+            // some emails are sent on a background thread, where an uncaught error would vanish
+            log.error("Could not send email \"{}\" to {}", subject, to, e);
             return false;
         }
     }

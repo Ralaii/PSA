@@ -90,6 +90,14 @@ function AccountRow({ account: a, onAsk, meSuper }) {
         </p>
         <p className="truncate text-xs text-muted-foreground">
           {[a.username, a.email].filter(Boolean).join(" · ")} · since {formatDay(a.createdAt)}
+          {a.email && !a.emailVerified && (
+            <span
+              title="This person hasn't opened the confirmation link sent to this address, so it may not be theirs. Password reset links aren't sent to unconfirmed emails."
+              className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
+            >
+              Email not confirmed
+            </span>
+          )}
         </p>
       </div>
 

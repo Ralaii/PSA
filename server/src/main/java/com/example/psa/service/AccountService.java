@@ -228,6 +228,6 @@ public class AccountService {
         return new AccountResponse(u.getId(), u.getUsername(),
                 p == null ? null : p.getFirstName(), p == null ? null : p.getLastName(),
                 p == null ? null : p.getEmail(),
-                u.getRole(), u.getStatus(), u.getCreatedAt(), u.getId().equals(actorUserId));
+                u.getRole(), u.getStatus(), u.getCreatedAt(), u.getId().equals(actorUserId), u.isEmailVerified());
     }
 }

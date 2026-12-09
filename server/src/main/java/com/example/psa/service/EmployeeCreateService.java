@@ -48,15 +48,21 @@ public class EmployeeCreateService {
         if (employeeRepository.existsByEmployeeNumber(employeeNumber)) {
             throw new DuplicateResourceException("Employee number already exists.");
         }
+        // An HR/Admin account with this email and no employee record yet: the employee joins that
+        // person, so the account's My Profile shows it. Any other existing email is a duplicate.
         String email = req.normalizedEmail();
+        People existing = null;
         if (email != null && peopleRepository.existsByEmailIgnoreCase(email)) {
-            throw new DuplicateResourceException("Email already exists.");
+            existing = peopleRepository.findFirstByEmailIgnoreCase(email)
+                    .filter(p -> userRepository.existsByPeopleId(p.getId())
+                            && !employeeRepository.existsByPeopleId(p.getId()))
+                    .orElseThrow(() -> new DuplicateResourceException("Email already exists."));
         }
 
         Position position = positionRepository.findById(req.positionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Position not found."));
 
-        People person = peopleRepository.save(req.toPeople());
+        People person = peopleRepository.save(existing != null ? req.copyInto(existing) : req.toPeople());
 
         Employee e = new Employee();
         e.setPeople(person);

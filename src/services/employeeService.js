@@ -8,6 +8,10 @@ export const employeeService = {
       })
       .then((res) => res.data),
 
+  // the signed-in user's own employee record
+  getMine: () =>
+    api.get("/api/employees/me").then((res) => res.data),
+
   getById: (id) =>
     api.get(`/api/employees/${id}`).then((res) => res.data),
 

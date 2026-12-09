@@ -19,6 +19,7 @@ import com.example.psa.exception.UsernameTakenException;
 import com.example.psa.repository.InvitationRepository;
 import com.example.psa.repository.PeopleRepository;
 import com.example.psa.repository.UserRepository;
+import com.example.psa.security.Tokens;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -28,16 +29,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -53,7 +48,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class InvitationService {
     static final Set<Role> INVITABLE_ROLES = Set.of(Role.HR, Role.ADMIN);
-    private static final SecureRandom RANDOM = new SecureRandom();
     private static final DateTimeFormatter EXPIRY_FORMAT =
             DateTimeFormatter.ofPattern("MMMM d, yyyy h:mm a", Locale.ENGLISH).withZone(ZoneId.of("Asia/Manila"));
 
@@ -174,6 +168,10 @@ public class InvitationService {
         user.setPassword(passwordEncoder.encode(req.password()));
         user.setRole(inv.getRole());
         user.setStatus(AccountStatus.ACTIVE);
+        // opening the emailed invite link proves the address
+        if (person.getEmail() != null && person.getEmail().equalsIgnoreCase(inv.getEmail())) {
+            user.markEmailVerified(inv.getEmail(), now);
+        }
         user = userRepository.saveAndFlush(user);
 
         inv.setAcceptedAt(now);
@@ -194,18 +192,11 @@ public class InvitationService {
     }
 
     private static String newToken() {
-        byte[] b = new byte[32];
-        RANDOM.nextBytes(b);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(b);
+        return Tokens.newToken();
     }
 
     static String hash(String token) {
-        try {
-            byte[] d = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(d);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
+        return Tokens.hash(token);
     }
 
     private static String trimSlash(String s) {

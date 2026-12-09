@@ -24,6 +24,47 @@ export const acceptInvitationRequest = async (token, fields) => {
   return data;
 };
 
+// forgot password (public)
+export const forgotPasswordRequest = async (email) => {
+  const { data } = await api.post("/api/auth/password/forgot", { email });
+  return data; // { mailConfigured }
+};
+
+export const getPasswordResetRequest = async (token) => {
+  const { data } = await api.get(`/api/auth/password/reset/${encodeURIComponent(token)}`);
+  return data; // { username, expiresAt }
+};
+
+export const resetPasswordRequest = async (token, password) => {
+  await api.post(`/api/auth/password/reset/${encodeURIComponent(token)}`, { password });
+};
+
+// email confirmation
+export const verifyEmailRequest = async (token) => {
+  const { data } = await api.post(`/api/auth/email/verify/${encodeURIComponent(token)}`);
+  return data; // { username, email }
+};
+
+export const resendVerificationRequest = async (email) => {
+  const { data } = await api.post("/api/auth/email/resend", { email });
+  return data; // { mailConfigured }
+};
+
+export const getEmailStatusRequest = async () => {
+  const { data } = await api.get("/api/auth/email/status");
+  return data; // { email, verified }
+};
+
+export const changeEmailRequest = async ({ email, currentPassword }) => {
+  const { data } = await api.put("/api/auth/email", { email, currentPassword });
+  return data; // { email, verified }
+};
+
+export const sendVerificationRequest = async () => {
+  const { data } = await api.post("/api/auth/email/send");
+  return data; // { mailConfigured }
+};
+
 export const getMeRequest = async () => {
   try {
     const { data } = await api.get("/api/auth/me");

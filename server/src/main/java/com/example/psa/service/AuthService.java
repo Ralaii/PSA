@@ -54,6 +54,7 @@ public class AuthService {
     private final PeopleRepository peopleRepository;
     private final AuthCookieFactory authCookieFactory;
     private final LoginAttemptService loginAttempts;
+    private final EmailVerificationService emailVerificationService;
 
     /** Longest a sign-in lasts, however active the user is (SESSION_MAX_DAYS). */
     @Value("${session.max-days:3}")
@@ -76,6 +77,7 @@ public class AuthService {
 
         try {
             User savedUser = userRepository.saveAndFlush(user);
+            if (email != null) emailVerificationService.sendFor(savedUser);
             return new RegisterResponse(savedUser.getUsername());
         } catch (DataIntegrityViolationException e) {
             throw new UsernameTakenException("Username already exists");

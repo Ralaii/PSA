@@ -91,10 +91,7 @@ function Login() {
                 </p>
               )
             }
-          <p
-            to="/forgot-password"
-            className="mt-2 block text-right text-sm"
-          >
+          <p className="mt-2 block text-right text-sm">
             <Link to="/forgot-password" className=" text-blue-600 hover:underline dark:text-blue-400">
               Forgot password?
             </Link>

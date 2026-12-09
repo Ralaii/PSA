@@ -27,7 +27,11 @@ public class SecurityConfig {
     /** Reachable without signing in (and without a CSRF token: there is no session to ride on yet). */
     private static final String[] PUBLIC_POSTS = {
             "/api/auth/login", "/api/auth/token", "/api/auth/register", "/api/auth/logout",
-            "/api/auth/invitations/*/accept"
+            "/api/auth/invitations/*/accept",
+            "/api/auth/password/forgot",
+            "/api/auth/password/reset/*",
+            "/api/auth/email/resend",
+            "/api/auth/email/verify/*"
     };
 
     private final JwtFilter jwtFilter;
@@ -58,9 +62,13 @@ public class SecurityConfig {
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.POST, PUBLIC_POSTS).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/invitations/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/password/reset/*").permitAll()
 //                        .requestMatchers("/api/applicant/**").hasAnyRole("APPLICANT")
                         .requestMatchers("/api/user/**").authenticated()
                         .requestMatchers("/api/auth/me").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/email/status").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/email/send").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/auth/email").authenticated()
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/branch/**").authenticated()
                         .requestMatchers("/api/document/**").authenticated()
