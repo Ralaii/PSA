@@ -46,11 +46,11 @@ function Login() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div>
-          <label htmlFor="username" className="sr-only">Username</label>
+          <label htmlFor="username" className="sr-only">Username or email</label>
           <input
             id="username"
             type="text"
-            placeholder="Username"
+            placeholder="Username or email"
             autoComplete="username"
             {...register("username")}
             className={inputClass}

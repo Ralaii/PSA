@@ -20,6 +20,13 @@ public interface SessionRepository extends JpaRepository<UserSession, UUID> {
             "where s.user.id = :userId and s.revokedAt is null")
     int revokeAllForUser(@Param("userId") UUID userId, @Param("now") Instant now);
 
+    /** Password changed: sign out everywhere except the device that changed it. */
+    @Modifying
+    @Transactional
+    @Query("update UserSession s set s.revokedAt = :now " +
+            "where s.user.id = :userId and s.id <> :keep and s.revokedAt is null")
+    int revokeOthersForUser(@Param("userId") UUID userId, @Param("keep") UUID keepSessionId, @Param("now") Instant now);
+
     boolean existsByIdAndRevokedAtIsNull(UUID sessionId);
 
     // session + user in one query: runs on every authenticated request
