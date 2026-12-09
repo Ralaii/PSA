@@ -13,6 +13,13 @@ function EmployeeToolbar({ tab, onTabChange, pager, disabled = false, onAdd, sea
     <Toolbar
       left={
         <>
+          {tab === "records" && onSearch && (
+            <>
+              <ToolbarSearch value={search} onChange={onSearch} label="Search employees"
+                placeholder="Search name, employee no. or position" className="w-56 lg:w-72" />
+              <span className="mx-1 h-5 w-px shrink-0 bg-zinc-200 dark:bg-zinc-700" aria-hidden="true" />
+            </>
+          )}
           <Tabs value={tab} onValueChange={onTabChange}>
             <TabsList className="h-auto gap-1.5 bg-transparent p-0">
               {EMPLOYEE_TABS.map((t) => (
@@ -22,13 +29,6 @@ function EmployeeToolbar({ tab, onTabChange, pager, disabled = false, onAdd, sea
               ))}
             </TabsList>
           </Tabs>
-          {tab === "records" && onSearch && (
-            <>
-              <span className="mx-1 h-5 w-px shrink-0 bg-zinc-200 dark:bg-zinc-700" aria-hidden="true" />
-              <ToolbarSearch value={search} onChange={onSearch} label="Search employees"
-                placeholder="Search name, employee no. or position" className="w-56 lg:w-72" />
-            </>
-          )}
         </>
       }
       right={

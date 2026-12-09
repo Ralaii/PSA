@@ -8,4 +8,6 @@ import java.util.UUID;
 
 public interface ProjectAssignmentRepository extends JpaRepository<ProjectAssignment, UUID> {
     Optional<ProjectAssignment> findByIdAndProjectId(UUID uuid, UUID projectId);
+
+    boolean existsByEmployeeIdAndProjectId(UUID employeeId, UUID projectId);
 }

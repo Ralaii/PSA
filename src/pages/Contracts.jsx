@@ -6,6 +6,8 @@ import ToolbarSearch from "@/components/ui/ToolbarSearch";
 import { Toolbar, ToolButton } from "@/components/ui/Toolbar";
 import { TableSkeleton } from "@/components/skeleton/shared/TableSkeleton";
 import { ContractStatusBadge } from "@/components/contracts/contractUi";
+import { UNSATISFACTORY_CLS } from "@/components/contracts/contractUtils";
+import Badge from "@/components/ui/Badge";
 import { useContractList } from "@/hooks/useContracts";
 import { useDebounced } from "@/hooks/useDebounced";
 import { DEBOUNCE } from "@/config/debounce";
@@ -136,7 +138,12 @@ function Contracts() {
                         </span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3"><ContractStatusBadge status={r.status} /></td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-1">
+                        <ContractStatusBadge status={r.status} />
+                        {r.unsatisfactory && <Badge cls={UNSATISFACTORY_CLS}>Unsatisfactory</Badge>}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>

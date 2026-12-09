@@ -16,6 +16,7 @@ public record ContractListItem(
         LocalDate endDate,
         LocalDate effectiveEndDate,
         int extensionCount,
+        boolean unsatisfactory,
         ContractStatus status
 ) implements Serializable {
 }

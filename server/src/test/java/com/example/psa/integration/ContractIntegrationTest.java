@@ -1,8 +1,11 @@
 package com.example.psa.integration;
 
 import com.example.psa.entity.Position;
+import com.example.psa.entity.Project;
 import com.example.psa.enums.Role;
 import com.example.psa.repository.PositionRepository;
+import com.example.psa.repository.ProjectAssignmentRepository;
+import com.example.psa.repository.ProjectRepository;
 import com.example.psa.security.RlsContext;
 import com.example.psa.support.IntegrationTest;
 import com.jayway.jsonpath.JsonPath;
@@ -26,6 +29,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class ContractIntegrationTest extends IntegrationTest {
     @Autowired PositionRepository positionRepository;
+    @Autowired ProjectRepository projectRepository;
+    @Autowired ProjectAssignmentRepository projectAssignmentRepository;
 
     private Cookie hr;
     private UUID positionId;
@@ -55,7 +60,7 @@ class ContractIntegrationTest extends IntegrationTest {
 
     private String contract(String start, String end) {
         return """
-                {"positionId":"%s","employmentCategory":"CONTRACTUAL","title":"Enumerator",
+                {"positionId":"%s","title":"Enumerator",
                  "startDate":"%s","endDate":"%s","trainingStart":"%s","trainingHours":16}
                 """.formatted(positionId, start, end, start);
     }
@@ -84,6 +89,7 @@ class ContractIntegrationTest extends IntegrationTest {
         String json = send(post(base()), contract("2025-01-01", "2025-06-30"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.trainingHours").value(16))
+                .andExpect(jsonPath("$.employmentCategory").value("CONTRACTUAL"))
                 .andReturn().getResponse().getContentAsString();
         String contractId = JsonPath.read(json, "$.id");
 
@@ -131,6 +137,81 @@ class ContractIntegrationTest extends IntegrationTest {
     void endBeforeStartIsRefused() throws Exception {
         send(post(base()), contract("2025-03-01", "2025-02-01"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void unsatisfactoryTag_needsAReason_andWarnsOnRehire() throws Exception {
+        String first = JsonPath.read(mvc.perform(get(base()).cookie(hr).with(randomIp()))
+                .andReturn().getResponse().getContentAsString(), "$.contracts[0].id");
+        String evaluation = base() + "/" + first + "/evaluation";
+
+        send(put(evaluation), "{\"remarks\":\"Late often\",\"unsatisfactory\":true,\"unsatisfactoryReason\":\"  \"}")
+                .andExpect(status().isBadRequest());
+
+        send(put(evaluation), "{\"remarks\":\"Late often\",\"unsatisfactory\":true,\"unsatisfactoryReason\":\"Repeated absences\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.unsatisfactory").value(true))
+                .andExpect(jsonPath("$.unsatisfactoryReason").value("Repeated absences"))
+                .andExpect(jsonPath("$.remarks").value("Late often"))
+                .andExpect(jsonPath("$.evaluatedBy").isNotEmpty());
+
+        // the rehire warning: every flagged contract with its reason
+        mvc.perform(get(base()).cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$.rehireFlags", hasSize(1)))
+                .andExpect(jsonPath("$.rehireFlags[0].contractId").value(first))
+                .andExpect(jsonPath("$.rehireFlags[0].reason").value("Repeated absences"));
+
+        mvc.perform(get("/api/contracts").param("q", lastName).cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$.content[0].unsatisfactory").value(true));
+
+        // an Admin can clear it too; the reason goes with it
+        Cookie admin = login(createUser(Role.ADMIN));
+        mvc.perform(put(evaluation).cookie(admin).with(csrf()).with(randomIp())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"remarks\":\"Late often\",\"unsatisfactory\":false,\"unsatisfactoryReason\":\"Repeated absences\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.unsatisfactory").value(false))
+                .andExpect(jsonPath("$.unsatisfactoryReason").doesNotExist());
+        mvc.perform(get(base()).cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$.rehireFlags", hasSize(0)));
+    }
+
+    @Test
+    void extensionsAreEvaluatedOnTheirContract() throws Exception {
+        String json = send(post(base()), contract("2025-01-01", "2025-06-30"))
+                .andReturn().getResponse().getContentAsString();
+        String contractId = JsonPath.read(json, "$.id");
+        String ext = send(post(base() + "/" + contractId + "/extensions"), "{\"startDate\":\"2025-07-01\",\"endDate\":\"2025-08-31\"}")
+                .andReturn().getResponse().getContentAsString();
+        send(put(base() + "/" + JsonPath.read(ext, "$.id") + "/evaluation"), "{\"remarks\":\"x\",\"unsatisfactory\":false}")
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void savingAContractWithASurvey_addsThePersonToThatProject_once() throws Exception {
+        UUID projectId = RlsContext.asSystem(() -> {
+            Project p = new Project();
+            p.setName("Survey " + lastName);
+            p.setDescription("test");
+            return projectRepository.save(p).getId();
+        });
+        String body = """
+                {"positionId":"%s","startDate":"2025-01-01","endDate":"2025-06-30","projectIds":["%s"]}
+                """.formatted(positionId, projectId);
+        String json = send(post(base()), body)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.projects[0].id").value(projectId.toString()))
+                .andReturn().getResponse().getContentAsString();
+        String contractId = JsonPath.read(json, "$.id");
+
+        // saving again doesn't add a second membership
+        send(put(base() + "/" + contractId), body).andExpect(status().isOk());
+
+        long memberships = RlsContext.asSystem(() -> projectAssignmentRepository.findAll().stream()
+                .filter(a -> a.getProject().getId().equals(projectId)
+                        && a.getEmployee().getId().toString().equals(employeeId))
+                .count());
+        org.junit.jupiter.api.Assertions.assertEquals(1, memberships);
     }
 
     @Test

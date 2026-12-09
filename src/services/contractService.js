@@ -26,6 +26,9 @@ export const contractService = {
   updateExtension: (employeeId, extensionId, body) =>
     api.put(`${base(employeeId)}/extensions/${extensionId}`, body).then((r) => r.data),
 
+  evaluate: (employeeId, contractId, body) =>
+    api.put(`${base(employeeId)}/${contractId}/evaluation`, body).then((r) => r.data),
+
   uploadFile: (employeeId, contractId, file) => {
     const fd = new FormData();
     fd.append("file", file);

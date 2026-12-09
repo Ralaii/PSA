@@ -10,17 +10,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { FormSelect } from "@/components/ui/FormSelect";
 import PositionCombobox from "@/components/ui/PositionCombobox";
 import { Field } from "@/components/employeeEdit/FormField";
 import { useSaveContract } from "@/hooks/useContracts";
 import SurveyPicker from "./SurveyPicker";
-import { CATEGORY_OPTIONS, addDays } from "./contractUtils";
+import RehireWarning from "./RehireWarning";
+import { addDays } from "./contractUtils";
 
 const blank = (suggestedStart) => ({
   title: "",
   positionId: "",
-  employmentCategory: "CONTRACTUAL",
   startDate: suggestedStart ?? "",
   endDate: "",
   trainingStart: "",
@@ -32,7 +31,6 @@ const blank = (suggestedStart) => ({
 const fromContract = (c) => ({
   title: c.title ?? "",
   positionId: c.positionId ?? "",
-  employmentCategory: c.employmentCategory ?? "CONTRACTUAL",
   startDate: c.startDate ?? "",
   endDate: c.endDate ?? "",
   trainingStart: c.trainingStart ?? "",
@@ -45,7 +43,7 @@ const fromContract = (c) => ({
  * Add a contract, or edit one (`contract` set). `latestEnd` suggests the day after the
  * person's latest contract as the new start.
  */
-function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEnd, defaults }) {
+function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEnd, defaults, rehireFlags = [] }) {
   const save = useSaveContract(employeeId);
   const form = useForm({ defaultValues: blank() });
   const { register, control, handleSubmit, reset, formState: { errors } } = form;
@@ -62,7 +60,6 @@ function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEn
     const body = {
       title: v.title.trim() || null,
       positionId: v.positionId,
-      employmentCategory: v.employmentCategory,
       startDate: v.startDate,
       endDate: v.endDate,
       trainingStart: v.trainingStart || null,
@@ -88,6 +85,11 @@ function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEn
           </DialogDescription>
         </DialogHeader>
 
+        {!contract && (
+          <RehireWarning flags={rehireFlags}
+            intro="Before rehiring: this person was tagged Unsatisfactory on an earlier contract." />
+        )}
+
         <form id="contract-form" onSubmit={submit} noValidate className="grid gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
             <Field label="Contract title (optional)" htmlFor="title" error={errors.title}>
@@ -101,10 +103,8 @@ function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEn
               rules={{ required: "Choose a position." }}
               render={({ field }) => <PositionCombobox id="positionId" invalid={!!errors.positionId} {...field} />} />
           </Field>
-          <Field label="Category" htmlFor="employmentCategory" error={errors.employmentCategory}>
-            <Controller name="employmentCategory" control={control}
-              rules={{ required: "Choose a category." }}
-              render={({ field }) => <FormSelect id="employmentCategory" options={CATEGORY_OPTIONS} {...field} />} />
+          <Field label="Category" htmlFor="employmentCategory" hint="All contracts are Contractual.">
+            <Input id="employmentCategory" value="Contractual" disabled readOnly />
           </Field>
           <Field label="Start date" htmlFor="startDate" error={errors.startDate}>
             <Input id="startDate" type="date" aria-invalid={!!errors.startDate}
@@ -119,7 +119,7 @@ function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEn
           </Field>
 
           <div className="md:col-span-2">
-            <Field label="Survey(s) covered" htmlFor="surveys" hint="One or more projects this contract is for.">
+            <Field label="Survey(s) covered" htmlFor="surveys" hint="One or more projects. Saving adds this person to each one as a member.">
               <Controller name="projects" control={control}
                 render={({ field }) => <SurveyPicker id="surveys" value={field.value} onChange={field.onChange} />} />
             </Field>

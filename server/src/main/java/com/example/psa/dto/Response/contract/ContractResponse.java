@@ -28,6 +28,11 @@ public record ContractResponse(
         List<ContractProjectRef> projects,
         ContractFileResponse file,
         Instant createdAt,
+        String remarks,
+        boolean unsatisfactory,
+        String unsatisfactoryReason,
+        String evaluatedBy,
+        Instant evaluatedAt,
         List<ContractResponse> extensions
 ) {
 }

@@ -1,38 +1,66 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { useDebounced } from "@/hooks/useDebounced";
+import EntityCombobox from "@/components/ui/EntityCombobox";
 import { projectService } from "@/services/projectService";
+import { STATUS_LABEL } from "@/config/projectStatus";
+
+const toItem = (p) => ({
+  id: p.id,
+  title: p.name,
+  sub: [p.projectNumber, STATUS_LABEL[p.status] ?? p.status].filter(Boolean).join(" · "),
+  name: p.name,
+  projectNumber: p.projectNumber,
+});
+
+/** Projects for the dropdown: the first page when nothing is typed, otherwise matches. */
+const useProjectOptions = (q) => {
+  const { data, isPending } = useQuery({
+    queryKey: ["projects", "picker", q],
+    queryFn: () => projectService.getList({ page: 0, size: 25, q }),
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  });
+  return { items: (data?.projects?.content ?? []).map(toItem), isPending };
+};
 
 /**
  * The survey(s) a contract covers. `value` is [{ id, name, projectNumber }], `onChange(list)`.
- * Type at least two letters to search projects.
+ * Pick projects from the dropdown, one at a time; saving the contract adds the person to each.
  */
 function SurveyPicker({ id, value = [], onChange }) {
-  const [q, setQ] = useState("");
-  const term = useDebounced(q.trim(), 250);
-  const results = useQuery({
-    queryKey: ["projects", "search", term, 8],
-    queryFn: () => projectService.search(term, 8),
-    enabled: term.length >= 2,
-  });
-
+  // remount the combobox after each pick so its input clears for the next one
+  const [round, setRound] = useState(0);
   const chosen = new Set(value.map((p) => p.id));
-  const options = (results.data ?? []).filter((p) => !chosen.has(p.id));
 
-  const add = (p) => {
-    onChange([...value, { id: p.id, name: p.name, projectNumber: p.projectNumber }]);
-    setQ("");
+  const add = (item) => {
+    if (!item) return;
+    if (!chosen.has(item.id)) {
+      onChange([...value, { id: item.id, name: item.name, projectNumber: item.projectNumber }]);
+    }
+    setRound((r) => r + 1);
   };
 
   return (
     <div className="space-y-2">
+      <EntityCombobox
+        key={round}
+        id={id}
+        value={null}
+        onChange={add}
+        picker={{
+          placeholder: value.length ? "Add another project…" : "Choose a project…",
+          useSearch: useProjectOptions,
+          excludeIds: chosen,
+          local: false,
+        }}
+      />
       {value.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {value.map((p) => (
             <li key={p.id} className="flex items-center gap-1 rounded-full bg-blue-50 py-0.5 pl-3 pr-1 text-xs font-medium text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
               {p.name}
+              {p.projectNumber && <span className="opacity-70">· {p.projectNumber}</span>}
               <button
                 type="button"
                 aria-label={`Remove ${p.name}`}
@@ -43,35 +71,6 @@ function SurveyPicker({ id, value = [], onChange }) {
               </button>
             </li>
           ))}
-        </ul>
-      )}
-      <Input
-        id={id}
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="Search projects to add…"
-        autoComplete="off"
-      />
-      {term.length >= 2 && (
-        <ul className="max-h-40 overflow-y-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
-          {results.isPending ? (
-            <li className="px-3 py-2 text-sm text-muted-foreground">Searching…</li>
-          ) : options.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-muted-foreground">No matching projects.</li>
-          ) : (
-            options.map((p) => (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  onClick={() => add(p)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                >
-                  <span className="truncate">{p.name}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">{p.projectNumber}</span>
-                </button>
-              </li>
-            ))
-          )}
         </ul>
       )}
     </div>

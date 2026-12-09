@@ -1,5 +1,6 @@
 package com.example.psa.controller;
 
+import com.example.psa.dto.request.contract.ContractEvaluationRequest;
 import com.example.psa.dto.request.contract.ContractExtensionRequest;
 import com.example.psa.dto.request.contract.ContractRequest;
 import com.example.psa.dto.request.contract.LinkContractFileRequest;
@@ -54,6 +55,14 @@ public class EmployeeContractController {
                                             @Valid @RequestBody ContractExtensionRequest req,
                                             @AuthenticationPrincipal TokenClaims claims) {
         return contractService.updateExtension(claims.userId(), employeeId, extensionId, req);
+    }
+
+    /** Supervisor remarks and the Unsatisfactory tag (HR and Admins; audited). */
+    @PutMapping("/{contractId}/evaluation")
+    public ContractResponse evaluate(@PathVariable UUID employeeId, @PathVariable UUID contractId,
+                                     @Valid @RequestBody ContractEvaluationRequest req,
+                                     @AuthenticationPrincipal TokenClaims claims) {
+        return contractService.evaluate(claims.userId(), employeeId, contractId, req);
     }
 
     /** Upload (or replace) the scanned contract; works for contracts and extensions. */

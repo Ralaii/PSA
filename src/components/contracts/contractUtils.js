@@ -1,19 +1,14 @@
 import { MAX_UPLOAD_BYTES } from "@/config/documentTypes";
 import { formatDate } from "@/lib/format";
 
-export const CATEGORY_OPTIONS = [
-  { value: "CONTRACTUAL", label: "Contractual" },
-  { value: "PROBATIONARY", label: "Probationary" },
-  { value: "REGULAR", label: "Regular" },
-  { value: "INTERN", label: "Intern" },
-];
-
 export const STATUS_LABEL = { ACTIVE: "Active", END_OF_CONTRACT: "End of Contract" };
 
 export const STATUS_CLS = {
   ACTIVE: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300",
   END_OF_CONTRACT: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
 };
+
+export const UNSATISFACTORY_CLS = "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300";
 
 export function period(start, end) {
   return `${formatDate(start) ?? "—"} – ${end ? formatDate(end) : "no end date"}`;

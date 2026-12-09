@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarPlus, FileText, Pencil, Plus, UploadCloud } from "lucide-react";
+import { CalendarPlus, FileText, MessageSquareText, Pencil, Plus, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/skeleton/shared/ListSkeleton";
 import { useContracts } from "@/hooks/useContracts";
@@ -8,8 +8,11 @@ import { errorMessage } from "@/utils/apiError";
 import ContractFormDialog from "./ContractFormDialog";
 import ExtensionDialog from "./ExtensionDialog";
 import ContractFileDialog from "./ContractFileDialog";
+import EvaluationDialog from "./EvaluationDialog";
+import RehireWarning from "./RehireWarning";
+import Badge from "@/components/ui/Badge";
 import { ContractStatusBadge, ViewPdfButton } from "./contractUi";
-import { period } from "./contractUtils";
+import { UNSATISFACTORY_CLS, period } from "./contractUtils";
 
 const maxDate = (a, b) => (!a ? b : !b ? a : a > b ? a : b);
 
@@ -33,7 +36,7 @@ function FileRow({ item, onUpload }) {
   );
 }
 
-function ContractCard({ c, onEdit, onExtend, onEditExtension, onUpload }) {
+function ContractCard({ c, onEdit, onExtend, onEditExtension, onUpload, onRemarks }) {
   return (
     <li className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -43,7 +46,10 @@ function ContractCard({ c, onEdit, onExtend, onEditExtension, onUpload }) {
             {c.title ? `${c.positionName} · ` : ""}{formatEnum(c.employmentCategory)}
           </p>
         </div>
-        <ContractStatusBadge status={c.status} />
+        <div className="flex flex-wrap gap-1.5">
+          {c.unsatisfactory && <Badge cls={UNSATISFACTORY_CLS}>Unsatisfactory</Badge>}
+          <ContractStatusBadge status={c.status} />
+        </div>
       </div>
 
       <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
@@ -70,11 +76,26 @@ function ContractCard({ c, onEdit, onExtend, onEditExtension, onUpload }) {
             </dd>
           </div>
         )}
+        {(c.remarks || c.unsatisfactory) && (
+          <div className="sm:col-span-2">
+            <dt className="text-xs text-muted-foreground">
+              Remarks
+              {c.evaluatedBy && ` · ${c.evaluatedBy}${c.evaluatedAt ? `, ${formatDate(c.evaluatedAt)}` : ""}`}
+            </dt>
+            {c.unsatisfactory && (
+              <dd className="text-red-700 dark:text-red-300">Unsatisfactory: {c.unsatisfactoryReason}</dd>
+            )}
+            {c.remarks && <dd className="whitespace-pre-line">{c.remarks}</dd>}
+          </div>
+        )}
       </dl>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
         <FileRow item={c} onUpload={() => onUpload(c)} />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={() => onRemarks(c)}>
+            <MessageSquareText className="size-3.5" /> Remarks
+          </Button>
           <Button variant="outline" size="sm" onClick={() => onEdit(c)}>
             <Pencil className="size-3.5" /> Edit
           </Button>
@@ -113,6 +134,7 @@ function EmployeeContractsContent({ employee }) {
   const [form, setForm] = useState(null); // { contract? }
   const [ext, setExt] = useState(null); // { contract, extension?, after }
   const [upload, setUpload] = useState(null); // contract or extension
+  const [remarksFor, setRemarksFor] = useState(null);
 
   if (isPending) return <ListSkeleton label="Loading contracts…" rows={2} icon />;
   if (isError) {
@@ -126,6 +148,7 @@ function EmployeeContractsContent({ employee }) {
 
   const contracts = data.contracts ?? [];
   const files = data.files ?? [];
+  const flags = data.rehireFlags ?? [];
   const latestEnd = contracts.reduce((end, c) => maxDate(end, c.effectiveEndDate), null);
 
   return (
@@ -138,6 +161,8 @@ function EmployeeContractsContent({ employee }) {
           <Plus className="size-4" /> Add contract
         </Button>
       </div>
+
+      <RehireWarning flags={flags} />
 
       {contracts.length === 0 ? (
         <p className="rounded-xl border border-dashed border-zinc-300 p-6 text-center text-sm text-muted-foreground dark:border-zinc-700">
@@ -153,6 +178,7 @@ function EmployeeContractsContent({ employee }) {
               onExtend={(contract) => setExt({ contract, after: contract.effectiveEndDate })}
               onEditExtension={(contract, extension, i) => setExt({ contract, extension, after: endBefore(contract, i) })}
               onUpload={setUpload}
+              onRemarks={setRemarksFor}
             />
           ))}
         </ul>
@@ -181,6 +207,7 @@ function EmployeeContractsContent({ employee }) {
         employeeId={employee.id}
         contract={form?.contract}
         latestEnd={latestEnd}
+        rehireFlags={flags}
       />
       <ExtensionDialog
         open={!!ext}
@@ -189,6 +216,12 @@ function EmployeeContractsContent({ employee }) {
         contract={ext?.contract}
         extension={ext?.extension}
         after={ext?.after}
+      />
+      <EvaluationDialog
+        open={!!remarksFor}
+        onOpenChange={(o) => !o && setRemarksFor(null)}
+        employeeId={employee.id}
+        contract={remarksFor}
       />
       <ContractFileDialog
         open={!!upload}

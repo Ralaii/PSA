@@ -65,8 +65,23 @@ public class EmploymentContract {
     @JoinColumn(name = "document_id")
     private Document document;
 
+    /** Supervisor remarks (staff only; never on the COE or reports). */
     @Column(columnDefinition = "text")
     private String remarks;
+
+    /** Tagged Unsatisfactory; the reason is required and warns whoever rehires the person. */
+    @Column(nullable = false)
+    private boolean unsatisfactory;
+
+    @Column(name = "unsatisfactory_reason", columnDefinition = "text")
+    private String unsatisfactoryReason;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "evaluated_by")
+    private User evaluatedBy;
+
+    @Column(name = "evaluated_at")
+    private Instant evaluatedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by")

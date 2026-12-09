@@ -4,6 +4,7 @@ import { useToastMutation } from "@/hooks/useToastMutation";
 import { fileKeys } from "@/hooks/useFiles";
 import { employeeKeys } from "@/hooks/useEmployees";
 import { settingsKeys } from "@/hooks/useAppSettings";
+import { projectKeys } from "@/hooks/useProject";
 
 export const contractKeys = {
   all: ["contracts"],
@@ -34,7 +35,8 @@ export const useSaveContract = (employeeId) =>
   useToastMutation({
     mutationFn: ({ id, body }) =>
       id ? contractService.update(employeeId, id, body) : contractService.create(employeeId, body),
-    invalidateKeys: changed,
+    // the person is added to the contract's surveys, so project pages change too
+    invalidateKeys: [...changed, projectKeys.all],
     messages: { loading: "Saving contract…", success: "Contract saved", error: "Couldn't save the contract" },
   });
 
@@ -46,6 +48,13 @@ export const useSaveExtension = (employeeId) =>
         : contractService.addExtension(employeeId, contractId, body),
     invalidateKeys: changed,
     messages: { loading: "Saving extension…", success: "Extension saved", error: "Couldn't save the extension" },
+  });
+
+export const useSaveEvaluation = (employeeId) =>
+  useToastMutation({
+    mutationFn: ({ contractId, body }) => contractService.evaluate(employeeId, contractId, body),
+    invalidateKeys: [contractKeys.all, settingsKeys.auditAll],
+    messages: { loading: "Saving remarks…", success: "Remarks saved", error: "Couldn't save the remarks" },
   });
 
 export const useContractFile = (employeeId) =>

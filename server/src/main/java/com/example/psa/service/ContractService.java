@@ -2,6 +2,7 @@ package com.example.psa.service;
 
 import com.example.psa.audit.AuditAction;
 import com.example.psa.audit.AuditEntry;
+import com.example.psa.dto.request.contract.ContractEvaluationRequest;
 import com.example.psa.dto.request.contract.ContractExtensionRequest;
 import com.example.psa.dto.request.contract.ContractRequest;
 import com.example.psa.dto.response.common.PageResponse;
@@ -10,7 +11,10 @@ import com.example.psa.entity.Document;
 import com.example.psa.entity.Employee;
 import com.example.psa.entity.EmploymentContract;
 import com.example.psa.entity.Project;
+import com.example.psa.entity.ProjectAssignment;
+import com.example.psa.entity.User;
 import com.example.psa.enums.DocumentType;
+import com.example.psa.enums.EmploymentCategory;
 import com.example.psa.exception.BadRequestException;
 import com.example.psa.exception.DuplicateResourceException;
 import com.example.psa.exception.ResourceNotFoundException;
@@ -21,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -48,6 +53,7 @@ public class ContractService {
     private final DocumentRepository documentRepository;
     private final PositionRepository positionRepository;
     private final ProjectRepository projectRepository;
+    private final ProjectAssignmentRepository projectAssignmentRepository;
     private final UserRepository userRepository;
     private final DocumentService documentService;
     private final AuditService auditService;
@@ -77,7 +83,14 @@ public class ContractService {
                 .sorted(Comparator.comparing(EmploymentContract::getStartDate).reversed())
                 .map(c -> toResponse(c, extensions.getOrDefault(c.getId(), List.of()), today))
                 .toList();
-        return new EmployeeContractResponse(e.getContractStartDate(), e.getContractEndDate(), contracts, files);
+        List<RehireFlag> flags = all.stream()
+                .filter(EmploymentContract::isUnsatisfactory)
+                .sorted(Comparator.comparing(EmploymentContract::getStartDate).reversed())
+                .map(c -> new RehireFlag(c.getId(), c.getTitle(), c.getPosition().getName(),
+                        c.getStartDate(), effectiveEnd(c, extensions.getOrDefault(c.getId(), List.of())),
+                        c.getUnsatisfactoryReason()))
+                .toList();
+        return new EmployeeContractResponse(e.getContractStartDate(), e.getContractEndDate(), contracts, files, flags);
     }
 
     /** Contracts page: one row per contract, its period including extensions. */
@@ -101,7 +114,7 @@ public class ContractService {
                     return new ContractListItem(c.getId(), e.getId(), e.getEmployeeNumber(),
                             e.getPeople().getFirstName() + " " + e.getPeople().getLastName(),
                             c.getPosition().getName(), c.getTitle(), c.getStartDate(), c.getEndDate(),
-                            end, ext.size(), ContractStatus.of(end, today));
+                            end, ext.size(), c.isUnsatisfactory(), ContractStatus.of(end, today));
                 })
                 .filter(r -> status == null || r.status() == status)
                 .filter(r -> needle.isEmpty() || matches(r, needle))
@@ -130,6 +143,7 @@ public class ContractService {
         c.setCreatedBy(userRepository.getReferenceById(actorUserId));
         apply(c, req);
         contractRepository.save(c);
+        addToSurveys(e, c);
 
         all.add(c);
         syncEmployee(e, all);
@@ -153,6 +167,7 @@ public class ContractService {
         checkNoOverlap(all, c, req.startDate(), req.endDate());
 
         apply(c, req);
+        addToSurveys(e, c);
         syncEmployee(e, all);
         auditService.log(actorUserId, new AuditEntry(AuditAction.UPDATE, "CONTRACT", c.getId(), summary(e, c)));
         return toResponse(c, ext, LocalDate.now());
@@ -175,7 +190,7 @@ public class ContractService {
         x.setEmployee(e);
         x.setParent(parent);
         x.setPosition(parent.getPosition());
-        x.setEmploymentCategory(parent.getEmploymentCategory());
+        x.setEmploymentCategory(EmploymentCategory.CONTRACTUAL);
         x.setStartDate(req.startDate());
         x.setEndDate(req.endDate());
         x.setCreatedBy(userRepository.getReferenceById(actorUserId));
@@ -207,6 +222,42 @@ public class ContractService {
         auditService.log(actorUserId, new AuditEntry(AuditAction.UPDATE, "CONTRACT_EXTENSION", x.getId(),
                 extensionSummary(e, parent, x)));
         return toResponse(x, List.of(), LocalDate.now());
+    }
+
+    /**
+     * Supervisor remarks and the Unsatisfactory tag. Set on the contract itself (an extension is
+     * part of its contract). Clearing the tag clears its reason; the audit log keeps the history.
+     */
+    @Transactional
+    public ContractResponse evaluate(UUID actorUserId, UUID employeeId, UUID contractId, ContractEvaluationRequest req) {
+        Employee e = findEmployee(employeeId);
+        List<EmploymentContract> all = contractRepository.findForEmployee(employeeId);
+        EmploymentContract c = findIn(all, contractId);
+        if (c.isExtension()) throw new BadRequestException("Add remarks on the contract, not on its extension.");
+
+        String reason = blankToNull(req.unsatisfactoryReason());
+        if (req.unsatisfactory() && reason == null) {
+            throw new BadRequestException("Give the reason for tagging this contract Unsatisfactory.");
+        }
+
+        Map<String, Object> changes = new LinkedHashMap<>();
+        changes.put("employeeId", e.getId().toString());
+        String remarks = blankToNull(req.remarks());
+        if (!Objects.equals(remarks, c.getRemarks())) changes.put("remarks", remarks == null ? "(cleared)" : remarks);
+        if (req.unsatisfactory() != c.isUnsatisfactory()) changes.put("unsatisfactory", req.unsatisfactory());
+        String newReason = req.unsatisfactory() ? reason : null;
+        if (!Objects.equals(newReason, c.getUnsatisfactoryReason()) && newReason != null) {
+            changes.put("unsatisfactoryReason", newReason);
+        }
+
+        c.setRemarks(remarks);
+        c.setUnsatisfactory(req.unsatisfactory());
+        c.setUnsatisfactoryReason(newReason);
+        c.setEvaluatedBy(userRepository.getReferenceById(actorUserId));
+        c.setEvaluatedAt(Instant.now());
+
+        auditService.log(actorUserId, new AuditEntry(AuditAction.UPDATE, "CONTRACT_EVALUATION", c.getId(), changes));
+        return toResponse(c, extensionsByParent(all).getOrDefault(c.getId(), List.of()), LocalDate.now());
     }
 
     /** Uploads a scan and attaches it; a replaced scan stays among the person's contract files. */
@@ -298,10 +349,31 @@ public class ContractService {
         redisCache.evictAllAfterCommit("employee", "employeeList", "branchMasterlist", "positionMasterlist");
     }
 
+    /**
+     * The person becomes a member of each survey on the contract (as Add Project Member does),
+     * for the contract's dates and position. Existing memberships are left as they are, and a
+     * survey taken off a contract keeps its membership (end it from the project if needed).
+     */
+    private void addToSurveys(Employee e, EmploymentContract c) {
+        boolean added = false;
+        for (Project p : c.getProjects()) {
+            if (projectAssignmentRepository.existsByEmployeeIdAndProjectId(e.getId(), p.getId())) continue;
+            ProjectAssignment pa = new ProjectAssignment();
+            pa.setEmployee(e);
+            pa.setProject(p);
+            pa.setProjectPosition(c.getPosition().getName());
+            pa.setStartDate(c.getStartDate());
+            pa.setEndDate(c.getEndDate());
+            projectAssignmentRepository.save(pa);
+            added = true;
+        }
+        if (added) redisCache.evictAllAfterCommit("projectDetail", "employee");
+    }
+
     private void apply(EmploymentContract c, ContractRequest req) {
         c.setPosition(positionRepository.findById(req.positionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Position not found.")));
-        c.setEmploymentCategory(req.employmentCategory());
+        c.setEmploymentCategory(EmploymentCategory.CONTRACTUAL); // every contract is Contractual
         c.setTitle(req.title() == null || req.title().isBlank() ? null : req.title().trim());
         c.setStartDate(req.startDate());
         c.setEndDate(req.endDate());
@@ -365,7 +437,24 @@ public class ContractService {
                         .toList(),
                 c.getDocument() == null ? null : ContractFileResponse.from(c.getDocument()),
                 c.getCreatedAt(),
+                c.getRemarks(),
+                c.isUnsatisfactory(),
+                c.getUnsatisfactoryReason(),
+                displayName(c.getEvaluatedBy()),
+                c.getEvaluatedAt(),
                 extensions.stream().map(x -> toResponse(x, List.of(), today)).toList());
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
+    }
+
+    private static String displayName(User u) {
+        if (u == null) return null;
+        if (u.getPeople() != null && u.getPeople().getFirstName() != null) {
+            return (u.getPeople().getFirstName() + " " + Objects.toString(u.getPeople().getLastName(), "")).trim();
+        }
+        return u.getUsername();
     }
 
     private static boolean matches(ContractListItem r, String needle) {
