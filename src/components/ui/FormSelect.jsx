@@ -7,7 +7,7 @@ const toInner = (v) => (v === "" || v === undefined ? null : v);
 const toOuter = (v) => (v === null ? "" : v);
 
 const triggerClass =
-  "flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-input bg-transparent pl-3 pr-3 text-left text-sm outline-none " +
+  "flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border-[1.5px] border-input dark:border bg-transparent pl-3 pr-3 text-left text-sm outline-none " +
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 " +
   "aria-invalid:border-destructive aria-invalid:ring-destructive/20 " +
   "data-disabled:cursor-not-allowed data-disabled:opacity-50 dark:bg-input/30";
