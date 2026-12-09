@@ -17,7 +17,6 @@ import { useSelection } from "@/hooks/useSelection";
 import { useDebounced } from "@/hooks/useDebounced";
 import { DEBOUNCE } from "@/config/debounce";
 import {
-  TRASH_RETENTION_DAYS,
   fileCount,
   useEmptyTrash,
   usePurgeDocuments,
@@ -170,8 +169,8 @@ function Trash() {
         <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-200">
           <Info className="mt-0.5 size-4 shrink-0" />
           <p>
-            Removed files stay here for {TRASH_RETENTION_DAYS} days, then they&apos;re deleted for good.
-            Restore a file to put it back where it was.
+            Removed files stay here until you restore them. Nothing is deleted automatically; use
+            Delete forever only for files that were added by mistake.
           </p>
         </div>
 

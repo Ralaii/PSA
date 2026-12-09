@@ -21,7 +21,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -92,20 +91,5 @@ class TrashServiceTest {
         assertThat(res.count()).isZero();
         verify(documentRepository, never()).deleteAll(any());
         verifyNoInteractions(storage, auditService);
-    }
-
-    @Test
-    void purgeExpired_usesThe30DayCutoff_andLogsAsSystem() {
-        Document old = trashed("old.pdf", "k/old.pdf");
-        ArgumentCaptor<Instant> cutoff = ArgumentCaptor.forClass(Instant.class);
-        when(documentRepository.findByDeletedAtBefore(cutoff.capture())).thenReturn(List.of(old));
-
-        int n = service.purgeExpired();
-
-        assertThat(n).isEqualTo(1);
-        assertThat(Duration.between(cutoff.getValue(), Instant.now()))
-                .isBetween(Duration.ofDays(30).minusMinutes(1), Duration.ofDays(30).plusMinutes(1));
-        verify(auditService).log(isNull(), any(AuditEntry.class));
-        verify(storage).delete("k/old.pdf");
     }
 }

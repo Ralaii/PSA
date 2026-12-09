@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Eye, FileText, RotateCcw, Trash2 } from "lucide-react";
 import SelectAllCheckbox from "@/components/ui/SelectAllCheckBox";
 import { TableSkeleton } from "@/components/skeleton/shared/TableSkeleton";
@@ -8,8 +7,6 @@ import { timeAgo } from "@/utils/timeAgo";
 const th = "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 const iconBtn =
   "inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-default disabled:opacity-40 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
-
-const DAY = 24 * 60 * 60 * 1000;
 
 function formatSize(bytes) {
   if (bytes == null) return null;
@@ -21,24 +18,7 @@ function formatSize(bytes) {
 const fullDate = (iso) =>
   new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
 
-function DeletesIn({ purgeAt, now }) {
-  const days = Math.max(0, Math.ceil((new Date(purgeAt).getTime() - now) / DAY));
-  const soon = days <= 3;
-  return (
-    <span
-      title={`Deleted for good on ${fullDate(purgeAt)}`}
-      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
-        soon
-          ? "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300"
-          : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
-      }`}
-    >
-      {days === 0 ? "Today" : `${days} ${days === 1 ? "day" : "days"}`}
-    </span>
-  );
-}
-
-function TrashRow({ doc, now, checked, onToggle, onPreview, onRestore, onPurge, busy }) {
+function TrashRow({ doc, checked, onToggle, onPreview, onRestore, onPurge, busy }) {
   const meta = [formatEnum(doc.type), formatSize(doc.sizeBytes)].filter(Boolean).join(" · ");
   return (
     <tr className={`transition-colors ${checked ? "bg-blue-50/60 dark:bg-blue-500/5" : "hover:bg-zinc-50 dark:hover:bg-zinc-800/40"}`}>
@@ -67,7 +47,6 @@ function TrashRow({ doc, now, checked, onToggle, onPreview, onRestore, onPurge, 
         <p className="text-zinc-700 dark:text-zinc-300" title={fullDate(doc.deletedAt)}>{timeAgo(doc.deletedAt)}</p>
         {doc.deletedBy && <p className="text-xs text-muted-foreground">by @{doc.deletedBy}</p>}
       </td>
-      <td className="px-4 py-3"><DeletesIn purgeAt={doc.purgeAt} now={now} /></td>
       <td className="whitespace-nowrap px-4 py-3 text-right">
         <button type="button" className={iconBtn} title="Open" aria-label={`Open ${doc.fileName}`} onClick={() => onPreview(doc)}>
           <Eye className="size-4" />
@@ -92,13 +71,12 @@ function TrashRow({ doc, now, checked, onToggle, onPreview, onRestore, onPurge, 
 
 function TrashTable({ docs, isPending, isError, searching, selection, dimmed, busy, onPreview, onRestore, onPurge }) {
   // read the clock once per mount; "days left" doesn't need to tick while the page is open
-  const [now] = useState(() => Date.now());
 
   if (isPending) {
     return (
       <TableSkeleton
         label="Loading the Trash…"
-        headers={["", "File", "Owner", "Removed", "Deletes in", { label: "", className: "text-right" }]}
+        headers={["", "File", "Owner", "Removed", { label: "", className: "text-right" }]}
         lastAlignRight
       />
     );
@@ -118,7 +96,7 @@ function TrashTable({ docs, isPending, isError, searching, selection, dimmed, bu
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">
           {searching
             ? "Try a different file name or owner."
-            : "Files that are removed show up here, and can be restored until they're deleted for good."}
+            : "Files that are removed show up here. They stay until you restore them or delete them yourself."}
         </p>
       </div>
     );
@@ -150,7 +128,6 @@ function TrashTable({ docs, isPending, isError, searching, selection, dimmed, bu
             <th className={th}>File</th>
             <th className={th}>Owner</th>
             <th className={th}>Removed</th>
-            <th className={th}>Deletes in</th>
             <th className={th}><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
@@ -159,7 +136,6 @@ function TrashTable({ docs, isPending, isError, searching, selection, dimmed, bu
             <TrashRow
               key={d.id}
               doc={d}
-              now={now}
               checked={selection.selected.has(d.id)}
               onToggle={selection.toggle}
               onPreview={onPreview}

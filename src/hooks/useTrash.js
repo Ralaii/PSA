@@ -8,9 +8,6 @@ export const trashKeys = {
   documents: (params) => ["trash", "documents", params],
 };
 
-// Days a file stays in the Trash; matches TrashService.RETENTION on the backend.
-export const TRASH_RETENTION_DAYS = 30;
-
 const files = (n) => `${n} ${n === 1 ? "file" : "files"}`;
 
 export const useTrashedDocuments = (params) =>

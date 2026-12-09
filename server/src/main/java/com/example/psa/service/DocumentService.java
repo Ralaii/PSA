@@ -146,8 +146,7 @@ public class DocumentService {
     }
 
     /**
-     * The applicant removes one of their files: it goes to the Trash (ADMIN can restore it
-     * for TrashService.RETENTION). Files of an application that is no longer a draft stay.
+     * The applicant removes one of their files: it goes to the Trash (ADMIN can restore it). Files of an application that is no longer a draft stay.
      */
     @Transactional
     public void trashOwn(UUID userId, UUID id) {
