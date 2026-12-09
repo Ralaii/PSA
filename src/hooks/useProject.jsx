@@ -1,13 +1,34 @@
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { projectService } from "@/services/projectService";
 import { useToastMutation } from "@/hooks/useToastMutation";
 import { employeeKeys } from "@/hooks/useEmployees";
+import { settingsKeys } from "@/hooks/useAppSettings";
 
 export const projectKeys = {
   all: ["projects"],
   list: (params) => ["projects", "list", params],
   detail: (id) => ["projects", "detail", id],
+  contactList: (id, includeFormer) => ["projects", "contact-list", id, includeFormer],
 };
+
+/** Records a contact list download or printout in the audit log (no toast: the export itself is the feedback). */
+export function useLogContactListExport(id) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => projectService.logContactListExport(id, body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: settingsKeys.auditAll }),
+  });
+}
+
+/** A survey's members and how to reach them, for printing or Excel. */
+export function useSurveyContactList(id, includeFormer, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: projectKeys.contactList(id, includeFormer),
+    queryFn: () => projectService.contactList(id, includeFormer),
+    enabled: !!id && enabled,
+    placeholderData: keepPreviousData,
+  });
+}
 
 export function useProjects({ page = 0, size = 25, sort, q = "", projectStatus } = {}) {
   return useQuery({

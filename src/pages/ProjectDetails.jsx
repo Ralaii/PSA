@@ -8,6 +8,7 @@ import ProjectTeamContent from "../components/projectDetail/ProjectTeamContent";
 import AddProjectMemberModal from "../components/projectDetail/AddProjectMemberModal";
 import RemoveProjectMemberModal from "../components/projectDetail/RemoveProjectMemberModal";
 import EditProjectDetailsModal from "../components/projectDetail/EditProjectDetailsModal";
+import SurveyContactListDialog from "../components/projectDetail/SurveyContactListDialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useProject } from "@/hooks/useProject";
 import { isFormerMember } from "@/utils/project";
@@ -46,6 +47,7 @@ function ProjectDetails() {
   const [addOpen, setAddOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [contactsOpen, setContactsOpen] = useState(false);
 
   const { id } = useParams();
   const { data: project, isPending, isError } = useProject(id);
@@ -101,6 +103,14 @@ function ProjectDetails() {
         onRemoveMember={() => setRemoveOpen(true)}
         canRemoveMember={currentMembers.length > 0}
         onEdit={() => setEditOpen(true)}
+        onContactList={() => setContactsOpen(true)}
+      />
+
+      <SurveyContactListDialog
+        open={contactsOpen}
+        onOpenChange={setContactsOpen}
+        projectId={id}
+        projectName={project.name}
       />
 
       <div className="mx-4 mt-4">

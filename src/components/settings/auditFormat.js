@@ -19,6 +19,7 @@ export const TYPE_OPTIONS = [
   { value: "EMPLOYEE", label: "Employees" },
   { value: "COE", label: "COEs" },
   { value: "COE_REQUEST", label: "COE requests" },
+  { value: "SURVEY_CONTACT_LIST", label: "Survey contact lists" },
   { value: "DOCUMENT", label: "Documents" },
   { value: "POSITION", label: "Positions" },
   { value: "BRANCH", label: "Branches" },
@@ -35,6 +36,7 @@ const NOUN = {
   EMPLOYEE: "employee",
   COE: "COE",
   COE_REQUEST: "a COE request",
+  SURVEY_CONTACT_LIST: "a survey contact list",
   DOCUMENT: "document",
   POSITION: "position",
   BRANCH: "branch",
@@ -96,6 +98,11 @@ export function describe(log) {
     const coe = c.coeNumber ? `COE-${c.coeNumber}` : "a COE";
     const what = log.action === "DELETE" ? `Removed the request log entry for ${coe}` : `Logged a request for ${coe}`;
     return target ? `${what} for ${target}` : what;
+  }
+  if (log.entityType === "SURVEY_CONTACT_LIST") {
+    const survey = c.name ? `the contact list of ${c.name}` : "a survey contact list";
+    const people = c.people ? ` (${c.people} ${c.people === "1" ? "person" : "people"})` : "";
+    return c.format === "PRINT" ? `Printed ${survey}${people}` : `Downloaded ${survey} for Excel${people}`;
   }
   if (log.entityType === "COE_SETTINGS") return `${verb} the COE signatory`;
   if (log.entityType === "COE_FOOTER_LOGO") {

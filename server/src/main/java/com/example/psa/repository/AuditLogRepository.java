@@ -69,4 +69,6 @@ public interface AuditLogRepository extends JpaRepository<AuditLogs, UUID>, JpaS
 
     /** Settings > Backup: the most recent backup download. */
     Optional<AuditLogs> findFirstByEntityTypeOrderByCreatedAtDesc(String entityType);
+
+    Optional<AuditLogs> findFirstByEntityTypeAndActionOrderByCreatedAtDesc(String entityType, String action);
 }

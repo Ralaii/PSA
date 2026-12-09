@@ -16,11 +16,21 @@ export function useBackupInfo() {
 
 export const useDownloadBackup = () =>
   useToastMutation({
-    mutationFn: backupService.download,
+    mutationFn: (options) => backupService.download(options),
     invalidateKeys: [backupKeys.info, settingsKeys.auditAll],
     messages: {
       loading: "Preparing backup… this can take a minute",
       success: "Backup downloaded",
       error: "Failed to create the backup",
+    },
+  });
+
+export const useRestoreBackup = () =>
+  useToastMutation({
+    mutationFn: ({ file, onProgress }) => backupService.restore(file, onProgress),
+    messages: {
+      loading: "Restoring… don't close this tab",
+      success: "Backup restored. Everyone has been signed out.",
+      error: "The restore failed. Nothing was changed.",
     },
   });

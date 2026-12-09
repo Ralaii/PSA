@@ -81,6 +81,12 @@ public class RedisCache {
         }
     }
 
+    /** Drops every cached entry of every cache, e.g. after a backup restore replaced all the data. */
+    public void evictEverything() {
+        if (!enabled) return;
+        evictAll("*");
+    }
+
     private void evictAll(String cacheName) {
         try {
             List<String> keys = new ArrayList<>();
