@@ -23,7 +23,8 @@ function TopbarSearchInput({ search, className = "", inputClassName = "", autoFo
     <div ref={ref} className={`relative ${className}`}>
       <BsSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
       <input
-        type="text"
+        type="search"
+        onKeyDown={(e) => e.key === "Escape" && search.setText("")}
         value={search.text}
         onChange={(e) => {
           search.setText(e.target.value);
@@ -31,12 +32,12 @@ function TopbarSearchInput({ search, className = "", inputClassName = "", autoFo
         }}
         onFocus={() => setOpen(true)}
         placeholder={search.placeholder}
-        disabled={!search.enabled}
+        aria-label="Search employees and projects"
         autoFocus={autoFocus}
         className={inputClassName}
       />
 
-      {search.mode === "global" && open && (
+      {open && (
         <GlobalSearchResults
           query={search.debounced}
           onSelect={() => {

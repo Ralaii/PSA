@@ -35,8 +35,11 @@ function useAuth() {
     onSuccess: () => navigate("/login"),
   });
 
-  const register = ({ confirmPassword, ...fields }) => {
-    registerMutation.mutate(fields);
+  // confirmPassword is only checked on the form; the API doesn't take it
+  const register = (fields) => {
+    const body = { ...fields };
+    delete body.confirmPassword;
+    registerMutation.mutate(body);
   }
 
   // LOGOUT

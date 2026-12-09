@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { FileText, FileSignature, Pencil } from "lucide-react";
 import { useMyEmployee } from "@/hooks/useEmployees";
 import { useMe } from "@/hooks/useMe";
@@ -8,7 +8,6 @@ import { Toolbar } from "@/components/ui/Toolbar";
 import ActionButton from "@/components/ui/ActionButton";
 import Card from "@/components/ui/Card";
 import CoeInput from "@/components/layout/CoeInput";
-import ContractDialog from "@/components/employeeDetail/ContractDialog";
 import EmployeeHeaderSection from "@/components/employeeDetail/EmployeeHeaderSection";
 import EmployeeDetailTabs from "@/components/employeeDetail/EmployeeDetailTabs";
 import { EmployeeDetailSkeleton } from "@/components/skeleton/employee/EmployeeDetailSkeleton";
@@ -21,7 +20,13 @@ function Profile() {
   const { data: me } = useMe();
   const { data: employee, isPending, isError, error } = useMyEmployee();
   const [coeOpen, setCoeOpen] = useState(false);
-  const [contractOpen, setContractOpen] = useState(false);
+  const [, setSearchParams] = useSearchParams();
+  const showContracts = () =>
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("tab", "contracts");
+      return next;
+    }, { replace: true });
 
   if (isPending) return <EmployeeDetailSkeleton />;
 
@@ -53,7 +58,7 @@ function Profile() {
             <span className="px-2 text-sm font-semibold">My Profile</span>
             <span className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
             <ActionButton icon={FileText} label="Generate COE" onClick={() => setCoeOpen(true)} />
-            <ActionButton icon={FileSignature} label="View Contract" onClick={() => setContractOpen(true)} />
+            <ActionButton icon={FileSignature} label="View Contracts" onClick={showContracts} />
           </>
         }
         right={
@@ -66,7 +71,6 @@ function Profile() {
       />
 
       <CoeInput open={coeOpen} onOpenChange={setCoeOpen} employeeNumber={employee.employeeNumber} />
-      <ContractDialog open={contractOpen} onOpenChange={setContractOpen} employee={employee} />
 
       <MyEmailCard />
       <SignInSecurityCard />

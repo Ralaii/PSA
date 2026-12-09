@@ -18,8 +18,8 @@ export const projectService = {
     api.get(`/api/project/${id}`)
       .then((r) => r.data),
 
-  search: (q) =>
-    api.get("/api/project/search", { params: { q } })
+  search: (q, limit) =>
+    api.get("/api/project/search", { params: { q, limit } })
       .then((r) => r.data),
 
   create: (body) =>

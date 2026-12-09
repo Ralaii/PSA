@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { BsChevronLeft, BsChevronRight } from "react-icons/bs";
-import { Search, Upload, X } from "lucide-react";
+import { Upload } from "lucide-react";
 import { toast } from "sonner";
+import ToolbarSearch from "@/components/ui/ToolbarSearch";
 import { Toolbar, ToolButton } from "@/components/ui/Toolbar";
 import ActionButton from "@/components/ui/ActionButton";
 import { Button } from "@/components/ui/button";
@@ -65,22 +66,8 @@ function Files() {
     <>
       <Toolbar
         left={
-          <label className="relative w-72 max-w-full">
-            <span className="sr-only">Search files</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
-            <input
-              value={q}
-              onChange={(e) => filter(setQ)(e.target.value)}
-              placeholder="Search by file, owner or employee no."
-              className="h-9 w-full rounded-full border border-zinc-200 bg-white pl-9 pr-8 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:border-zinc-700 dark:bg-zinc-900"
-            />
-            {q && (
-              <button type="button" aria-label="Clear search" onClick={() => filter(setQ)("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-800">
-                <X className="size-3.5" />
-              </button>
-            )}
-          </label>
+          <ToolbarSearch value={q} onChange={filter(setQ)} label="Search files"
+            placeholder="Search by file, owner or employee no." />
         }
         right={
           <>
@@ -140,7 +127,7 @@ function Files() {
             <DialogTitle>Move “{toTrash?.fileName}” to Trash?</DialogTitle>
             <DialogDescription>
               It will disappear from Files and from the owner&apos;s documents. An admin can restore it from the
-              Trash within 30 days.
+              Trash at any time.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

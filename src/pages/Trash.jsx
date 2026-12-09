@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BsChevronLeft, BsChevronRight } from "react-icons/bs";
-import { Info, RotateCcw, Search, Trash2, X } from "lucide-react";
+import { Info, RotateCcw, Trash2, X } from "lucide-react";
+import ToolbarSearch from "@/components/ui/ToolbarSearch";
 import { Toolbar, ToolButton } from "@/components/ui/Toolbar";
 import ActionButton from "@/components/ui/ActionButton";
 import { Button } from "@/components/ui/button";
@@ -129,22 +130,8 @@ function Trash() {
                 onClick={() => setPurgeTarget({ kind: "docs", docs: selectedDocs })} />
             </>
           ) : (
-            <label className="relative w-72 max-w-full">
-              <span className="sr-only">Search the Trash</span>
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
-              <input
-                value={q}
-                onChange={(e) => onSearch(e.target.value)}
-                placeholder="Search by file name or owner"
-                className="h-9 w-full rounded-full border border-zinc-200 bg-white pl-9 pr-8 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:border-zinc-700 dark:bg-zinc-900"
-              />
-              {q && (
-                <button type="button" aria-label="Clear search" onClick={() => onSearch("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-800">
-                  <X className="size-3.5" />
-                </button>
-              )}
-            </label>
+            <ToolbarSearch value={q} onChange={onSearch} label="Search the Trash"
+              placeholder="Search by file name or owner" />
           )
         }
         right={

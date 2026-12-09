@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import { BrowserRouter, Routes, Route } from "react-router";
 import MainLayout from "./components/layout/MainLayout";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -6,33 +6,28 @@ import AcceptInvite from "./pages/AcceptInvite";
 import AuthLayout from "./components/layout/AuthLayout";
 import Dashboard from "./pages/Dashboard";
 import Employee from "./pages/Employee";
-import Inbox from "./pages/Inbox";
 import NotFound from "./pages/NotFound";
-import InboxDetail from "./pages/InboxDetail";
 import Settings from "./pages/Settings";
 import Trash from "./pages/Trash";
 import Files from "./pages/Files";
+import Contracts from "./pages/Contracts";
 import EmployeeDetail from "./pages/EmployeeDetail";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
 import GuestRoute from "./components/layout/GuestRoute";
 import Project from "./pages/Project";
 import ProjectDetails from "./pages/ProjectDetails";
 import RoleRedirect from "./config/RoleRedirect";
-import UserDashboard from "./pages/user/UserDashboard";
-import UserApplication from "./pages/user/UserApplication";
-import UserProfile from "./pages/user/UserProfile";
 import Profile from "./pages/Profile";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import VerifyEmail from "./pages/VerifyEmail";
 import ResendVerification from "./pages/ResendVerification";
-import { ROLE } from "./config/constant/role";
-import JobPosting from "./pages/hr/JobPosting";
-import JobPostingDetail from "./pages/hr/JobPostingDetail";
-import ApplicantForm from "./pages/applicant/ApplicantForm";
 import EmployeeEdit from "./pages/EmployeeEdit";
 import EmployeeCreate from "./pages/EmployeeCreate";
 import NoAccess from "./pages/NoAccess";
+// Turned-off pages (routes commented out below); bring their imports back with the routes:
+// Inbox, InboxDetail (./pages), UserDashboard, UserApplication, UserProfile (./pages/user),
+// JobPosting, JobPostingDetail (./pages/hr), ApplicantForm (./pages/applicant), ROLE (./config/constant/role)
 import { NO_ACCESS_PATH, ADMIN_ROLES, STAFF_ROLES } from "./config/constant/role";
 
 const STAFF = STAFF_ROLES;
@@ -102,6 +97,7 @@ function App() {
             <Route path="/settings" element={<Settings />} />
             <Route path="/profile" element={<Profile />} />
 
+            <Route path="/contracts" element={<Contracts />} />
             <Route path="/files" element={<Files />} />
 
             {/* ADMIN ONLY: nested in the same layout, so it doesn't remount when moving to /trash */}

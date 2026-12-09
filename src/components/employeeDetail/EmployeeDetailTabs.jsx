@@ -5,8 +5,9 @@ import EmployeeEmploymentContent from "./EmployeeEmploymentContent";
 import EmployeeEducationContent from "./EmployeeEducationContent";
 import EmployeeGovIdsContent from "./EmployeeGovIdsContent";
 import EmployeeProjectsContent from "./EmployeeProjectsContent";
+import EmployeeContractsContent from "@/components/contracts/EmployeeContractsContent";
 
-const TAB_VALUES = new Set(["general", "employment", "education", "gov-ids", "projects"]);
+const TAB_VALUES = new Set(["general", "employment", "contracts", "education", "gov-ids", "projects"]);
 
 const triggerClass = [
   "h-auto flex-none gap-2 px-3 py-3.5 focus-visible:ring-inset",
@@ -14,7 +15,7 @@ const triggerClass = [
   "data-active:text-blue-600 dark:data-active:text-zinc-100 cursor-pointer",
 ].join(" ");
 
-// General / Employment / Education / Government IDs / Projects, shared by
+// General / Employment / Contracts / Education / Government IDs / Projects, shared by
 // Employee Detail and My Profile. The open tab lives in ?tab= so it survives reloads.
 function EmployeeDetailTabs({ employee }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -38,6 +39,7 @@ function EmployeeDetailTabs({ employee }) {
   const tabs = [
     { value: "general", label: "General", content: <EmployeeProfileContent employee={employee} /> },
     { value: "employment", label: "Employment", content: <EmployeeEmploymentContent employee={employee} /> },
+    { value: "contracts", label: "Contracts", content: <EmployeeContractsContent employee={employee} /> },
     {
       value: "education",
       label: "Education",

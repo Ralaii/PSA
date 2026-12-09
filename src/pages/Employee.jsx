@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import EmployeeToolbar from "../components/employee/EmployeeToolbar";
 import { EMPLOYEE_TABS } from "@/config/employee/employeeTabs";
@@ -6,6 +6,7 @@ import EmployeeTable from "../components/employee/EmployeeTable";
 import CoeTab from "../components/employee/CoeTab";
 import { usePagination } from "../hooks/usePagination";
 import { useQueryParams } from "../hooks/useQueryParams";
+import { useUrlSearch } from "../hooks/useUrlSearch";
 import { useEmployees } from "../hooks/useEmployees";
 import EmployeeStatusFilter from "../components/employee/EmployeeStatusFilter";
 import { EMPLOYEE_STATUS, EMPLOYEE_STATUS_FILTERS } from "@/config/employee/employeeStatus";
@@ -35,6 +36,7 @@ function Employee() {
   const { values, set, resetKey } = useQueryParams(FILTER_DEFAULTS);
   const status = STATUS_VALUES.has(values.status) ? values.status : "ALL";
   const [page, setPage] = useState(0);
+  const [searchText, setSearchText] = useUrlSearch(values.q, useCallback((v) => set("q", v), [set]));
 
   const q = values.q.trim();
   const { data, isPending, isError, isPlaceholderData } = useEmployees({
@@ -73,6 +75,8 @@ function Employee() {
         pager={pager}
         disabled={isPlaceholderData}
         onAdd={goToCreate}
+        search={searchText}
+        onSearch={setSearchText}
       />
 
       <div className="mt-5">

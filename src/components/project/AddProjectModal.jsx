@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
@@ -11,7 +11,7 @@ import { findStatusItem } from "@/config/project/projectStatusPicker";
 function AddProjectModal({ onClose }) {
   const create = useCreateProject();
 
-  const { register, control, handleSubmit, watch, formState: { errors, isValid } } = useForm({
+  const { register, control, handleSubmit, formState: { errors, isValid } } = useForm({
     mode: "onChange",
     defaultValues: {
       projectNumber: "",
@@ -22,7 +22,7 @@ function AddProjectModal({ onClose }) {
       status: findStatusItem("PLANNING"),
     },
   });
-  const startDate = watch("startDate");
+  const startDate = useWatch({ control, name: "startDate" });
 
   const submit = (v) =>
     create.mutate(

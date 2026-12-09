@@ -1,4 +1,4 @@
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { Loader2 } from "lucide-react";
 import {
   Dialog,
@@ -48,7 +48,7 @@ export function CoeWorkspace({ employeeNumber, picker = null, asCard = false }) 
     }
   }, [defaultLogoId, form]);
 
-  const v = form.watch();
+  const v = useWatch({ control: form.control });
   const chosenLogo = logos.find((l) => l.id === v.footerLogoId);
   const body = {
     startDate: v.startDate || null,
@@ -68,6 +68,8 @@ export function CoeWorkspace({ employeeNumber, picker = null, asCard = false }) 
     if (!ready) return;
     const t = setTimeout(() => generate(body), 1200);
     return () => clearTimeout(t);
+    // re-run only when the fields change: body and generate are new objects on every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     ready,
     body.startDate,

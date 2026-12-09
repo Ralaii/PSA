@@ -3,15 +3,13 @@ import {
   BsGear,
   BsTrash,
   BsFolder,
-  BsPersonCircle,
+  BsFileEarmarkText,
 } from "react-icons/bs";
 import { BiTask } from "react-icons/bi";
 import { FiHome } from "react-icons/fi";
-import { FaFileWaveform } from "react-icons/fa6";
-import { IoDocumentText } from "react-icons/io5";
 import { ROLE } from "../../config/constant/role";
-import { FaRegBell } from "react-icons/fa";
-import { LuBriefcase } from "react-icons/lu";
+// The commented-out items below use LuBriefcase (react-icons/lu), FaRegBell (react-icons/fa),
+// FaFileWaveform (react-icons/fa6), IoDocumentText (react-icons/io5) and BsPersonCircle: import them again with the items.
 
 // SHARED BY HR AND ADMIN
 const staff = [
@@ -20,6 +18,7 @@ const staff = [
   { to: "/project",   label: "Project",   icon: BiTask },
   // { to: "/inbox",     label: "Inbox",     icon: FaRegBell, badge: "unread" },
   { to: "/employee",  label: "Employee",  icon: BsPeople },
+  { to: "/contracts", label: "Contracts", icon: BsFileEarmarkText },
   { to: "/files",     label: "Files",     icon: BsFolder },
   { to: "/settings",   label: "Settings",   icon: BsGear },
 ];

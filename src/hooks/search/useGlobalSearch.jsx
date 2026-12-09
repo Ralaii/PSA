@@ -1,8 +1,8 @@
-import { useMemo } from "react";
 import { keepPreviousData, useQueries } from "@tanstack/react-query";
 import { searchSources } from "../../config/searchSources";
 
-const MAX_RESULTS = 5;
+// per source, so employees can't crowd out projects
+const MAX_PER_SOURCE = 4;
 const MIN_CHARS = 2;
 
 export function useGlobalSearch(query = "") {
@@ -19,23 +19,14 @@ export function useGlobalSearch(query = "") {
     })),
   });
 
-  const groups = useMemo(() => {
-    if (!enabled) return [];
-
-    const out = [];
-    let remaining = MAX_RESULTS;
-
-    searchSources.forEach((s, i) => {
-      if (remaining <= 0) return;
-      const data = results[i].data ?? [];
-      const items = data.slice(0, remaining);
-      if (items.length === 0) return;
-      remaining -= items.length;
-      out.push({ source: s, items, total: data.length });
-    });
-
-    return out;
-  }, [enabled, ...results.map((r) => r.data)]);
+  const groups = !enabled
+    ? []
+    : searchSources
+        .map((source, i) => {
+          const data = results[i].data ?? [];
+          return { source, items: data.slice(0, MAX_PER_SOURCE), total: data.length };
+        })
+        .filter((g) => g.items.length > 0);
 
   const isLoading = enabled && results.some((r) => r.isLoading);
 

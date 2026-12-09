@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import {
   Dialog,
   DialogContent,
@@ -46,7 +46,6 @@ function AssignmentModal({
     register,
     control,
     handleSubmit,
-    watch,
     formState: { errors, isValid },
   } = useForm({
     mode: "onChange",
@@ -58,8 +57,8 @@ function AssignmentModal({
     },
   });
 
-  const startDate = watch("startDate");
-  const picked = watch("picked");
+  const startDate = useWatch({ control, name: "startDate" });
+  const picked = useWatch({ control, name: "picked" });
   const card = subject ?? picked;
 
   const submit = (values) => {

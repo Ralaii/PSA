@@ -1,29 +1,59 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { contractService } from "@/services/contractService";
 import { useToastMutation } from "@/hooks/useToastMutation";
 import { fileKeys } from "@/hooks/useFiles";
+import { employeeKeys } from "@/hooks/useEmployees";
 import { settingsKeys } from "@/hooks/useAppSettings";
 
 export const contractKeys = {
   all: ["contracts"],
-  forEmployee: (employeeId) => ["contracts", employeeId],
+  forEmployee: (employeeId) => ["contracts", "employee", employeeId],
+  list: (params) => ["contracts", "list", params],
 };
 
 export function useContracts(employeeId, { enabled = true } = {}) {
   return useQuery({
     queryKey: contractKeys.forEmployee(employeeId),
-    queryFn: () => contractService.list(employeeId),
+    queryFn: () => contractService.forEmployee(employeeId),
     enabled: !!employeeId && enabled,
   });
 }
 
-export const useUploadContract = (employeeId) =>
+export function useContractList(params) {
+  return useQuery({
+    queryKey: contractKeys.list(params),
+    queryFn: () => contractService.list(params),
+    placeholderData: keepPreviousData,
+  });
+}
+
+// a contract change can move the employee's current period, position and category
+const changed = [contractKeys.all, employeeKeys.all, settingsKeys.auditAll];
+
+export const useSaveContract = (employeeId) =>
   useToastMutation({
-    mutationFn: (file) => contractService.upload({ employeeId, file }),
-    invalidateKeys: [contractKeys.forEmployee(employeeId), fileKeys.all, settingsKeys.auditAll],
-    messages: {
-      loading: "Uploading contract…",
-      success: "Contract uploaded",
-      error: "Upload failed",
-    },
+    mutationFn: ({ id, body }) =>
+      id ? contractService.update(employeeId, id, body) : contractService.create(employeeId, body),
+    invalidateKeys: changed,
+    messages: { loading: "Saving contract…", success: "Contract saved", error: "Couldn't save the contract" },
+  });
+
+export const useSaveExtension = (employeeId) =>
+  useToastMutation({
+    mutationFn: ({ contractId, extensionId, body }) =>
+      extensionId
+        ? contractService.updateExtension(employeeId, extensionId, body)
+        : contractService.addExtension(employeeId, contractId, body),
+    invalidateKeys: changed,
+    messages: { loading: "Saving extension…", success: "Extension saved", error: "Couldn't save the extension" },
+  });
+
+export const useContractFile = (employeeId) =>
+  useToastMutation({
+    mutationFn: ({ contractId, file, documentId }) =>
+      file
+        ? contractService.uploadFile(employeeId, contractId, file)
+        : contractService.linkFile(employeeId, contractId, documentId),
+    invalidateKeys: [contractKeys.all, fileKeys.all, settingsKeys.auditAll],
+    messages: { loading: "Saving file…", success: "Contract file saved", error: "Couldn't save the file" },
   });

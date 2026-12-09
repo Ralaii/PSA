@@ -1,5 +1,4 @@
 import { employeeService } from "../services/employeeService";
-import { notificationService } from "../services/notificationService";
 import { projectService } from "@/services/projectService";
 import { STATUS_LABEL } from "./projectStatus";
 
@@ -12,6 +11,7 @@ export const searchSources = [
     subtitle: (e) => `${e.employeeNum} · ${e.position}`,
     to: (e) => `/employee/${e.id}`,
   },
+  // (needs notificationService from ../services/notificationService)
   // {
   //   key: "notifications",
   //   label: "Notifications",

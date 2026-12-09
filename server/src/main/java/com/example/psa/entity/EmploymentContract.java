@@ -7,6 +7,8 @@ import lombok.Setter;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -21,6 +23,29 @@ public class EmploymentContract {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "employee_id", nullable = false)
     private Employee employee;
+
+    /** Set on an extension: the contract it extends. Extensions are never extended themselves. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_contract_id")
+    private EmploymentContract parent;
+
+    private String title;
+
+    @ManyToMany
+    @org.hibernate.annotations.BatchSize(size = 50)
+    @JoinTable(name = "contract_projects",
+            joinColumns = @JoinColumn(name = "contract_id"),
+            inverseJoinColumns = @JoinColumn(name = "project_id"))
+    private Set<Project> projects = new LinkedHashSet<>();
+
+    @Column(name = "training_start")
+    private LocalDate trainingStart;
+
+    @Column(name = "training_end")
+    private LocalDate trainingEnd;
+
+    @Column(name = "training_hours")
+    private Integer trainingHours;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "position_id", nullable = false)
@@ -50,8 +75,20 @@ public class EmploymentContract {
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;
 
+    @Column(name = "updated_at")
+    private Instant updatedAt;
+
     @PrePersist
     void onCreate() {
         if (createdAt == null) createdAt = Instant.now();
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        updatedAt = Instant.now();
+    }
+
+    public boolean isExtension() {
+        return parent != null;
     }
 }

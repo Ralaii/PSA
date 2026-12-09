@@ -2,24 +2,34 @@ import { BsChevronLeft, BsChevronRight } from "react-icons/bs";
 import { Plus } from "lucide-react";
 import { Toolbar, ToolButton } from "../ui/Toolbar";
 import ActionButton from "../ui/ActionButton";
+import ToolbarSearch from "../ui/ToolbarSearch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { pillTabClass as tabClass } from "@/components/ui/pillTabs";
 import { EMPLOYEE_TABS } from "@/config/employee/employeeTabs";
 
 
-function EmployeeToolbar({ tab, onTabChange, pager, disabled = false, onAdd }) {
+function EmployeeToolbar({ tab, onTabChange, pager, disabled = false, onAdd, search, onSearch }) {
   return (
     <Toolbar
       left={
-        <Tabs value={tab} onValueChange={onTabChange}>
-          <TabsList className="h-auto gap-1.5 bg-transparent p-0">
-            {EMPLOYEE_TABS.map((t) => (
-              <TabsTrigger key={t.value} value={t.value} className={tabClass}>
-                {t.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <>
+          <Tabs value={tab} onValueChange={onTabChange}>
+            <TabsList className="h-auto gap-1.5 bg-transparent p-0">
+              {EMPLOYEE_TABS.map((t) => (
+                <TabsTrigger key={t.value} value={t.value} className={tabClass}>
+                  {t.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+          {tab === "records" && onSearch && (
+            <>
+              <span className="mx-1 h-5 w-px shrink-0 bg-zinc-200 dark:bg-zinc-700" aria-hidden="true" />
+              <ToolbarSearch value={search} onChange={onSearch} label="Search employees"
+                placeholder="Search name, employee no. or position" className="w-56 lg:w-72" />
+            </>
+          )}
+        </>
       }
       right={
         tab === "records" && (

@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useEmployee } from "../hooks/useEmployees";
 import EmployeeDetailToolbar from "../components/employeeDetail/EmployeeDetailToolbar";
 import EmployeeHeaderSection from "../components/employeeDetail/EmployeeHeaderSection";
 import { EmployeeDetailSkeleton } from "@/components/skeleton/employee/EmployeeDetailSkeleton";
 import { EmployeeErrorCard } from "@/components/error/EmployeeErrorCard";
 import CoeInput from "@/components/layout/CoeInput";
-import ContractDialog from "@/components/employeeDetail/ContractDialog";
 import EmployeeDetailTabs from "@/components/employeeDetail/EmployeeDetailTabs";
 
 function EmployeeDetail() {
@@ -14,7 +13,13 @@ function EmployeeDetail() {
   const navigate = useNavigate();
   const { data: employee, isPending, isError, error } = useEmployee(id);
   const [coeOpen, setCoeOpen] = useState(false);
-  const [contractOpen, setContractOpen] = useState(false);
+  const [, setSearchParams] = useSearchParams();
+  const showContracts = () =>
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("tab", "contracts");
+      return next;
+    }, { replace: true });
 
   if (isPending) return <EmployeeDetailSkeleton />;
   if (isError) return <EmployeeErrorCard error={error} />;
@@ -25,19 +30,13 @@ function EmployeeDetail() {
         employee={employee}
         onEdit={() => navigate(`/employee/${employee.id}/edit`)}
         onPreviewCoe={() => setCoeOpen(true)}
-        onViewContract={() => setContractOpen(true)}
+        onViewContract={showContracts}
       />
 
       <CoeInput
         open={coeOpen}
         onOpenChange={setCoeOpen}
         employeeNumber={employee.employeeNumber}
-      />
-
-      <ContractDialog
-        open={contractOpen}
-        onOpenChange={setContractOpen}
-        employee={employee}
       />
 
       <div className="mx-4 mt-4">

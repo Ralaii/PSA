@@ -25,7 +25,7 @@ function JobPostingApplicantsContent({ job }) {
   const [filter, setFilter] = useState("ALL");
   const [page, setPage] = useState(0);
 
-  const { data, isPending, isError, isPlaceholderData } = useJobPostingApplicants(job.id, {
+  const { data, isPending, isError } = useJobPostingApplicants(job.id, {
     page,
     size: PAGE_SIZE,
     status: filter === "ALL" ? undefined : filter,
