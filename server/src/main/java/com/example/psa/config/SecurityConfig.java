@@ -69,6 +69,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/auth/email/status").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/auth/email/send").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/auth/email").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/auth/password", "/api/auth/username").authenticated()
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/branch/**").authenticated()
                         .requestMatchers("/api/document/**").authenticated()

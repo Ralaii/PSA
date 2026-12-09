@@ -16,11 +16,11 @@ const primaryBtn =
 function StatusBadge({ verified }) {
   return verified ? (
     <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-      Confirmed
+      Verified
     </span>
   ) : (
     <span className="rounded bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
-      Not confirmed
+      Not verified
     </span>
   );
 }

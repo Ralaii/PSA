@@ -60,6 +60,16 @@ export const changeEmailRequest = async ({ email, currentPassword }) => {
   return data; // { email, verified }
 };
 
+// my own sign-in details
+export const changePasswordRequest = async ({ currentPassword, newPassword }) => {
+  await api.put("/api/auth/password", { currentPassword, newPassword });
+};
+
+export const changeUsernameRequest = async ({ username, currentPassword }) => {
+  const { data } = await api.put("/api/auth/username", { username, currentPassword });
+  return data; // the refreshed "me"
+};
+
 export const sendVerificationRequest = async () => {
   const { data } = await api.post("/api/auth/email/send");
   return data; // { mailConfigured }

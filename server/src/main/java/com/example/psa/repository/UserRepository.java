@@ -17,6 +17,8 @@ import java.util.UUID;
 public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByUsername(String username);
 
+    boolean existsByUsernameIgnoreCaseAndIdNot(String username, UUID id);
+
     /** Settings > Accounts; self is filled in by the service. */
     @Query("""
         select new com.example.psa.dto.response.account.AccountResponse(

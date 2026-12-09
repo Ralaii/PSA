@@ -13,6 +13,7 @@ import EmployeeHeaderSection from "@/components/employeeDetail/EmployeeHeaderSec
 import EmployeeDetailTabs from "@/components/employeeDetail/EmployeeDetailTabs";
 import { EmployeeDetailSkeleton } from "@/components/skeleton/employee/EmployeeDetailSkeleton";
 import MyEmailCard from "@/components/profile/MyEmailCard";
+import SignInSecurityCard from "@/components/profile/SignInSecurityCard";
 
 // My Profile: HR and Admins are employees too, so this is their own Employee Detail.
 function Profile() {
@@ -29,6 +30,7 @@ function Profile() {
     return (
       <>
       <MyEmailCard />
+      <SignInSecurityCard />
       <Card className="mx-4 mt-4 flex flex-col items-center px-6 py-12 text-center">
         <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           {notLinked ? "No employee record yet" : "Your profile couldn't be loaded"}
@@ -67,6 +69,7 @@ function Profile() {
       <ContractDialog open={contractOpen} onOpenChange={setContractOpen} employee={employee} />
 
       <MyEmailCard />
+      <SignInSecurityCard />
 
       <div className="mx-4 mt-4">
         <EmployeeHeaderSection employee={employee} />

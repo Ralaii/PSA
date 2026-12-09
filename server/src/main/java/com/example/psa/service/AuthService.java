@@ -38,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -84,9 +85,23 @@ public class AuthService {
         }
     }
 
+    /**
+     * Sign-in accepts a username or a confirmed email. Only confirmed addresses count, so nobody can
+     * claim someone else's email to take over (or block) their email sign-in. An unknown or
+     * ambiguous email is left as-is and simply fails like a wrong username.
+     */
+    String resolveUsername(String identifier) {
+        String id = identifier.trim();
+        if (!id.contains("@") || userRepository.findByUsername(id).isPresent()) return id;
+        List<User> matches = userRepository.findAllByEmail(id).stream().filter(User::isEmailVerified).toList();
+        return matches.size() == 1 ? matches.getFirst().getUsername() : id;
+    }
+
     @Transactional
     public LoginResult login(LoginRequest request) {
-        if (loginAttempts.isLocked(request.username())) {
+        // lockout is per account, whichever of username or email was typed
+        String username = resolveUsername(request.username());
+        if (loginAttempts.isLocked(username)) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                     "Too many failed sign-in attempts. Try again in "
                             + loginAttempts.lockMinutes() + " minutes.");
@@ -96,15 +111,15 @@ public class AuthService {
         try {
             accountAuthentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
-                            request.username(),
+                            username,
                             request.password()
                     )
             );
         } catch (BadCredentialsException e) {
-            loginAttempts.recordFailure(request.username());
+            loginAttempts.recordFailure(username);
             throw e;
         }
-        loginAttempts.reset(request.username());
+        loginAttempts.reset(username);
 
         Object principal = accountAuthentication.getPrincipal();
         if (!(principal instanceof  CustomUserDetails userDetails)) {
