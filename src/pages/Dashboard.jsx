@@ -29,7 +29,7 @@ function Dashboard() {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <LengthOfService rows={data?.longestServing} asOf={data?.asOf} isPending={isPending} isError={isError} />
+        <LengthOfService rows={data?.longestServing} isPending={isPending} isError={isError} />
         <ContractsEnding data={data?.contractsEnding} asOf={data?.asOf} isPending={isPending} isError={isError} />
       </div>
     </div>

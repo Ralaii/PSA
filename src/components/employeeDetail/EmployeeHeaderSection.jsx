@@ -1,18 +1,18 @@
-import { BsBriefcase, BsBuilding, BsCalendar3, BsGeoAlt } from "react-icons/bs";
+import { BsBriefcase, BsBuilding, BsCalendar3, BsClockHistory, BsGeoAlt } from "react-icons/bs";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import { getEmployeeStatus } from "@/config/employee/employeeStatus";
 import { formatDate, getInitials } from "@/utils/format";
 import { formatEnum } from "@/lib/format";
-import { formatTenure } from "@/utils/employee";
+import { formatServiceLength } from "@/utils/employee";
+import ReviewFlagBadge from "./ReviewFlagBadge";
 import InfoStat from "../layout/InfoStat";
 
 function EmployeeHeaderSection({ employee }) {
   const status = getEmployeeStatus(employee.status);
-  // Separated employees' tenure stops at their separation date (once the API sends it).
-  const tenure = formatTenure(employee.hireDate, employee.separatedAt ?? undefined);
-  let hired = employee.hireDate ? formatDate(employee.hireDate) : null;
-  if (hired && tenure) hired += ` (${tenure})`;
+  const hired = employee.hireDate ? formatDate(employee.hireDate) : null;
+  const service = employee.serviceLength;
+  const serviceText = formatServiceLength(service);
   const subtitle = [employee.position, formatEnum(employee.category)].filter(Boolean).join(" · ");
 
   return (
@@ -34,6 +34,7 @@ function EmployeeHeaderSection({ employee }) {
           </h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <Badge cls={status.cls}>{status.label}</Badge>
+            <ReviewFlagBadge serviceLength={service} />
             {subtitle && (
               <span className="truncate text-sm text-zinc-500 dark:text-zinc-400">{subtitle}</span>
             )}
@@ -41,11 +42,16 @@ function EmployeeHeaderSection({ employee }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 divide-y divide-zinc-200 border-t border-zinc-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4 dark:divide-zinc-800 dark:border-zinc-800">
+      <div className="grid grid-cols-1 divide-y divide-zinc-200 border-t border-zinc-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-5 dark:divide-zinc-800 dark:border-zinc-800">
         <InfoStat icon={BsBriefcase} label="Position" value={employee.position} />
         <InfoStat icon={BsBuilding} label="Department" value={employee.department} />
         <InfoStat icon={BsGeoAlt} label="Branch" value={employee.branch?.name} />
         <InfoStat icon={BsCalendar3} label="Date hired" value={hired} />
+        <InfoStat
+          icon={BsClockHistory}
+          label="Length of service"
+          value={serviceText && `${serviceText} (${service.days.toLocaleString()} days)`}
+        />
       </div>
     </Card>
   );

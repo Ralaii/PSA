@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/skeleton/shared/ListSkeleton";
 import { useContracts } from "@/hooks/useContracts";
 import { formatDate, formatEnum } from "@/lib/format";
+import { formatServiceLength } from "@/utils/employee";
+import ReviewFlagBadge from "@/components/employeeDetail/ReviewFlagBadge";
 import { errorMessage } from "@/utils/apiError";
 import ContractFormDialog from "./ContractFormDialog";
 import ExtensionDialog from "./ExtensionDialog";
@@ -154,9 +156,20 @@ function EmployeeContractsContent({ employee }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          {contracts.length} contract{contracts.length === 1 ? "" : "s"}, newest first.
-        </p>
+        <div className="space-y-0.5">
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Length of service:</span>
+            <span className="font-medium">
+              {formatServiceLength(data.serviceLength) ?? "—"}
+              {data.serviceLength?.days ? ` (${data.serviceLength.days.toLocaleString()} days)` : ""}
+            </span>
+            <ReviewFlagBadge serviceLength={data.serviceLength} />
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {contracts.length} contract{contracts.length === 1 ? "" : "s"}, newest first. Counts every contract and
+            extension day, gaps excluded; 30 days = 1 month, 12 months = 1 year.
+          </p>
+        </div>
         <Button onClick={() => setForm({})}>
           <Plus className="size-4" /> Add contract
         </Button>

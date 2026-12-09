@@ -13,6 +13,7 @@ public record EmployeeContractResponse(
         LocalDate contractEndDate,
         List<ContractResponse> contracts,
         List<ContractFileResponse> files,
-        List<RehireFlag> rehireFlags
+        List<RehireFlag> rehireFlags,
+        com.example.psa.dto.response.employee.ServiceLength serviceLength
 ) {
 }

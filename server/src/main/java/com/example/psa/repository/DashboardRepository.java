@@ -49,8 +49,7 @@ public interface DashboardRepository extends Repository<Employee, UUID> {
         where e.status not in :separated
         order by e.hireDate asc, p.lastName asc
     """)
-    List<TenureRow> findLongestServing(@Param("separated") Collection<EmploymentStatus> separated,
-                                       Pageable pageable);
+    List<TenureRow> findCurrentPersonnel(@Param("separated") Collection<EmploymentStatus> separated);
 
     /** Fixed-term contracts of current personnel ending on or before :until, overdue ones first. */
     @Query("""

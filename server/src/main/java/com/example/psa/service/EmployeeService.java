@@ -24,6 +24,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class EmployeeService {
     private final EmployeeRepository employeeRepository;
+    private final com.example.psa.repository.EmploymentContractRepository contractRepository;
     private final RedisCache redisCache;
 
     //  FETCH EMPLOYEE DETAILS
@@ -48,7 +49,11 @@ public class EmployeeService {
     private EmployeeDetailResponse loadEmployeeDetails(UUID id) {
         Employee e = employeeRepository.findDetailsById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Employee not found."));
-        return EmployeeDetailResponse.from(e);
+        return EmployeeDetailResponse.from(e, ServiceLengthCalculator.of(
+                contractRepository.findPeriods(id).stream()
+                        .map(p -> new ServiceLengthCalculator.Period(p.startDate(), p.endDate()))
+                        .toList(),
+                java.time.LocalDate.now()));
     }
 
     //  FETCH EMPLOYEES LISTS

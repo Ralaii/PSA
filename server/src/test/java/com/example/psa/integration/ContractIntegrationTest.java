@@ -112,7 +112,12 @@ class ContractIntegrationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.contractEndDate").value("2025-12-31"))
                 .andExpect(jsonPath("$.contracts", hasSize(2)))
                 .andExpect(jsonPath("$.contracts[0].effectiveEndDate").value("2025-12-31"))
-                .andExpect(jsonPath("$.contracts[0].extensions", hasSize(1)));
+                .andExpect(jsonPath("$.contracts[0].extensions", hasSize(1)))
+                // 352 (Jan 15 - Dec 31, 2024, a leap year) + 181 + 184 (the extension), inclusive
+                .andExpect(jsonPath("$.serviceLength.days").value(717))
+                .andExpect(jsonPath("$.serviceLength.years").value(1))
+                .andExpect(jsonPath("$.serviceLength.months").value(11))
+                .andExpect(jsonPath("$.serviceLength.remainingDays").value(27));
 
         // the contract can't be moved past its extension
         send(put(base() + "/" + contractId), contract("2025-01-01", "2025-07-15"))

@@ -90,7 +90,9 @@ public class ContractService {
                         c.getStartDate(), effectiveEnd(c, extensions.getOrDefault(c.getId(), List.of())),
                         c.getUnsatisfactoryReason()))
                 .toList();
-        return new EmployeeContractResponse(e.getContractStartDate(), e.getContractEndDate(), contracts, files, flags);
+        var service = ServiceLengthCalculator.of(all.stream()
+                .map(c -> new ServiceLengthCalculator.Period(c.getStartDate(), c.getEndDate())).toList(), today);
+        return new EmployeeContractResponse(e.getContractStartDate(), e.getContractEndDate(), contracts, files, flags, service);
     }
 
     /** Contracts page: one row per contract, its period including extensions. */
