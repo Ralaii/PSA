@@ -1,5 +1,6 @@
 package com.example.psa.service;
 
+import com.example.psa.exception.BadRequestException;
 import com.example.psa.dto.response.audit.ActorInfo;
 import com.example.psa.dto.response.audit.AuditLogResponse;
 import com.example.psa.dto.response.audit.IdLabel;
@@ -37,7 +38,7 @@ public class AuditTrailService {
     public PageResponse<AuditLogResponse> list(String action, String entityType, String user,
                                                LocalDate from, LocalDate to, int page, int size) {
         if (from != null && to != null && to.isBefore(from)) {
-            throw new IllegalArgumentException("The end date is before the start date.");
+            throw new BadRequestException("The end date is before the start date.");
         }
         Instant fromTs = from == null ? null : from.atStartOfDay(OFFICE_ZONE).toInstant();
         Instant toTs = to == null ? null : to.plusDays(1).atStartOfDay(OFFICE_ZONE).toInstant();

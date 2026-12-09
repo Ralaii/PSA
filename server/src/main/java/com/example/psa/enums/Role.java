@@ -4,5 +4,7 @@ public enum Role {
     APPLICANT,
     USER,
     ADMIN,
-    HR
+    HR,
+    /** Exactly one (SUPERADMIN_USERNAME): everything an Admin can do, plus managing Admins. */
+    SUPERADMIN
 }

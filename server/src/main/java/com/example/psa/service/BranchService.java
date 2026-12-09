@@ -1,5 +1,6 @@
 package com.example.psa.service;
 
+import com.example.psa.exception.BadRequestException;
 import com.example.psa.audit.AuditAction;
 import com.example.psa.audit.AuditDiff;
 import com.example.psa.audit.AuditEntry;
@@ -56,7 +57,7 @@ public class BranchService {
         Branch branch = branchRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(NOT_FOUND));
         if (!Boolean.TRUE.equals(branch.getActive())) {
-            throw new IllegalArgumentException("Branch is inactive.");
+            throw new BadRequestException("Branch is inactive.");
         }
         return branch;
     }
@@ -162,10 +163,10 @@ public class BranchService {
 
     static String normalize(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Branch name is required.");
+            throw new BadRequestException("Branch name is required.");
         }
         String n = name.trim().replaceAll("\\s+", " ");
-        if (n.length() > 255) throw new IllegalArgumentException("Branch name is too long.");
+        if (n.length() > 255) throw new BadRequestException("Branch name is too long.");
         return n;
     }
 

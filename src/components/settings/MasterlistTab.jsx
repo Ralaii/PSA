@@ -2,14 +2,14 @@ import { useSearchParams } from "react-router";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { pillTabClass } from "@/components/ui/pillTabs";
 import { useMe } from "@/hooks/useMe";
-import { ROLE } from "@/config/constant/role";
+import { ADMIN_ROLES, STAFF_ROLES } from "@/config/constant/role";
 import PositionsTab from "./PositionsTab";
 import BranchesTab from "./BranchesTab";
 
 // Lists other screens pick from. Hidden per role like the Settings tabs; the backend enforces the same.
 const LISTS = [
-  { value: "positions", label: "Positions", roles: [ROLE.HR, ROLE.ADMIN], render: () => <PositionsTab /> },
-  { value: "branches", label: "Branches", roles: [ROLE.ADMIN], render: () => <BranchesTab /> },
+  { value: "positions", label: "Positions", roles: STAFF_ROLES, render: () => <PositionsTab /> },
+  { value: "branches", label: "Branches", roles: ADMIN_ROLES, render: () => <BranchesTab /> },
 ];
 
 function MasterlistTab() {

@@ -11,6 +11,7 @@ import com.example.psa.enums.ProjectStatus;
 import com.example.psa.repository.EmployeeRepository;
 import com.example.psa.repository.ProjectRepository;
 import lombok.RequiredArgsConstructor;
+import com.example.psa.security.RlsContext;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 
@@ -24,7 +25,12 @@ public class DavDataSeeder implements CommandLineRunner {
     private final ProjectRepository projectRepository;
 
     @Override
-    public void run(String... args) throws Exception {
+    public void run(String... args) {
+        // dev data, written by the app itself (Row Level Security: system)
+        RlsContext.asSystem(this::seed);
+    }
+
+    private void seed() {
         if (employeeRepository.count() > 0) return;
 
         Employee juan = employee("EMP-0001", "Juan", "Dela Cruz", "S", "juan@example.com");

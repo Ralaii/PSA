@@ -1,4 +1,5 @@
 export const ROLE = {
+  SUPERADMIN: "SUPERADMIN",
   ADMIN: "ADMIN",
   HR: "HR",
   USER: "USER",
@@ -11,6 +12,19 @@ export const ROLE = {
 export const ROLE_HOME = {
   HR: "/dashboard",
   ADMIN: "/dashboard",
+  SUPERADMIN: "/dashboard",
+};
+
+// The Super Admin can do everything an Admin can (plus manage Admins).
+export const ADMIN_ROLES = [ROLE.ADMIN, ROLE.SUPERADMIN];
+export const STAFF_ROLES = [ROLE.HR, ...ADMIN_ROLES];
+
+export const ROLE_LABEL = {
+  SUPERADMIN: "Super Admin",
+  ADMIN: "Admin",
+  HR: "HR",
+  USER: "User",
+  APPLICANT: "Applicant",
 };
 
 // Signed in, but the role has no portal: explains why and offers a logout.

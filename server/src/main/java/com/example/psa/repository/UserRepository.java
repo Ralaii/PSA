@@ -6,6 +6,7 @@ import com.example.psa.enums.AccountStatus;
 import com.example.psa.enums.Role;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -27,4 +28,14 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     List<AccountResponse> findAccounts();
 
     long countByRoleAndStatus(Role role, AccountStatus status);
+
+    long countByRoleInAndStatus(java.util.Collection<Role> roles, AccountStatus status);
+
+    Optional<User> findFirstByRole(Role role);
+
+    boolean existsByPeopleId(UUID peopleId);
+
+    /** Does some account already use this email? */
+    @Query("select count(u) > 0 from User u where lower(u.people.email) = lower(:email)")
+    boolean existsByEmail(@Param("email") String email);
 }

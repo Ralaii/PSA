@@ -1,8 +1,9 @@
+import { ROLE_LABEL } from "@/config/constant/role";
 import UserMenuDropdown from "./UserMenuDropdown";
 import Dropdown from "../ui/Dropdown";
 
 const getInitials = (name = "") => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
-const formatRole = (role = "") => role.charAt(0) + role.slice(1).toLocaleLowerCase().replace(/_/g, " ");
+const formatRole = (role = "") => ROLE_LABEL[role] ?? role.charAt(0) + role.slice(1).toLocaleLowerCase().replace(/_/g, " ");
 
 function UserMenu({user, logout, isLoggingOut}) {
   return(

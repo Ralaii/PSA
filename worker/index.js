@@ -13,6 +13,11 @@ export default {
         const headers = new Headers(request.headers);
         headers.delete('Origin');
         headers.delete('Referer');
+        // the real client IP, for the backend's rate limiter. set() overwrites anything
+        // the client sent under these names, so they can't be spoofed through the worker
+        headers.set('X-Client-IP', request.headers.get('CF-Connecting-IP') ?? '');
+        if (env.PROXY_SECRET) headers.set('X-Proxy-Secret', env.PROXY_SECRET);
+        else headers.delete('X-Proxy-Secret');
 
         console.log(`proxy ${request.method} ${url.pathname} -> ${target.host}`);
 

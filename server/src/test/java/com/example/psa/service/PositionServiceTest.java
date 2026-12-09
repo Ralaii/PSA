@@ -1,5 +1,6 @@
 package com.example.psa.service;
 
+import com.example.psa.exception.BadRequestException;
 import com.example.psa.audit.AuditAction;
 import com.example.psa.audit.AuditEntry;
 import com.example.psa.dto.response.position.PositionRow;
@@ -71,7 +72,7 @@ class PositionServiceTest {
     @Test
     void create_rejectsBlankName() {
         assertThatThrownBy(() -> service.createPosition(actorId, "   "))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(BadRequestException.class);
     }
 
     @Test

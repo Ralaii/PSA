@@ -5,6 +5,18 @@ export const loginSchema = z.object({
   password: z.string().trim().min(1, "Password is required")
 })
 
+// the invite link page: email and role come from the invitation
+export const acceptInviteSchema = z.object({
+  firstName: z.string().trim().min(1, "First name is required").max(100, "First name is too long"),
+  lastName: z.string().trim().min(1, "Last name is required").max(100, "Last name is too long"),
+  username: z.string().trim().min(4, "Username must be at least 4 characters long").max(20, "Username must be at most 20 characters long"),
+  password: z.string().min(8, "Password must be at least 8 characters long").max(72, "Password is too long"),
+  confirmPassword: z.string().min(1, "Confirm your password"),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
+});
+
 export const registerSchema = z.object({
   firstName: z.string().trim().min(1, "First name is required").max(100, "First name is too long"),
   lastName: z.string().trim().min(1, "Last name is required").max(100, "Last name is too long"),

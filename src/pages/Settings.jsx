@@ -4,7 +4,7 @@ import { Database, History, ListTree, PenLine, UserCog } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { pillTabClass } from "@/components/ui/pillTabs";
 import { useMe } from "@/hooks/useMe";
-import { ROLE } from "@/config/constant/role";
+import { ADMIN_ROLES, STAFF_ROLES } from "@/config/constant/role";
 import PreferencesTab from "@/components/settings/PreferencesTab";
 import CoeSignatoryTab from "@/components/settings/CoeSignatoryTab";
 import MasterlistTab from "@/components/settings/MasterlistTab";
@@ -12,8 +12,8 @@ import AuditTrailTab from "@/components/settings/AuditTrailTab";
 import AccountsTab from "@/components/settings/AccountsTab";
 import BackupTab from "@/components/settings/BackupTab";
 
-const STAFF = [ROLE.HR, ROLE.ADMIN];
-const ADMIN = [ROLE.ADMIN];
+const STAFF = STAFF_ROLES;
+const ADMIN = ADMIN_ROLES;
 
 // Tabs a role doesn't have are hidden; the backend enforces the same rules.
 const TABS = [

@@ -45,3 +45,5 @@ export const sidebarItems = {
     { to: "/trash",    label: "Trash",    icon: BsTrash },
   ],
 };
+// the Super Admin sees what an Admin sees
+sidebarItems[ROLE.SUPERADMIN] = sidebarItems[ROLE.ADMIN];

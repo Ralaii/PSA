@@ -27,7 +27,7 @@ public class SessionService {
     public Optional<User> refresh(UUID sessionId){
         Instant now = Instant.now();
 
-        return sessionRepository.findById(sessionId)
+        return sessionRepository.findWithUserById(sessionId)
                 .filter(s -> s.getRevokedAt() == null)
                 .filter(s -> s.getExpiresAt().isAfter(now))
                 .filter(s -> s.getLastSeenAt()
@@ -40,15 +40,16 @@ public class SessionService {
                 });
     }
 
+    /** Deletes sessions that expired more than a day ago; returns how many. */
     @Transactional
-    public void purgeExpiredSessions(){
-        sessionRepository.deleteByExpiresAtBefore(Instant.now().minus(Duration.ofDays(1)));
+    public int purgeExpiredSessions(){
+        return sessionRepository.deleteExpiredBefore(Instant.now().minus(Duration.ofDays(1)));
     }
 
-    @Transactional()
+    @Transactional(readOnly = true)
     public Optional<User> findActiveUser(UUID sessionId){
         Instant now = Instant.now();
-        return sessionRepository.findById(sessionId)
+        return sessionRepository.findWithUserById(sessionId)
                 .filter(s -> s.getRevokedAt() == null)
                 .filter(s -> s.getExpiresAt().isAfter(now))
                 .filter(s -> s.getUser().getStatus() == AccountStatus.ACTIVE)

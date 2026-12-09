@@ -1,5 +1,6 @@
 package com.example.psa.service;
 
+import com.example.psa.exception.BadRequestException;
 import com.example.psa.entity.Employee;
 import com.example.psa.entity.People;
 import com.example.psa.enums.DocumentType;
@@ -48,7 +49,7 @@ class DocumentServiceFilesTest {
 
         service.listFiles(" Juan ", DocumentType.CONTRACT, "expiring", 0, 25);
 
-        verify(documentRepository).findFiles(eq("juan"), eq(EnumSet.of(DocumentType.CONTRACT)),
+        verify(documentRepository).findFiles(eq("%juan%"), eq(EnumSet.of(DocumentType.CONTRACT)),
                 eq(false), eq(today), eq(today.plusDays(31)), any());
     }
 
@@ -75,14 +76,14 @@ class DocumentServiceFilesTest {
     @Test
     void listFiles_rejectsUnknownExpiryFilter() {
         assertThatThrownBy(() -> service.listFiles(null, null, "soon", 0, 25))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(BadRequestException.class);
     }
 
     @Test
     void uploadForEmployee_rejectsPastExpiry_beforeStoringAnything() {
         assertThatThrownBy(() -> service.uploadForEmployee(actorId, UUID.randomUUID(), DocumentType.CONTRACT,
                 LocalDate.now().minusDays(1), pdf))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(BadRequestException.class);
         verifyNoInteractions(storage);
     }
 

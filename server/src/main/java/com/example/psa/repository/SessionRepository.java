@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface SessionRepository extends JpaRepository<UserSession, UUID> {
@@ -21,5 +22,12 @@ public interface SessionRepository extends JpaRepository<UserSession, UUID> {
 
     boolean existsByIdAndRevokedAtIsNull(UUID sessionId);
 
-    void deleteByExpiresAtBefore(Instant cutoff);
+    // session + user in one query: runs on every authenticated request
+    @Query("select s from UserSession s join fetch s.user where s.id = :id")
+    Optional<UserSession> findWithUserById(@Param("id") UUID id);
+
+    // bulk delete: the derived deleteBy... loads every row into memory first
+    @Modifying
+    @Query("delete from UserSession s where s.expiresAt < :cutoff")
+    int deleteExpiredBefore(@Param("cutoff") Instant cutoff);
 }

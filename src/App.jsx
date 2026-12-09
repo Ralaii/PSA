@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import MainLayout from "./components/layout/MainLayout";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import AcceptInvite from "./pages/AcceptInvite";
 import AuthLayout from "./components/layout/AuthLayout";
 import Dashboard from "./pages/Dashboard";
 import Employee from "./pages/Employee";
@@ -27,9 +28,9 @@ import ApplicantForm from "./pages/applicant/ApplicantForm";
 import EmployeeEdit from "./pages/EmployeeEdit";
 import EmployeeCreate from "./pages/EmployeeCreate";
 import NoAccess from "./pages/NoAccess";
-import { NO_ACCESS_PATH } from "./config/constant/role";
+import { NO_ACCESS_PATH, ADMIN_ROLES, STAFF_ROLES } from "./config/constant/role";
 
-const STAFF = ['HR', 'ADMIN'];
+const STAFF = STAFF_ROLES;
 
 function App() {
   return(
@@ -41,6 +42,7 @@ function App() {
           <Route element={<AuthLayout/>}>
             <Route path="/login" element={<Login/>}/>
             <Route path="/register" element={<Register/>}/>
+            <Route path="/invite/:token" element={<AcceptInvite/>}/>
           </Route>
         </Route>
 
@@ -89,7 +91,7 @@ function App() {
             <Route path="/files" element={<Files />} />
 
             {/* ADMIN ONLY: nested in the same layout, so it doesn't remount when moving to /trash */}
-            <Route element={<ProtectedRoute roles={[ROLE.ADMIN]} />}>
+            <Route element={<ProtectedRoute roles={ADMIN_ROLES} />}>
               <Route path="/trash" element={<Trash />} />
             </Route>
           </Route>
