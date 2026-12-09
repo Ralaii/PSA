@@ -28,10 +28,10 @@ function UserMenu({user, logout, isLoggingOut}) {
       )}
     >
       {({ close }) => 
-      <UserMenuDropdown 
-        user={user} 
+      <UserMenuDropdown
         onClose={close} 
         onLogout={logout}
+        isLoggingOut={isLoggingOut}
       />}
       </Dropdown>
 

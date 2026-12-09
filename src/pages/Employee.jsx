@@ -1,18 +1,21 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import EmployeeToolbar from "../components/employee/EmployeeToolbar";
 import { EMPLOYEE_TABS } from "@/config/employee/employeeTabs";
 import EmployeeTable from "../components/employee/EmployeeTable";
 import CoeTab from "../components/employee/CoeTab";
+import LengthOfServiceTable from "../components/employee/LengthOfServiceTable";
+import ReviewFilter from "../components/employee/ReviewFilter";
 import { usePagination } from "../hooks/usePagination";
 import { useQueryParams } from "../hooks/useQueryParams";
-import { useEmployees } from "../hooks/useEmployees";
+import { useUrlSearch } from "../hooks/useUrlSearch";
+import { useEmployees, useLengthOfService } from "../hooks/useEmployees";
 import EmployeeStatusFilter from "../components/employee/EmployeeStatusFilter";
 import { EMPLOYEE_STATUS, EMPLOYEE_STATUS_FILTERS } from "@/config/employee/employeeStatus";
 
 const PAGE_SIZE = 25;
 // Status lives in the URL so it survives opening an employee and coming back.
-const FILTER_DEFAULTS = { q: "", status: "ALL" };
+const FILTER_DEFAULTS = { q: "", status: "ALL", review: "" };
 const STATUS_VALUES = new Set(EMPLOYEE_STATUS_FILTERS.map((f) => f.value));
 const TAB_VALUES = EMPLOYEE_TABS.map((t) => t.value);
 
@@ -35,6 +38,7 @@ function Employee() {
   const { values, set, resetKey } = useQueryParams(FILTER_DEFAULTS);
   const status = STATUS_VALUES.has(values.status) ? values.status : "ALL";
   const [page, setPage] = useState(0);
+  const [searchText, setSearchText] = useUrlSearch(values.q, useCallback((v) => set("q", v), [set]));
 
   const q = values.q.trim();
   const { data, isPending, isError, isPlaceholderData } = useEmployees({
@@ -50,6 +54,20 @@ function Employee() {
     serverTotal: data?.totalElements ?? 0,
   });
   const visible = pager.pageItems;
+
+  // Length of Service tab: its own page, same search box
+  const reviewOnly = values.review === "1";
+  const [servicePage, setServicePage] = useState(0);
+  const service = useLengthOfService({
+    page: servicePage, size: PAGE_SIZE, q, review: reviewOnly, enabled: tab === "service",
+  });
+  const serviceRows = service.data?.content ?? [];
+  const servicePager = usePagination(serviceRows, PAGE_SIZE, {
+    resetKey,
+    page: servicePage,
+    setPage: setServicePage,
+    serverTotal: service.data?.totalElements ?? 0,
+  });
 
   // Jumps to the COE tab with this employee picked. Not `replace`, so Back returns to Records.
   const openCoe = (employee) => {
@@ -70,9 +88,11 @@ function Employee() {
       <EmployeeToolbar
         tab={tab}
         onTabChange={handleTabChange}
-        pager={pager}
-        disabled={isPlaceholderData}
+        pager={tab === "service" ? servicePager : pager}
+        disabled={tab === "service" ? service.isPlaceholderData : isPlaceholderData}
         onAdd={goToCreate}
+        search={searchText}
+        onSearch={setSearchText}
       />
 
       <div className="mt-5">
@@ -88,6 +108,20 @@ function Employee() {
               statusLabel={EMPLOYEE_STATUS[status]?.label}
               onAdd={goToCreate}
               onPreviewCoe={openCoe}
+              detailEmployee={detailEmployee}
+            />
+          </div>
+        ) : tab === "service" ? (
+          <div className="space-y-3">
+            <ReviewFilter value={reviewOnly} onChange={(v) => set("review", v ? "1" : "")} />
+            <LengthOfServiceTable
+              items={serviceRows}
+              startRank={servicePager.rangeStart || 1}
+              isPending={service.isPending}
+              isError={service.isError}
+              dimmed={service.isPlaceholderData}
+              query={q}
+              reviewOnly={reviewOnly}
               detailEmployee={detailEmployee}
             />
           </div>

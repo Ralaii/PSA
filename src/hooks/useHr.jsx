@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { previewCoe } from "@/services/hrService";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { coeRequestService, previewCoe } from "@/services/hrService";
+import { useToastMutation } from "@/hooks/useToastMutation";
+import { dashboardKeys } from "@/hooks/useDashboard";
+import { settingsKeys } from "@/hooks/useAppSettings";
 
 export function useCoePreview(employeeNumber) {
   const [url, setUrl] = useState(null);
@@ -24,3 +27,33 @@ export function useCoePreview(employeeNumber) {
 
   return { url, isPending, error, generate: mutate };
 }
+
+export const coeRequestKeys = {
+  all: ["coe-requests"],
+  forEmployee: (employeeNumber) => ["coe-requests", employeeNumber],
+};
+
+/** COEs this person asked for (walk-in or email), newest first. */
+export function useCoeRequests(employeeNumber) {
+  return useQuery({
+    queryKey: coeRequestKeys.forEmployee(employeeNumber),
+    queryFn: () => coeRequestService.list(employeeNumber),
+    enabled: !!employeeNumber,
+  });
+}
+
+const coeRequestChanged = [coeRequestKeys.all, dashboardKeys.all, settingsKeys.auditAll];
+
+export const useLogCoeRequest = (employeeNumber) =>
+  useToastMutation({
+    mutationFn: (body) => coeRequestService.log(employeeNumber, body),
+    invalidateKeys: coeRequestChanged,
+    messages: { loading: "Logging request…", success: "COE request logged", error: "Couldn't log the request" },
+  });
+
+export const useDeleteCoeRequest = () =>
+  useToastMutation({
+    mutationFn: (id) => coeRequestService.remove(id),
+    invalidateKeys: coeRequestChanged,
+    messages: { loading: "Removing…", success: "Log entry removed", error: "Couldn't remove the entry" },
+  });

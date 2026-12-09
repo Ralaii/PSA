@@ -32,6 +32,7 @@ public class DashboardService {
             .collect(Collectors.toCollection(() -> EnumSet.noneOf(EmploymentStatus.class)));
 
     private final DashboardRepository dashboardRepository;
+    private final LengthOfServiceService lengthOfServiceService;
     private final RedisCache redisCache;
 
     /** Seven count/list queries per load; cached briefly (keyed by day) instead of evicted on every write. */
@@ -48,6 +49,11 @@ public class DashboardService {
         );
     }
 
+    /** Current personnel with the most recorded service (contracts and extensions), most first. */
+    private java.util.List<com.example.psa.dto.response.dashboard.TenureRow> longestServing(LocalDate today) {
+        return lengthOfServiceService.ranked(today).stream().limit(LIST_LIMIT).toList();
+    }
+
     private DashboardResponse loadDashboard(ZoneId zone, LocalDate today) {
         LocalDate monthStart = today.withDayOfMonth(1);
         LocalDate contractUntil = today.plusDays(CONTRACT_WINDOW_DAYS);
@@ -58,9 +64,7 @@ public class DashboardService {
         Stats stats = new Stats(
                 employees.personnel(),
                 employees.activeContracts(),
-                dashboardRepository.countCoesIssued(
-                        monthStart.atStartOfDay(zone).toInstant(),
-                        monthStart.plusMonths(1).atStartOfDay(zone).toInstant()),
+                dashboardRepository.countCoesIssued(monthStart, monthStart.plusMonths(1)),
                 files.files(),
                 files.bytes()
         );
@@ -74,7 +78,7 @@ public class DashboardService {
         return new DashboardResponse(
                 today,
                 stats,
-                dashboardRepository.findLongestServing(SEPARATED, PageRequest.of(0, LIST_LIMIT)),
+                longestServing(today),
                 contracts
         );
     }

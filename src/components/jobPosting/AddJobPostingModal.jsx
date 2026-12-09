@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { todayISO } from "@/utils/project";
 import { useCreateJobPosting } from "@/hooks/useJobPosting";
 import { InputField } from "./InputField";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import EntityCombobox from "@/components/ui/EntityCombobox";
 import { useBranchOptions } from "@/hooks/useBranch";
 
@@ -23,7 +23,7 @@ function AddJobPostingModal({ onClose }) {
   const uid = useId();
   const create = useCreateJobPosting();
 
-  const { register, control, handleSubmit, watch, formState: { errors, isValid } } = useForm({
+  const { register, control, handleSubmit, formState: { errors, isValid } } = useForm({
     mode: "onChange",
     defaultValues: {
       title: "",
@@ -35,7 +35,7 @@ function AddJobPostingModal({ onClose }) {
       requirements: "",
     },
   });
-  const startDate = watch("startDate");
+  const startDate = useWatch({ control, name: "startDate" });
 
   const submit = (v, status) =>
     create.mutate(

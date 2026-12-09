@@ -11,7 +11,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -49,8 +48,7 @@ public interface DashboardRepository extends Repository<Employee, UUID> {
         where e.status not in :separated
         order by e.hireDate asc, p.lastName asc
     """)
-    List<TenureRow> findLongestServing(@Param("separated") Collection<EmploymentStatus> separated,
-                                       Pageable pageable);
+    List<TenureRow> findCurrentPersonnel(@Param("separated") Collection<EmploymentStatus> separated);
 
     /** Fixed-term contracts of current personnel ending on or before :until, overdue ones first. */
     @Query("""
@@ -71,13 +69,12 @@ public interface DashboardRepository extends Repository<Employee, UUID> {
 
 
 
-    /** COEs are not stored as files; each generated PDF is recorded in the audit log. */
+    /** COEs someone asked for (the COE request log); previews are not counted. */
     @Query("""
-        select count(a) from AuditLogs a
-        where a.action = 'GENERATE' and a.entityType = 'COE'
-          and a.createdAt >= :from and a.createdAt < :to
+        select count(r) from CoeRequestLog r
+        where r.requestedOn >= :from and r.requestedOn < :to
     """)
-    long countCoesIssued(@Param("from") Instant from, @Param("to") Instant to);
+    long countCoesIssued(@Param("from") LocalDate from, @Param("to") LocalDate to);
 
     @Query("""
         select new com.example.psa.dto.response.dashboard.FileTotals(count(d), coalesce(sum(d.sizeBytes), 0L))

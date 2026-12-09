@@ -32,6 +32,8 @@ export function useSectionAutoSave({ control, name, save, enabled = true, delay 
         setStatus("error");
         setError(e.message);
       });
+    // keyed on the saved value (key), not on save/debounced, which change identity every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, enabled]);
 
   

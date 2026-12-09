@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from "react-router";
 import { BsArrowLeft } from "react-icons/bs";
-import { FileText, FileSignature, Pencil } from "lucide-react";
+import { FileText, FileSignature, Hash, Pencil } from "lucide-react";
 import { Toolbar, ToolButton } from "../ui/Toolbar";
 import ActionButton from "../ui/ActionButton";
 
@@ -12,7 +12,7 @@ function listSearch(search) {
   return s ? `?${s}` : "";
 }
 
-function EmployeeDetailToolbar({ onEdit, onPreviewCoe, onViewContract }) {
+function EmployeeDetailToolbar({ onEdit, onPreviewCoe, onViewContract, onChangeNumber }) {
   const navigate = useNavigate();
   const { search } = useLocation();
 
@@ -29,7 +29,8 @@ function EmployeeDetailToolbar({ onEdit, onPreviewCoe, onViewContract }) {
           <span className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
 
           <ActionButton icon={FileText} label="Generate COE" onClick={onPreviewCoe} />
-          <ActionButton icon={FileSignature} label="View Contract" onClick={onViewContract} />
+          <ActionButton icon={FileSignature} label="View Contracts" onClick={onViewContract} />
+          {onChangeNumber && <ActionButton icon={Hash} label="Change Number" onClick={onChangeNumber} />}
         </>
       }
       right={

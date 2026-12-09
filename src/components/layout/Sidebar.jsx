@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { GoSidebarCollapse, GoSidebarExpand } from "react-icons/go";
-import PsaLogo from "../../assets/imgs/PsaLogo.webp";
 import record_track from "../../assets/imgs/record-track.png";
 import SidebarLinks from "../sidebar/SidebarLinks";
 import { useSettings } from "../../context/SettingContext";

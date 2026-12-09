@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from "react-router";
 import { BsArrowLeft } from "react-icons/bs";
-import { UserPlus, UserMinus, Pencil } from "lucide-react";
+import { UserPlus, UserMinus, Pencil, Contact } from "lucide-react";
 import { Toolbar, ToolButton } from "../ui/Toolbar";
 import ActionButton from "../ui/ActionButton";
 
@@ -12,7 +12,7 @@ function listSearch(search) {
   return s ? `?${s}` : "";
 }
 
-function ProjectDetailToolbar({ onAddMember, onEdit, onRemoveMember, canRemoveMember = true }) {
+function ProjectDetailToolbar({ onAddMember, onEdit, onRemoveMember, onContactList, canRemoveMember = true }) {
   const navigate = useNavigate();
   const { search } = useLocation();
 
@@ -37,7 +37,12 @@ function ProjectDetailToolbar({ onAddMember, onEdit, onRemoveMember, canRemoveMe
           />
         </>
       }
-      right={<ActionButton icon={Pencil} label="Edit Project Details" onClick={onEdit} />}
+      right={
+        <>
+          {onContactList && <ActionButton icon={Contact} label="Contact List" onClick={onContactList} />}
+          <ActionButton icon={Pencil} label="Edit Project Details" onClick={onEdit} />
+        </>
+      }
     />
   );
 }

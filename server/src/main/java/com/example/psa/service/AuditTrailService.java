@@ -50,7 +50,7 @@ public class AuditTrailService {
 
         Map<UUID, ActorInfo> actors = actors(logs.getContent());
         Map<UUID, String> targets = new HashMap<>();
-        targets.putAll(labels(logs.getContent(), Set.of("EMPLOYEE", "COE"), AuditLogs::getEntity_id,
+        targets.putAll(labels(logs.getContent(), Set.of("EMPLOYEE", "COE", "COE_REQUEST"), AuditLogs::getEntity_id,
                 auditLogRepository::findEmployeeLabels));
         targets.putAll(labels(logs.getContent(), Set.of("DOCUMENT"), AuditLogs::getEntity_id,
                 auditLogRepository::findDocumentLabels));

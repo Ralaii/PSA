@@ -13,7 +13,5 @@ public record TrashedDocumentResponse(
         String ownerName,
         /* username of whoever moved it to the Trash */
         String deletedBy,
-        Instant deletedAt,
-        /* when the nightly job deletes it for good */
-        Instant purgeAt
+        Instant deletedAt
 ) {}

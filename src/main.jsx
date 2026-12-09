@@ -10,7 +10,9 @@ try {
   if (localStorage.getItem('theme') === 'dark') {
     document.documentElement.classList.add('dark')
   }
-} catch {}
+} catch {
+  // storage blocked (private mode): stay on the light theme
+}
 
 // Any 401 means the session is gone (expired, revoked, logged out elsewhere).
 // Clearing "me" makes ProtectedRoute send the user to /login instead of leaving

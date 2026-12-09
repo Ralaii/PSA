@@ -20,7 +20,7 @@ export const fileService = {
       .then((r) => r.data);
   },
 
-  // moves it to the Trash (ADMIN can restore it for 30 days)
+  // moves it to the Trash (an ADMIN can restore it)
   trash: (id) => api.delete(`${BASE}/${id}`),
 
   open: async (id) => {

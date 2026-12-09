@@ -1,19 +1,15 @@
-import { todayISO } from "@/utils/project";
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-/** Time between two "YYYY-MM-DD" dates as "2 yrs 3 mos", or null without a start. */
-export function formatTenure(from, to = todayISO()) {
-  if (!from || from > to) return null;
-  const [fy, fm, fd] = from.slice(0, 10).split("-").map(Number);
-  const [ty, tm, td] = to.slice(0, 10).split("-").map(Number);
-
-  let months = (ty - fy) * 12 + (tm - fm);
-  if (td < fd) months -= 1;
-  if (months < 1) return "Less than a month";
-
-  const years = Math.floor(months / 12);
-  const rest = months % 12;
-  const part = (n, word) => (n ? `${n} ${word}${n === 1 ? "" : "s"}` : "");
-  return [part(years, "yr"), part(rest, "mo")].filter(Boolean).join(" ");
+/**
+ * Length of service from the server: exact inclusive days of every contract and extension,
+ * shown at 30 days to a month and 12 months to a year, e.g. "4 years, 10 months, 6 days".
+ */
+export function formatServiceLength(s, { short = false } = {}) {
+  if (!s || !s.days) return null;
+  const parts = short
+    ? [s.years && `${s.years} yr`, s.months && `${s.months} mo`, s.remainingDays && `${s.remainingDays} d`]
+    : [s.years && plural(s.years, "year"), s.months && plural(s.months, "month"), s.remainingDays && plural(s.remainingDays, "day")];
+  return parts.filter(Boolean).join(short ? " " : ", ");
 }
 
 /** Joins the non-empty parts of an address into one line. */

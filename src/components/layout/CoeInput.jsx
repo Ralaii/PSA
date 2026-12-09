@@ -1,4 +1,4 @@
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { Loader2 } from "lucide-react";
 import {
   Dialog,
@@ -12,7 +12,11 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/form-field";
 import { useCoePreview } from "@/hooks/useHr";
 import { useFooterLogos } from "@/hooks/useAppSettings";
 import { FormSelect } from "@/components/ui/FormSelect";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { ClipboardList } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import LogCoeRequestDialog from "@/components/coe/LogCoeRequestDialog";
+import CoeRequestLog from "@/components/coe/CoeRequestLog";
 import { DocumentSkeleton } from "@/components/skeleton/coe/DocumentSkeleton";
 
 const FIELDS = [
@@ -48,7 +52,7 @@ export function CoeWorkspace({ employeeNumber, picker = null, asCard = false }) 
     }
   }, [defaultLogoId, form]);
 
-  const v = form.watch();
+  const v = useWatch({ control: form.control });
   const chosenLogo = logos.find((l) => l.id === v.footerLogoId);
   const body = {
     startDate: v.startDate || null,
@@ -63,11 +67,14 @@ export function CoeWorkspace({ employeeNumber, picker = null, asCard = false }) 
     employeeNumber && body.referenceNumber && body.coeNumber && body.nameInitial
   );
   const { url, isPending, error, generate } = useCoePreview(employeeNumber);
+  const [logOpen, setLogOpen] = useState(false);
 
   useEffect(() => {
     if (!ready) return;
     const t = setTimeout(() => generate(body), 1200);
     return () => clearTimeout(t);
+    // re-run only when the fields change: body and generate are new objects on every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     ready,
     body.startDate,
@@ -112,8 +119,8 @@ export function CoeWorkspace({ employeeNumber, picker = null, asCard = false }) 
         <aside
           className={
             asCard
-              ? "rounded-xl border border-zinc-200 bg-white p-4 lg:self-start dark:border-zinc-800 dark:bg-zinc-900"
-              : "mt-0.5"
+              ? "rounded-xl border border-zinc-200 bg-white p-4 lg:max-h-full lg:self-start lg:overflow-y-auto dark:border-zinc-800 dark:bg-zinc-900"
+              : "mt-0.5 lg:overflow-y-auto"
           }
         >
           {asCard && (
@@ -168,6 +175,32 @@ export function CoeWorkspace({ employeeNumber, picker = null, asCard = false }) 
             </FieldGroup>
             {errorMessage && <p className="mt-3 text-sm text-destructive">{errorMessage}</p>}
           </form>
+
+          {employeeNumber && (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-4 w-full"
+                disabled={!body.referenceNumber || !body.coeNumber}
+                onClick={() => setLogOpen(true)}
+              >
+                <ClipboardList className="size-4" />
+                Log request
+              </Button>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Previews aren&apos;t logged. Click this when someone asked for the COE (walk-in or email).
+              </p>
+              <CoeRequestLog employeeNumber={employeeNumber} />
+              <LogCoeRequestDialog
+                open={logOpen}
+                onOpenChange={setLogOpen}
+                employeeNumber={employeeNumber}
+                referenceNumber={body.referenceNumber}
+                coeNumber={body.coeNumber}
+              />
+            </>
+          )}
         </aside>
       </div>
     </div>

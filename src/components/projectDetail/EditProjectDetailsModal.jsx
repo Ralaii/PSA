@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
@@ -11,7 +11,7 @@ import { findStatusItem } from "@/config/project/projectStatusPicker";
 function EditProjectDetailsModal({ project, onClose }) {
   const update = useUpdateProject(project.id);
 
-  const { register, control, handleSubmit, watch, formState: { errors, isValid, isDirty } } = useForm({
+  const { register, control, handleSubmit, formState: { errors, isValid, isDirty } } = useForm({
     mode: "onChange",
     defaultValues: {
       status: findStatusItem(project.status),
@@ -20,7 +20,7 @@ function EditProjectDetailsModal({ project, onClose }) {
       description: project.description ?? "",
     },
   });
-  const startDate = watch("startDate");
+  const startDate = useWatch({ control, name: "startDate" });
 
   const submit = (v) => {
     update.mutate(

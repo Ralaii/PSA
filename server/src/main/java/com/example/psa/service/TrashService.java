@@ -21,22 +21,19 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import java.time.Duration;
-import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
  * The Trash for documents (ADMIN).
- * Moving to the Trash happens in DocumentService; this restores and deletes for good.
+ * Moving to the Trash happens in DocumentService; this restores, and deletes for good only when an
+ * admin chooses to (e.g. a file uploaded by mistake). Nothing is ever deleted automatically.
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class TrashService {
-    /** Trashed documents are deleted for good this long after they were trashed. */
-    public static final Duration RETENTION = Duration.ofDays(30);
     static final int MAX_PAGE_SIZE = 100;
 
     private final DocumentRepository documentRepository;
@@ -86,13 +83,6 @@ public class TrashService {
     @PreAuthorize("hasRole('ADMIN')")
     public TrashResultResponse emptyTrash(UUID actorUserId) {
         return new TrashResultResponse(purgeAll(actorUserId, documentRepository.findByDeletedAtIsNotNull(), "emptied"));
-    }
-
-    /** For TrashPurgeJob: no signed-in user, so the audit rows show the system as the actor. */
-    @Transactional
-    public int purgeExpired() {
-        Instant cutoff = Instant.now().minus(RETENTION);
-        return purgeAll(null, documentRepository.findByDeletedAtBefore(cutoff), "expired");
     }
 
     // ---- helpers ----
@@ -153,8 +143,7 @@ public class TrashService {
                 r.sizeBytes(),
                 owner.isEmpty() ? null : owner,
                 r.deletedBy(),
-                r.deletedAt(),
-                r.deletedAt().plus(RETENTION)
+                r.deletedAt()
         );
     }
 }

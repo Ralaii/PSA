@@ -8,6 +8,14 @@ export const employeeService = {
       })
       .then((res) => res.data),
 
+  // current personnel ranked by recorded service, most first
+  lengthOfService: ({ page = 0, size = 25, q = "", review = false } = {}) =>
+    api
+      .get("/api/employees/length-of-service", {
+        params: { page, size, q: q || undefined, review: review || undefined },
+      })
+      .then((res) => res.data),
+
   // the signed-in user's own employee record
   getMine: () =>
     api.get("/api/employees/me").then((res) => res.data),
@@ -23,6 +31,16 @@ export const employeeService = {
 
   update: (id, body) =>
     api.patch(`/api/employees/${id}`, body).then((res) => res.data),
+
+  // next SR-<year>-<number> for a hire date (a suggestion; staff may type another)
+  nextNumber: (hireDate) =>
+    api.get("/api/employees/next-number", { params: { hireDate: hireDate || undefined } }).then((res) => res.data.number),
+
+  changeNumber: (id, employeeNumber) =>
+    api.put(`/api/employees/${id}/employee-number`, { employeeNumber }).then((res) => res.data.number),
+
+  numberHistory: (id) =>
+    api.get(`/api/employees/${id}/employee-number/history`).then((res) => res.data),
 
   getForEdit: (id) =>
     api.get(`/api/employees/${id}/edit`).then((res) => res.data),

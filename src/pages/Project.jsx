@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import ProjectToolbar from "@/components/project/ProjectToolbar";
 import ProjectTable from "@/components/project/ProjectTable";
 import AddProjectModal from "@/components/project/AddProjectModal";
 import { usePagination } from "@/hooks/usePagination";
 import { useProjects } from "@/hooks/useProject";
 import { useQueryParams } from "@/hooks/useQueryParams";
+import { useUrlSearch } from "@/hooks/useUrlSearch";
 import { STATUS_LABEL, STATUS_TABS } from "@/config/projectStatus";
 
 const PAGE_SIZE = 25;
@@ -16,6 +17,7 @@ function Project() {
   const [addOpen, setAddOpen] = useState(false);
   const { values, set, resetKey } = useQueryParams(FILTER_DEFAULTS);
   const [page, setPage] = useState(0);
+  const [searchText, setSearchText] = useUrlSearch(values.q, useCallback((v) => set("q", v), [set]));
 
   const status = STATUS_VALUES.has(values.status) ? values.status : "ALL";
   const q = values.q.trim();
@@ -53,6 +55,8 @@ function Project() {
         pager={pager}
         disabled={isPlaceholderData}
         onAddProject={() => setAddOpen(true)}
+        search={searchText}
+        onSearch={setSearchText}
       />
 
       <div className="mt-5">

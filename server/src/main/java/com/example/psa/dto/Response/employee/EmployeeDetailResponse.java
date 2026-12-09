@@ -36,9 +36,10 @@ public record EmployeeDetailResponse(
         String separationReason,
         List<AddressResponse> addresses,
         List<EducationResponse> education,
-        List<EmployeeProjectResponse> projects
+        List<EmployeeProjectResponse> projects,
+        ServiceLength serviceLength
 ) {
-    public static EmployeeDetailResponse from(Employee e) {
+    public static EmployeeDetailResponse from(Employee e, ServiceLength serviceLength) {
         People p = e.getPeople();
 
         String name = EmployeeName.format(p.getFirstName(), p.getMiddleName(), p.getLastName());
@@ -66,6 +67,7 @@ public record EmployeeDetailResponse(
                 e.getSeparationReason(),
                 p.getAddresses().stream().map(AddressResponse::from).toList(),
                 p.getEducation().stream().map(EducationResponse::from).toList(),
-                e.getProjectAssignments().stream().map(EmployeeProjectResponse::from).toList());
+                e.getProjectAssignments().stream().map(EmployeeProjectResponse::from).toList(),
+                serviceLength);
     }
 }

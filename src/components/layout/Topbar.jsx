@@ -3,7 +3,6 @@ import { useLocation } from "react-router";
 import { BsSearch } from "react-icons/bs";
 import { Menu, Moon, Sun } from "lucide-react";
 import { sidebarItems } from "../sidebar/sidebarItems";
-import NotificationDropdown from "../inbox/NotificationDropdown";
 import TopbarSearchInput from "../search/TopbarSearchInput";
 import useTheme from "../../hooks/useTheme";
 import { useTopbarSearch } from "../../hooks/search/useTopbarSearch";
@@ -59,7 +58,7 @@ function Topbar({ user, onMenuClick }) {
             <BsSearch />
           </button>
 
-          {/* <NotificationDropdown className={iconBtn} /> */}
+          {/* <NotificationDropdown className={iconBtn} /> (import from "../inbox/NotificationDropdown") */}
 
           <button
             type="button"

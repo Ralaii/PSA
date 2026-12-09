@@ -78,6 +78,10 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
 
     boolean existsByEmployeeNumber(String employeeNumber);
 
+    /** Employee numbers starting with a prefix, e.g. "SR-2025-", to find the next in sequence. */
+    @Query("select e.employeeNumber from Employee e where e.employeeNumber like :prefix")
+    List<String> findNumbersLike(@Param("prefix") String prefix);
+
     /** Global search: exact employee number first, then name prefix matches, then the rest. */
     @Query("""
         select new com.example.psa.dto.response.search.EmployeeSearchResponse(

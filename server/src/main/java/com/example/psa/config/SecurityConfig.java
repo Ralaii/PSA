@@ -77,6 +77,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/settings/**").hasAnyRole("ADMIN", "HR")
                         .requestMatchers(
                                 "/api/dashboard/**",
+                                "/api/contracts/**",
                                 "/api/employees/**",
                                 "/api/project/**",
                                 "/api/hr/**"

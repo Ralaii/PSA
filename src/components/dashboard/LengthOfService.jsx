@@ -1,8 +1,9 @@
 import DashboardTable from "./DashboardTable";
-import { formatTenure, monthsBetween, parseDay } from "./dates";
+import { formatServiceLength } from "@/utils/employee";
+import ReviewFlagBadge from "@/components/employeeDetail/ReviewFlagBadge";
 
-function LengthOfService({ rows = [], asOf, isPending, isError }) {
-  const today = parseDay(asOf) ?? new Date();
+// Recorded service: the days of every contract and extension, most first.
+function LengthOfService({ rows = [], isPending, isError }) {
 
   return (
     <DashboardTable
@@ -14,7 +15,13 @@ function LengthOfService({ rows = [], asOf, isPending, isError }) {
       rows={rows.map((r) => ({
         key: r.id,
         to: `/employee/${r.id}`,
-        cells: [`${r.firstName} ${r.lastName}`, formatTenure(monthsBetween(parseDay(r.hireDate), today))],
+        cells: [
+          `${r.firstName} ${r.lastName}`,
+          <span key="len" className="flex flex-wrap items-center gap-2">
+            {formatServiceLength(r.serviceLength, { short: true }) ?? "No contracts yet"}
+            <ReviewFlagBadge serviceLength={r.serviceLength} />
+          </span>,
+        ],
       }))}
     />
   );

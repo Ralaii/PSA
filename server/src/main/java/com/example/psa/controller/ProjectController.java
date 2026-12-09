@@ -4,10 +4,12 @@ import com.example.psa.dto.request.AddProjectMemberRequest;
 import com.example.psa.dto.request.AddProjectRequest;
 import com.example.psa.dto.request.EndProjectMemberRequest;
 import com.example.psa.dto.request.UpdateProjectRequest;
+import com.example.psa.dto.request.project.ContactListExportRequest;
 import com.example.psa.dto.response.project.ProjectDetailResponse;
 import com.example.psa.dto.response.project.ProjectPageResponse;
 import com.example.psa.dto.response.search.ProjectSearchResponse;
 import com.example.psa.enums.ProjectStatus;
+import com.example.psa.security.JwtUtil.TokenClaims;
 import com.example.psa.service.HrService;
 import com.example.psa.service.ProjectService;
 import jakarta.validation.Valid;
@@ -16,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,6 +30,7 @@ import java.util.UUID;
 public class ProjectController {
     private final ProjectService projectService;
     private final HrService hrService;
+    private final com.example.psa.service.SurveyContactListService contactListService;
 
     @GetMapping
     public ProjectPageResponse getProjectList(
@@ -39,6 +43,22 @@ public class ProjectController {
     @GetMapping("/{id}")
     public ProjectDetailResponse getProjectDetail(@PathVariable UUID id){
         return projectService.getProjectDetail(id);
+    }
+
+    /** The survey's members with mobile, telephone, email and address, sorted by name. */
+    @GetMapping("/{id}/contact-list")
+    public com.example.psa.dto.response.project.SurveyContactListResponse contactList(
+            @PathVariable UUID id, @RequestParam(defaultValue = "false") boolean includeFormer) {
+        return contactListService.forProject(id, includeFormer);
+    }
+
+    /** Called by the browser right before it saves or prints the contact list: writes the audit entry. */
+    @PostMapping("/{id}/contact-list/export")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void contactListExport(@PathVariable UUID id,
+                                  @Valid @RequestBody ContactListExportRequest request,
+                                  @AuthenticationPrincipal TokenClaims claims) {
+        contactListService.logExport(claims.userId(), id, request);
     }
 
     @GetMapping("/search")

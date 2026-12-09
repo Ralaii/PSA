@@ -14,12 +14,21 @@ export const projectService = {
       })
       .then((r) => r.data),
 
+  // members with mobile, telephone, email and address, sorted by name
+  contactList: (id, includeFormer = false) =>
+    api.get(`/api/project/${id}/contact-list`, { params: { includeFormer } })
+      .then((r) => r.data),
+
+  // writes the audit entry; called right before the list is saved or printed
+  logContactListExport: (id, body) =>
+    api.post(`/api/project/${id}/contact-list/export`, body).then((r) => r.data),
+
   getById: (id) =>
     api.get(`/api/project/${id}`)
       .then((r) => r.data),
 
-  search: (q) =>
-    api.get("/api/project/search", { params: { q } })
+  search: (q, limit) =>
+    api.get("/api/project/search", { params: { q, limit } })
       .then((r) => r.data),
 
   create: (body) =>

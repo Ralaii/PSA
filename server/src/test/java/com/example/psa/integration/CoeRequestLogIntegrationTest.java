@@ -1,0 +1,140 @@
+package com.example.psa.integration;
+
+import com.example.psa.entity.Position;
+import com.example.psa.enums.Role;
+import com.example.psa.repository.AuditLogRepository;
+import com.example.psa.repository.PositionRepository;
+import com.example.psa.security.RlsContext;
+import com.example.psa.support.IntegrationTest;
+import com.jayway.jsonpath.JsonPath;
+import jakarta.servlet.http.Cookie;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+import static org.hamcrest.Matchers.hasSize;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class CoeRequestLogIntegrationTest extends IntegrationTest {
+    @Autowired PositionRepository positionRepository;
+    @Autowired AuditLogRepository auditLogRepository;
+
+    private String addEmployee(Cookie as) throws Exception {
+        UUID positionId = RlsContext.asSystem(() -> {
+            Position p = new Position();
+            p.setName("Pos-" + UUID.randomUUID().toString().substring(0, 8));
+            return positionRepository.save(p).getId();
+        });
+        String tag = UUID.randomUUID().toString().substring(0, 8);
+        String number = "COE-T-" + tag;
+        String body = """
+                {"firstName":"Cora","lastName":"Req%s","email":"%s@example.test","employeeNumber":"%s",
+                 "hireDate":"2025-01-06","contractEndDate":"2025-12-31","positionId":"%s"}
+                """.formatted(tag, tag, number, positionId);
+        mvc.perform(post("/api/employees").cookie(as).with(csrf()).with(randomIp())
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated());
+        return number;
+    }
+
+    private String body(String channel, String requestedOn, String ref, String coe, String purpose) {
+        return """
+                {"channel":"%s","requestedOn":"%s","referenceNumber":"%s","coeNumber":"%s","purpose":%s}
+                """.formatted(channel, requestedOn, ref, coe, purpose == null ? "null" : "\"" + purpose + "\"");
+    }
+
+    private long coesThisMonth(Cookie as) throws Exception {
+        String json = mvc.perform(get("/api/dashboard").cookie(as).with(randomIp()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(json, "$.stats.coesThisMonth")).longValue();
+    }
+
+    @Test
+    void logging_listsNewestFirst_audits_andCountsOnTheDashboard() throws Exception {
+        Cookie hr = login(createUser(Role.HR));
+        String emp = addEmployee(hr);
+        String tag = UUID.randomUUID().toString().substring(0, 8);
+        LocalDate today = LocalDate.now();
+        long before = coesThisMonth(hr);
+
+        mvc.perform(post("/api/hr/coe-requests/" + emp).cookie(hr).with(csrf()).with(randomIp())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("WALK_IN", today.minusYears(1).toString(), "R-" + tag, "A-" + tag, null)))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/api/hr/coe-requests/" + emp).cookie(hr).with(csrf()).with(randomIp())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("EMAIL", today.toString(), "R2-" + tag, "B-" + tag, " Bank loan ")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.purpose").value("Bank loan"))
+                .andExpect(jsonPath("$.loggedBy").isNotEmpty());
+
+        mvc.perform(get("/api/hr/coe-requests/" + emp).cookie(hr).with(randomIp()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].coeNumber").value("B-" + tag))
+                .andExpect(jsonPath("$[0].channel").value("EMAIL"))
+                .andExpect(jsonPath("$[1].coeNumber").value("A-" + tag));
+
+        assertEquals(before + 1, coesThisMonth(hr), "only the one requested this month is counted");
+
+        var audit = RlsContext.asSystem(() -> auditLogRepository.findFirstByEntityTypeOrderByCreatedAtDesc("COE_REQUEST"));
+        assertTrue(audit.isPresent(), "an audit entry for the log");
+    }
+
+    @Test
+    void duplicateCoeNumber_isRefused_andMissingOrFutureFields_are400() throws Exception {
+        Cookie admin = login(createUser(Role.ADMIN));
+        String emp = addEmployee(admin);
+        String tag = UUID.randomUUID().toString().substring(0, 8);
+        String today = LocalDate.now().toString();
+
+        mvc.perform(post("/api/hr/coe-requests/" + emp).cookie(admin).with(csrf()).with(randomIp())
+                        .contentType(MediaType.APPLICATION_JSON).content(body("EMAIL", today, "R-" + tag, "D-" + tag, null)))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/api/hr/coe-requests/" + emp).cookie(admin).with(csrf()).with(randomIp())
+                        .contentType(MediaType.APPLICATION_JSON).content(body("EMAIL", today, "R9-" + tag, "d-" + tag, null)))
+                .andExpect(status().isConflict());
+
+        mvc.perform(post("/api/hr/coe-requests/" + emp).cookie(admin).with(csrf()).with(randomIp())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("EMAIL", LocalDate.now().plusDays(2).toString(), "R-x" + tag, "F-" + tag, null)))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/hr/coe-requests/" + emp).cookie(admin).with(csrf()).with(randomIp())
+                        .contentType(MediaType.APPLICATION_JSON).content(body("EMAIL", today, "", "G-" + tag, null)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void anEntryLoggedByMistake_canBeDeleted() throws Exception {
+        Cookie hr = login(createUser(Role.HR));
+        String emp = addEmployee(hr);
+        String tag = UUID.randomUUID().toString().substring(0, 8);
+        String json = mvc.perform(post("/api/hr/coe-requests/" + emp).cookie(hr).with(csrf()).with(randomIp())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("WALK_IN", LocalDate.now().toString(), "R-" + tag, "X-" + tag, null)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String id = JsonPath.read(json, "$.id");
+
+        mvc.perform(delete("/api/hr/coe-requests/" + id).cookie(hr).with(csrf()).with(randomIp()))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/hr/coe-requests/" + emp).cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void nonStaffCantLogOrList() throws Exception {
+        Cookie user = login(createUser(Role.USER));
+        mvc.perform(get("/api/hr/coe-requests/anyone").cookie(user).with(randomIp()))
+                .andExpect(status().isForbidden());
+    }
+}

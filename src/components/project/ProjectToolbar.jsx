@@ -2,14 +2,23 @@ import { BsChevronLeft, BsChevronRight } from "react-icons/bs";
 import { Plus } from "lucide-react";
 import { Toolbar, ToolButton } from "../ui/Toolbar";
 import ActionButton from "../ui/ActionButton";
+import ToolbarSearch from "../ui/ToolbarSearch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { pillTabClass } from "@/components/ui/pillTabs";
 import { STATUS_TABS } from "@/config/projectStatus";
 
-function ProjectToolbar({ status, onStatusChange, counts, pager, disabled = false, onAddProject }) {
+function ProjectToolbar({ status, onStatusChange, counts, pager, disabled = false, onAddProject, search, onSearch }) {
   return (
     <Toolbar
       left={
+        <>
+        {onSearch && (
+          <>
+            <ToolbarSearch value={search} onChange={onSearch} label="Search projects"
+              placeholder="Search project name or no." className="w-56 lg:w-64" />
+            <span className="mx-1 h-5 w-px shrink-0 bg-zinc-200 dark:bg-zinc-700" aria-hidden="true" />
+          </>
+        )}
         <Tabs value={status} onValueChange={onStatusChange}>
           <TabsList className="h-auto gap-1 bg-transparent p-0">
             {STATUS_TABS.map((t) => (
@@ -22,6 +31,7 @@ function ProjectToolbar({ status, onStatusChange, counts, pager, disabled = fals
             ))}
           </TabsList>
         </Tabs>
+        </>
       }
       right={
         <>
