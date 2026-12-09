@@ -332,10 +332,15 @@ public class ContractService {
             if (o == self || (self != null && o.getId() != null && o.getId().equals(self.getId()))) continue;
             LocalDate e2 = o.getEndDate() == null ? LocalDate.MAX : o.getEndDate();
             if (!start.isAfter(e2) && !o.getStartDate().isAfter(e1)) {
-                throw new DuplicateResourceException("These dates overlap another "
-                        + (o.isExtension() ? "extension" : "contract") + " ("
-                        + DAY.format(o.getStartDate()) + " to "
-                        + (o.getEndDate() == null ? "no end date" : DAY.format(o.getEndDate())) + ").");
+                String what = o.isExtension() ? "extension" : "contract";
+                if (o.getEndDate() == null) {
+                    // older records came over without an end date, so they count as still running
+                    throw new DuplicateResourceException("These dates overlap the " + what + " that started "
+                            + DAY.format(o.getStartDate()) + ", which has no end date. Edit that " + what
+                            + " and give it an end date first.");
+                }
+                throw new DuplicateResourceException("These dates overlap another " + what + " ("
+                        + DAY.format(o.getStartDate()) + " to " + DAY.format(o.getEndDate()) + ").");
             }
         }
     }
