@@ -5,7 +5,7 @@ const chip = (active) =>
   `shrink-0 whitespace-nowrap cursor-pointer rounded-full border px-3 py-1 text-sm transition ${
     active
       ? "border-blue-600 bg-blue-600 text-white"
-      : "border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+      : "border-zinc-300 hover:bg-hover dark:border-zinc-700 dark:hover:bg-zinc-800"
   }`;
 
 function NotificationFilters({ tab, onTabChange, type, onTypeChange, unreadCount }) {

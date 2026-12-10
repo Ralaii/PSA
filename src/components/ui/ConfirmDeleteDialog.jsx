@@ -45,7 +45,7 @@ function ConfirmDeleteDialog({ notification, count = 0, pending = false, onConfi
             onClick={onCancel}
             disabled={pending}
             autoFocus
-            className="cursor-pointer rounded-lg border border-zinc-300 px-4 py-2 text-sm transition hover:bg-zinc-100 disabled:cursor-default disabled:opacity-60 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            className="cursor-pointer rounded-lg border border-zinc-300 px-4 py-2 text-sm transition hover:bg-hover disabled:cursor-default disabled:opacity-60 dark:border-zinc-700 dark:hover:bg-zinc-800"
           >
             Cancel
           </button>

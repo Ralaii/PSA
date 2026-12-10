@@ -95,9 +95,17 @@
     day of <span th:text="${#temporals.format(coe.issueDate, 'MMMM yyyy')}">January 2026</span>, <span th:text="${signatory.issuePlace}">Makati City</span>.</p>
 
 <!-- ISSUER: from Settings > COE signatory (coe_settings) -->
+<!-- No signatory set yet: a blank line to sign over, so the COE still prints -->
 <div class="issuer">
-    <strong th:text="${#strings.toUpperCase(signatory.signatoryName)}">ISSUER NAME</strong><br />
-    <span th:text="${signatory.signatoryPosition}">Issuer position</span><br />
+    <th:block th:unless="${#strings.isEmpty(signatory.signatoryName)}">
+        <strong th:text="${#strings.toUpperCase(signatory.signatoryName)}">ISSUER NAME</strong><br />
+    </th:block>
+    <th:block th:if="${#strings.isEmpty(signatory.signatoryName)}">
+        <span>______________________________</span><br />
+    </th:block>
+    <th:block th:if="${signatory.signatoryPosition != null}">
+        <span th:text="${signatory.signatoryPosition}">Issuer position</span><br />
+    </th:block>
     <th:block th:if="${signatory.signatoryDesignation != null}">
         <span th:text="${signatory.signatoryDesignation}">Officer-in-Charge</span><br />
     </th:block>

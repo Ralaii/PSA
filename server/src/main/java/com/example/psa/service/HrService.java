@@ -246,7 +246,7 @@ public class HrService {
                 projects
         );
 
-        CoeSettingsResponse signatory = settingsService.requireCoeSignatory();
+        CoeSettingsResponse signatory = settingsService.coeSignatory();
 
         byte[] pdf = pdfRenderer.render("coe", Map.of(
                 "coe", model,

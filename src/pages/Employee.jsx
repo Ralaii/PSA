@@ -4,6 +4,8 @@ import EmployeeToolbar from "../components/employee/EmployeeToolbar";
 import { EMPLOYEE_TABS } from "@/config/employee/employeeTabs";
 import EmployeeTable from "../components/employee/EmployeeTable";
 import CoeTab from "../components/employee/CoeTab";
+import CoeRequestLogTab from "../components/employee/CoeRequestLogTab";
+import { useAllCoeRequests } from "../hooks/useHr";
 import LengthOfServiceTable from "../components/employee/LengthOfServiceTable";
 import ReviewFilter from "../components/employee/ReviewFilter";
 import { usePagination } from "../hooks/usePagination";
@@ -69,6 +71,17 @@ function Employee() {
     serverTotal: service.data?.totalElements ?? 0,
   });
 
+  // COE Request Log tab: every logged request, its own page, same search box
+  const [coeLogPage, setCoeLogPage] = useState(0);
+  const coeLog = useAllCoeRequests({ page: coeLogPage, size: PAGE_SIZE, q, enabled: tab === "coe-log" });
+  const coeLogRows = coeLog.data?.content ?? [];
+  const coeLogPager = usePagination(coeLogRows, PAGE_SIZE, {
+    resetKey,
+    page: coeLogPage,
+    setPage: setCoeLogPage,
+    serverTotal: coeLog.data?.totalElements ?? 0,
+  });
+
   // Jumps to the COE tab with this employee picked. Not `replace`, so Back returns to Records.
   const openCoe = (employee) => {
     if (!employee?.id) return;
@@ -88,8 +101,12 @@ function Employee() {
       <EmployeeToolbar
         tab={tab}
         onTabChange={handleTabChange}
-        pager={tab === "service" ? servicePager : pager}
-        disabled={tab === "service" ? service.isPlaceholderData : isPlaceholderData}
+        pager={tab === "service" ? servicePager : tab === "coe-log" ? coeLogPager : pager}
+        disabled={
+          tab === "service" ? service.isPlaceholderData
+            : tab === "coe-log" ? coeLog.isPlaceholderData
+            : isPlaceholderData
+        }
         onAdd={goToCreate}
         search={searchText}
         onSearch={setSearchText}
@@ -125,6 +142,14 @@ function Employee() {
               detailEmployee={detailEmployee}
             />
           </div>
+        ) : tab === "coe-log" ? (
+          <CoeRequestLogTab
+            rows={coeLogRows}
+            isPending={coeLog.isPending}
+            isError={coeLog.isError}
+            dimmed={coeLog.isPlaceholderData}
+            query={q}
+          />
         ) : (
           <CoeTab />
         )}

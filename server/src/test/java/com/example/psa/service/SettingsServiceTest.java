@@ -1,6 +1,5 @@
 package com.example.psa.service;
 
-import com.example.psa.exception.BadRequestException;
 import com.example.psa.audit.AuditAction;
 import com.example.psa.audit.AuditEntry;
 import com.example.psa.dto.request.UpdateCoeSettingsRequest;
@@ -20,7 +19,6 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -49,10 +47,19 @@ class SettingsServiceTest {
     }
 
     @Test
-    void requireCoeSignatory_failsUntilANameIsSet() {
-        assertThatThrownBy(() -> service.requireCoeSignatory())
-                .isInstanceOf(BadRequestException.class)
-                .hasMessageContaining("Settings");
+    void coeSignatory_worksBeforeANameIsSet() {
+        var s = service.coeSignatory();
+        assertThat(s.hasSignatory()).isFalse();
+        assertThat(s.officeName()).isEqualTo("NCR Provincial Statistical Office III");
+    }
+
+    @Test
+    void aMissingRow_fallsBackToTheDefaults() {
+        when(repository.findById(CoeSettings.ID)).thenReturn(Optional.empty());
+        var s = service.getCoeSettings();
+        assertThat(s.signatoryName()).isNull();
+        assertThat(s.officeName()).isEqualTo("NCR Provincial Statistical Office III");
+        assertThat(s.issuePlace()).isEqualTo("Makati City");
     }
 
     @Test

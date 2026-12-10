@@ -81,7 +81,7 @@ function TeamPreviewPanel({ members, onViewTeam, onAddMember }) {
           <button
             type="button"
             onClick={onAddMember}
-            className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-hover dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             <UserPlus className="size-3.5" aria-hidden="true" />
             Add Member

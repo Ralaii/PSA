@@ -1,6 +1,7 @@
 const NEUTRAL = "bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300";
 
-// Keys match the backend EmploymentStatus enum.
+// Keys match the backend EmploymentStatus enum. Only Employed and End of Contract are in use
+// (SELECTABLE_STATUSES); the others stay so older records still show a proper badge.
 export const EMPLOYEE_STATUS = {
   EMPLOYED: {
     label: "Employed",
@@ -23,7 +24,7 @@ export const EMPLOYEE_STATUS = {
     cls: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400",
   },
   END_OF_CONTRACT: {
-    label: "End of contract",
+    label: "End of Contract",
     cls: NEUTRAL,
   },
   RETIRED: {
@@ -32,9 +33,12 @@ export const EMPLOYEE_STATUS = {
   },
 };
 
+// The statuses offered in filters and inputs.
+export const SELECTABLE_STATUSES = ["EMPLOYED", "END_OF_CONTRACT"];
+
 export const EMPLOYEE_STATUS_FILTERS = [
   { value: "ALL", label: "All" },
-  ...Object.entries(EMPLOYEE_STATUS).map(([value, { label }]) => ({ value, label })),
+  ...SELECTABLE_STATUSES.map((value) => ({ value, label: EMPLOYEE_STATUS[value].label })),
 ];
 
 // Label for the separation date, by status. Statuses without one aren't separated.

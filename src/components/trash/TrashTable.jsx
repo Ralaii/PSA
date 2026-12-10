@@ -6,7 +6,7 @@ import { timeAgo } from "@/utils/timeAgo";
 
 const th = "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 const iconBtn =
-  "inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-default disabled:opacity-40 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
+  "inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-zinc-500 transition hover:bg-hover hover:text-zinc-900 disabled:cursor-default disabled:opacity-40 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
 
 function formatSize(bytes) {
   if (bytes == null) return null;
@@ -21,7 +21,7 @@ const fullDate = (iso) =>
 function TrashRow({ doc, checked, onToggle, onPreview, onRestore, onPurge, busy }) {
   const meta = [formatEnum(doc.type), formatSize(doc.sizeBytes)].filter(Boolean).join(" · ");
   return (
-    <tr className={`transition-colors ${checked ? "bg-blue-50/60 dark:bg-blue-500/5" : "hover:bg-zinc-50 dark:hover:bg-zinc-800/40"}`}>
+    <tr className={`transition-colors ${checked ? "bg-blue-50/60 dark:bg-blue-500/5" : "hover:bg-hover dark:hover:bg-zinc-800/40"}`}>
       <td className="w-10 py-3 pl-4">
         <input
           type="checkbox"

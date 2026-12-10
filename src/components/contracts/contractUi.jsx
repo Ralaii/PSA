@@ -25,7 +25,7 @@ export function PdfPicker({ file, onChange, invalid }) {
             <p className="text-xs text-muted-foreground">{formatBytes(file.size)}</p>
           </div>
           <button type="button" aria-label="Remove file" onClick={() => onChange(null)}
-            className="cursor-pointer rounded-md p-1 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            className="cursor-pointer rounded-md p-1 text-zinc-500 hover:bg-hover dark:hover:bg-zinc-800">
             <X className="size-4" />
           </button>
         </div>

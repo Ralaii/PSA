@@ -76,7 +76,12 @@ function SurveyNumbers({ projects, numFor, showMissing, onChange }) {
  * Add a contract, or edit one (`contract` set). `latestEnd` suggests the day after the
  * person's latest contract as the new start.
  */
-function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEnd, defaults, rehireFlags = [] }) {
+function ContractFormDialog({
+  open, onOpenChange, employeeId, contract, latestEnd, defaults, rehireFlags = [],
+  // Contracts page: `picker` chooses the employee above the form; `locked` keeps the
+  // fields disabled until they're chosen and their contracts have loaded
+  picker = null, locked = false,
+}) {
   const save = useSaveContract(employeeId);
   const form = useForm({ defaultValues: blank() });
   const { register, control, handleSubmit, reset, formState: { errors } } = form;
@@ -131,12 +136,16 @@ function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEn
           </DialogDescription>
         </DialogHeader>
 
+        {picker}
+
         {!contract && (
           <RehireWarning flags={rehireFlags}
             intro="Before rehiring: this person was tagged Unsatisfactory on an earlier contract." />
         )}
 
-        <form id="contract-form" onSubmit={submit} noValidate className="grid gap-4 md:grid-cols-2">
+        <form id="contract-form" onSubmit={submit} noValidate>
+          {/* `disabled` turns off every field at once; min-w-0 undoes fieldset's min-content width */}
+          <fieldset disabled={locked} className="grid min-w-0 gap-4 disabled:opacity-60 md:grid-cols-2">
           <div className="md:col-span-2">
             <Field label="Contract title (optional)" htmlFor="title" error={errors.title}>
               <Input id="title" placeholder="e.g. Enumerator, 2025 Labor Force Survey"
@@ -210,13 +219,14 @@ function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEn
                 validate: (v) => !v || !trainingStart || v >= trainingStart || "Training can't end before it starts.",
               })} />
           </Field>
+          </fieldset>
         </form>
 
         <DialogFooter>
           <Button type="button" variant="outline" size="lg" onClick={() => onOpenChange(false)} disabled={save.isPending}>
             Cancel
           </Button>
-          <Button type="submit" form="contract-form" size="lg" disabled={save.isPending}>
+          <Button type="submit" form="contract-form" size="lg" disabled={save.isPending || locked}>
             {save.isPending ? "Saving…" : contract ? "Save changes" : "Add contract"}
           </Button>
         </DialogFooter>

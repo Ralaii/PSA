@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { BsChevronLeft, BsChevronRight } from "react-icons/bs";
-import { ArrowDown, ArrowUp, FileSignature } from "lucide-react";
+import { ArrowDown, ArrowUp, FileSignature, Plus } from "lucide-react";
+import ActionButton from "@/components/ui/ActionButton";
+import NewContractDialog from "@/components/contracts/NewContractDialog";
 import ToolbarSearch from "@/components/ui/ToolbarSearch";
 import { Toolbar, ToolButton } from "@/components/ui/Toolbar";
 import { TableSkeleton } from "@/components/skeleton/shared/TableSkeleton";
@@ -28,6 +30,7 @@ function Contracts() {
   const [status, setStatus] = useState("");
   const [sort, setSort] = useState("endAsc");
   const [page, setPage] = useState(0);
+  const [adding, setAdding] = useState(false);
 
   const search = useDebounced(q.trim(), DEBOUNCE.search);
   const flagged = status === "UNSATISFACTORY";
@@ -56,6 +59,7 @@ function Contracts() {
         }
         right={
           <>
+            <ActionButton icon={Plus} label="Add contract" onClick={() => setAdding(true)} />
             {total > 0 && <span className="hidden px-2 text-xs text-zinc-500 sm:inline">{start} - {end} of {total}</span>}
             <ToolButton icon={<BsChevronLeft />} label="Previous" onClick={() => setPage((p) => p - 1)}
               disabled={page === 0 || isPlaceholderData} />
@@ -98,7 +102,7 @@ function Contracts() {
               {search || status ? "No contracts match these filters" : "No contracts yet"}
             </p>
             <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-              {search || status ? "Try a different search or filter." : "Add contracts from an employee's Contracts tab."}
+              {search || status ? "Try a different search or filter." : "Click Add contract and choose the employee, or add one from their Contracts tab."}
             </p>
           </div>
         ) : (
@@ -127,7 +131,7 @@ function Contracts() {
               </thead>
               <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
                 {rows.map((r) => (
-                  <tr key={r.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+                  <tr key={r.id} className="hover:bg-hover dark:hover:bg-zinc-800/40">
                     <td className="max-w-0 px-4 py-3">
                       <Link to={`/employee/${r.employeeId}?tab=contracts`} className="group block min-w-0">
                         <span className="block truncate font-medium text-zinc-900 group-hover:underline dark:text-zinc-100">{r.name}</span>
@@ -160,6 +164,8 @@ function Contracts() {
           </div>
         )}
       </div>
+
+      <NewContractDialog open={adding} onOpenChange={setAdding} />
     </>
   );
 }

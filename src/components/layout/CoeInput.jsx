@@ -120,7 +120,9 @@ export function CoeWorkspace({ employeeNumber, picker = null, asCard = false }) 
           className={
             asCard
               ? "rounded-xl border border-zinc-200 bg-white p-4 lg:max-h-full lg:self-start lg:overflow-y-auto dark:border-zinc-800 dark:bg-zinc-900"
-              : "mt-0.5 lg:overflow-y-auto"
+              // padding inside the scroll area so focus rings aren't clipped at its edges;
+              // the negative margin keeps the fields lined up where they were
+              : "-mx-1 px-1 py-1 lg:overflow-y-auto"
           }
         >
           {asCard && (

@@ -3,7 +3,12 @@ package com.example.psa.service;
 import com.example.psa.audit.AuditAction;
 import com.example.psa.audit.AuditEntry;
 import com.example.psa.dto.request.coe.LogCoeRequest;
+import com.example.psa.dto.response.coe.CoeRequestLogListItem;
 import com.example.psa.dto.response.coe.CoeRequestLogResponse;
+import com.example.psa.dto.response.common.PageResponse;
+import com.example.psa.util.LikePattern;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import com.example.psa.entity.CoeRequestLog;
 import com.example.psa.entity.Employee;
 import com.example.psa.entity.User;
@@ -69,6 +74,21 @@ public class CoeRequestLogService {
         return repository.findByEmployeeIdOrderByRequestedOnDescCreatedAtDesc(e.getId()).stream()
                 .map(r -> toResponse(r, displayName(r.getLoggedBy())))
                 .toList();
+    }
+
+    /** The log across all employees, newest first, searchable by person, numbers or purpose. */
+    @Transactional(readOnly = true)
+    public PageResponse<CoeRequestLogListItem> listAll(String q, int page, int size) {
+        Pageable pageable = PageRequest.of(Math.max(page, 0), Math.clamp(size, 1, 100));
+        return PageResponse.from(repository.search(LikePattern.contains(q), pageable).map(r -> {
+            Employee e = r.getEmployee();
+            String name = e.getPeople() == null ? null
+                    : (Objects.toString(e.getPeople().getFirstName(), "") + " "
+                    + Objects.toString(e.getPeople().getLastName(), "")).trim();
+            return new CoeRequestLogListItem(r.getId(), e.getId(), e.getEmployeeNumber(), name,
+                    r.getChannel(), r.getPurpose(), r.getRequestedOn(), r.getReferenceNumber(),
+                    r.getCoeNumber(), displayName(r.getLoggedBy()), r.getCreatedAt());
+        }));
     }
 
     /** Removes an entry logged by mistake. */

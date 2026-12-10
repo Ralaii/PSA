@@ -43,4 +43,17 @@ public class CoeSettings {
     @LastModifiedBy
     @Column(name = "updated_by")
     private String updatedBy;
+
+    /**
+     * The values the V10 migration seeds, for when the row is missing (e.g. data wiped or
+     * restored without it). Not saved until someone saves the settings; the name stays empty.
+     */
+    public static CoeSettings defaults() {
+        CoeSettings s = new CoeSettings();
+        s.setId(ID);
+        s.setSignatoryDesignation("Officer-in-Charge");
+        s.setOfficeName("NCR Provincial Statistical Office III");
+        s.setIssuePlace("Makati City");
+        return s;
+    }
 }

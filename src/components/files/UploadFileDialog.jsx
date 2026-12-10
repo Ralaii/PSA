@@ -95,7 +95,7 @@ function UploadForm({ onDone, onCancel }) {
               <p className="text-xs text-muted-foreground">{sizeText(file.size)}</p>
             </div>
             <button type="button" aria-label="Remove file" onClick={() => setFile(null)}
-              className="rounded-md p-1 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+              className="rounded-md p-1 text-zinc-500 hover:bg-hover dark:hover:bg-zinc-800">
               <X className="size-4" />
             </button>
           </div>

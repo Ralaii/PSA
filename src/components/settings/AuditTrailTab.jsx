@@ -86,7 +86,7 @@ function LogRow({ log, open, onToggle }) {
   return (
     <>
       <tr
-        className="cursor-pointer border-t border-zinc-100 align-top hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/40"
+        className="cursor-pointer border-t border-zinc-100 align-top hover:bg-hover dark:border-zinc-800 dark:hover:bg-zinc-800/40"
         onClick={onToggle}
       >
         <td className="whitespace-nowrap px-5 py-3 text-zinc-600 dark:text-zinc-400" title={formatWhenFull(log.createdAt)}>

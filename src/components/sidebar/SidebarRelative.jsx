@@ -31,7 +31,7 @@ function SidebarRelative({ collapsed, setCollapsed }) {
           <button
             onClick={handleToggle}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="ml-[10px] shrink-0 cursor-pointer rounded-lg p-2 text-xl text-zinc-900 transition hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            className="ml-[10px] shrink-0 cursor-pointer rounded-lg p-2 text-xl text-zinc-900 transition hover:bg-hover dark:text-zinc-100 dark:hover:bg-zinc-800"
           >
             {collapsed ? <GoSidebarExpand /> : <GoSidebarCollapse />}
           </button>

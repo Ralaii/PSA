@@ -101,6 +101,7 @@
     --color-destructive: var(--destructive);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
+    --color-hover: var(--hover);
     --color-muted-foreground: var(--muted-foreground);
     --color-muted: var(--muted);
     --color-secondary-foreground: var(--secondary-foreground);
@@ -135,7 +136,9 @@
     --secondary-foreground: #0B3B7A;
     --muted: #F0F3F8;
     --muted-foreground: #5B6475;
-    --accent: #EEF4FD;
+    --accent: #DCE8FA; /* highlighted menu / dropdown item */
+    /* hover on white cards, rows and buttons: a clear blue tint, not a near-white gray */
+    --hover: #DCE8FA;
     --accent-foreground: #0B3B7A;
     --destructive: #C8102E;
     --border: #D9DEE8;
@@ -172,7 +175,8 @@
     --secondary-foreground: #F7F9FC;
     --muted: #232B3C;
     --muted-foreground: #8E97A9;
-    --accent: #232B3C;
+    --accent: #2A3550;
+    --hover: #2A3550;
     --accent-foreground: #F7F9FC;
     --destructive: #E25670;
     --border: rgb(255 255 255 / 10%);
@@ -205,6 +209,15 @@
   html {
     @apply font-sans;
     }
+  /* Fixed-value fields (e.g. Category: Contractual) can't be typed in, so clicking them
+     shouldn't show a text cursor. Text can still be selected and copied. */
+  input:read-only,
+  textarea:read-only,
+  input:disabled,
+  textarea:disabled {
+    caret-color: transparent;
+    cursor: default;
+  }
 }
 
 /* Settings > Preferences > Reduce motion (also on when the OS asks for it). */

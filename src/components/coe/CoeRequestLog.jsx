@@ -50,7 +50,7 @@ function CoeRequestLog({ employeeNumber }) {
                 type="button"
                 onClick={() => askDelete(r)}
                 aria-label={`Remove the log entry for COE ${r.coeNumber}`}
-                className="cursor-pointer rounded p-1 text-muted-foreground hover:bg-muted hover:text-red-600"
+                className="cursor-pointer rounded p-1 text-muted-foreground hover:bg-hover hover:text-red-600"
               >
                 <Trash2 className="size-4" />
               </button>

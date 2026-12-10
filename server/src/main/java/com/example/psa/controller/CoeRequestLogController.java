@@ -1,7 +1,9 @@
 package com.example.psa.controller;
 
 import com.example.psa.dto.request.coe.LogCoeRequest;
+import com.example.psa.dto.response.coe.CoeRequestLogListItem;
 import com.example.psa.dto.response.coe.CoeRequestLogResponse;
+import com.example.psa.dto.response.common.PageResponse;
 import com.example.psa.security.JwtUtil.TokenClaims;
 import com.example.psa.service.CoeRequestLogService;
 import jakarta.validation.Valid;
@@ -21,6 +23,14 @@ import java.util.UUID;
 @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
 public class CoeRequestLogController {
     private final CoeRequestLogService service;
+
+    /** The log across all employees (Employee page › COE Request Log), newest first. */
+    @GetMapping
+    public PageResponse<CoeRequestLogListItem> listAll(@RequestParam(defaultValue = "") String q,
+                                                       @RequestParam(defaultValue = "0") int page,
+                                                       @RequestParam(defaultValue = "25") int size) {
+        return service.listAll(q, page, size);
+    }
 
     @GetMapping("/{employeeNumber}")
     public List<CoeRequestLogResponse> list(@PathVariable String employeeNumber) {
