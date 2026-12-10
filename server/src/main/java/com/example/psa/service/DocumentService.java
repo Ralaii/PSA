@@ -39,8 +39,6 @@ import java.util.*;
 @RequiredArgsConstructor
 public class DocumentService {
     private static final long MAX_BYTES = 5L * 1024 * 1024;
-    /** "Expiring soon" on the Files page: expires within this many days. */
-    static final int EXPIRING_SOON_DAYS = 30;
 
     private static final Set<DocumentType> SELF_UPLOADABLE = EnumSet.of(
             DocumentType.RESUME, DocumentType.CERTIFICATE, DocumentType.GOVERNMENT_ID,
@@ -123,24 +121,12 @@ public class DocumentService {
     /** Files page: every file still in use (not in the Trash), newest first. */
     @Transactional(readOnly = true)
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
-    public PageResponse<FileRowResponse> listFiles(String q, DocumentType type, String expiry, int page, int size) {
-        LocalDate today = LocalDate.now();
-        boolean anyExpiry = false;
-        LocalDate from = LocalDate.of(1, 1, 1), to = LocalDate.of(9999, 12, 31);
-        if (expiry == null || expiry.isBlank()) {
-            anyExpiry = true;
-        } else if ("expired".equals(expiry)) {
-            to = today;                                    // expiresAt < today
-        } else if ("expiring".equals(expiry)) {
-            from = today;                                  // today <= expiresAt < today + 31
-            to = today.plusDays(EXPIRING_SOON_DAYS + 1L);
-        } else {
-            throw new BadRequestException("Unknown expiry filter.");
-        }
+    public PageResponse<FileRowResponse> listFiles(String q, DocumentType type, int page, int size) {
+        // Expiry is filtered on Files › Contracts (ContractService.listContractFiles), not here
         String query = LikePattern.contains(q);
         var rows = documentRepository.findFiles(query,
                 type == null ? EnumSet.allOf(DocumentType.class) : EnumSet.of(type),
-                anyExpiry, from, to,
+                true, LocalDate.of(1, 1, 1), LocalDate.of(9999, 12, 31),
                 PageRequest.of(Math.max(page, 0), Math.clamp(size, 1, 100)));
         return PageResponse.from(rows.map(FileRowResponse::from));
     }

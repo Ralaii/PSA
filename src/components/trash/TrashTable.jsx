@@ -76,8 +76,14 @@ function TrashTable({ docs, isPending, isError, searching, selection, dimmed, bu
     return (
       <TableSkeleton
         label="Loading the Trash…"
-        headers={["", "File", "Owner", "Removed", { label: "", className: "text-right" }]}
-        lastAlignRight
+        headers={[
+          { label: "", cell: "check", width: "w-10", pad: "py-3 pl-4" },
+          { label: "File", cell: "file" },
+          { label: "Owner", width: "w-44" },
+          { label: "Removed", cell: "two", width: "w-36" },
+          { label: "", cell: "icons", icons: 3, align: "right", width: "w-32" },
+        ]}
+        tableClassName="w-full min-w-[760px] table-fixed text-left text-sm"
       />
     );
   }
@@ -113,7 +119,6 @@ function TrashTable({ docs, isPending, isError, searching, selection, dimmed, bu
           <col />
           <col className="w-44" />
           <col className="w-36" />
-          <col className="w-28" />
           <col className="w-32" />
         </colgroup>
         <thead className="border-b border-zinc-200 dark:border-zinc-800">

@@ -21,7 +21,8 @@ const CHANNELS = [
 ];
 
 // Remounted each time the dialog opens, so it starts from a clean form.
-function LogForm({ employeeNumber, referenceNumber, coeNumber, onDone, onCancel }) {
+function LogForm({ employeeNumber, coe, onDone, onCancel }) {
+  const { referenceNumber, coeNumber } = coe;
   const log = useLogCoeRequest(employeeNumber);
   const today = todayISO();
   const [channel, setChannel] = useState("WALK_IN");
@@ -35,12 +36,12 @@ function LogForm({ employeeNumber, referenceNumber, coeNumber, onDone, onCancel 
     if (requestedOn > today) return setProblem("The date requested can't be in the future.");
     setProblem("");
     try {
+      // the preview inputs go along, so the COE saved with the entry is the one on screen
       await log.mutateAsync({
+        ...coe,
         channel,
         purpose: purpose.trim() || null,
         requestedOn,
-        referenceNumber,
-        coeNumber,
       });
       onDone();
     } catch (err) {
@@ -90,22 +91,22 @@ function LogForm({ employeeNumber, referenceNumber, coeNumber, onDone, onCancel 
 }
 
 /**
- * Records that someone actually asked for this COE (walk-in or email).
- * Previews are not logged; they only show in the audit log.
+ * Records that someone actually asked for this COE (walk-in or email), and saves the COE PDF as
+ * previewed so it can be opened later. Previews are not logged; they only show in the audit log.
+ * `coe` is the preview body: referenceNumber, coeNumber, startDate, endDate, footerLogoId, nameInitial.
  */
-function LogCoeRequestDialog({ open, onOpenChange, employeeNumber, referenceNumber, coeNumber }) {
+function LogCoeRequestDialog({ open, onOpenChange, employeeNumber, coe }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Log COE request</DialogTitle>
-          <DialogDescription>Record that someone asked for this COE.</DialogDescription>
+          <DialogDescription>Record that someone asked for this COE. The COE as previewed is saved with it.</DialogDescription>
         </DialogHeader>
         {open && (
           <LogForm
             employeeNumber={employeeNumber}
-            referenceNumber={referenceNumber}
-            coeNumber={coeNumber}
+            coe={coe}
             onDone={() => onOpenChange(false)}
             onCancel={() => onOpenChange(false)}
           />

@@ -14,7 +14,8 @@ export const CREATE_SECTIONS = EDIT_SECTIONS.map((s) =>
 
 export const CREATE_TAB_FIELDS = {
   general:    ["firstName", "lastName", "middleName", "birthDate", "gender", "civilStatus", "email", "phoneNum", "telephoneNum"],
-  employment: ["employeeNumber", "positionId", "department", "branchId", "hireDate", "contractStartDate", "contractEndDate"],
+  // contractFile: the scanned first contract (a File); uploaded after the employee is created, not sent in the body
+  employment: ["employeeNumber", "positionId", "department", "branchId", "hireDate", "contractStartDate", "contractEndDate", "contractFile"],
   ids:        ["pagibigNum", "philhealthNum", "philsysNum", "tinNum"],
 };
 

@@ -8,7 +8,10 @@ import com.example.psa.security.JwtUtil.TokenClaims;
 import com.example.psa.service.CoeRequestLogService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -27,9 +30,21 @@ public class CoeRequestLogController {
     /** The log across all employees (Employee page › COE Request Log), newest first. */
     @GetMapping
     public PageResponse<CoeRequestLogListItem> listAll(@RequestParam(defaultValue = "") String q,
+                                                       @RequestParam(defaultValue = "false") boolean deleted,
+                                                       @RequestParam(defaultValue = "false") boolean withPdf,
                                                        @RequestParam(defaultValue = "0") int page,
                                                        @RequestParam(defaultValue = "25") int size) {
-        return service.listAll(q, page, size);
+        return service.listAll(q, deleted, withPdf, page, size);
+    }
+
+    /** The COE PDF saved when the request was logged. */
+    @GetMapping(value = "/{id}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> pdf(@PathVariable UUID id) {
+        CoeRequestLogService.CoeFile file = service.pdf(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + file.fileName() + "\"")
+                .body(file.data());
     }
 
     @GetMapping("/{employeeNumber}")
@@ -45,9 +60,16 @@ public class CoeRequestLogController {
         return service.log(claims.userId(), employeeNumber, request);
     }
 
+    /** Soft delete: the entry is hidden and can be restored. */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id, @AuthenticationPrincipal TokenClaims claims) {
         service.delete(claims.userId(), id);
+    }
+
+    @PostMapping("/{id}/restore")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void restore(@PathVariable UUID id, @AuthenticationPrincipal TokenClaims claims) {
+        service.restore(claims.userId(), id);
     }
 }

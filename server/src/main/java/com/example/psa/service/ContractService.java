@@ -7,6 +7,9 @@ import com.example.psa.dto.request.contract.ContractExtensionRequest;
 import com.example.psa.dto.request.contract.ContractRequest;
 import com.example.psa.dto.response.common.PageResponse;
 import com.example.psa.dto.response.contract.*;
+import com.example.psa.dto.response.document.FileRowResponse;
+import com.example.psa.util.LikePattern;
+import org.springframework.data.domain.Pageable;
 import com.example.psa.entity.Document;
 import com.example.psa.entity.Employee;
 import com.example.psa.entity.EmploymentContract;
@@ -118,7 +121,8 @@ public class ContractService {
                     return new ContractListItem(c.getId(), e.getId(), e.getEmployeeNumber(),
                             e.getPeople().getFirstName() + " " + e.getPeople().getLastName(),
                             c.getPosition().getName(), c.getTitle(), c.getStartDate(), c.getEndDate(),
-                            end, ext.size(), c.isUnsatisfactory(), ContractStatus.of(end, today));
+                            end, ext.size(), c.isUnsatisfactory(), ContractStatus.of(end, today),
+                            c.getDocument() == null ? null : c.getDocument().getId());
                 })
                 .filter(r -> status == null || r.status() == status)
                 .filter(r -> !unsatisfactoryOnly || r.unsatisfactory())
@@ -437,6 +441,68 @@ public class ContractService {
                 .filter(EmploymentContract::isExtension)
                 .sorted(Comparator.comparing(EmploymentContract::getStartDate))
                 .collect(Collectors.groupingBy(c -> c.getParent().getId(), Collectors.toList()));
+    }
+
+    /** Files › Contracts › Expiring soon: ends within this many days. */
+    static final int EXPIRING_SOON_DAYS = 30;
+
+    /**
+     * Files › Contracts: contract PDFs not in the Trash, by status. A PDF attached to a contract (or one of
+     * its extensions) goes by that contract's end date including extensions; otherwise, or if the contract
+     * has no end date, by the "Expires on" typed at upload. No date at all counts as active.
+     *
+     * @param status "" or null = all, "active", "expiring" (today through 30 days), "expired" (before today)
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<FileRowResponse> listContractFiles(String q, String status, int page, int size) {
+        String bucket = status == null ? "" : status.trim().toLowerCase(Locale.ROOT);
+        if (!Set.of("", "active", "expiring", "expired").contains(bucket)) {
+            throw new BadRequestException("Unknown contract status filter.");
+        }
+        LocalDate today = LocalDate.now();
+        LocalDate soon = today.plusDays(EXPIRING_SOON_DAYS);
+        Map<UUID, LocalDate> contractEnds = endDatesByDocument();
+
+        List<FileRowResponse> rows = documentRepository.findFiles(LikePattern.contains(q),
+                        EnumSet.of(DocumentType.CONTRACT), true, LocalDate.of(1, 1, 1), LocalDate.of(9999, 12, 31),
+                        Pageable.unpaged()).stream()
+                .map(r -> {
+                    LocalDate fromContract = contractEnds.get(r.id());
+                    return fromContract != null
+                            ? FileRowResponse.from(r).endingOn(fromContract, "CONTRACT")
+                            : FileRowResponse.from(r).endingOn(r.expiresAt(), r.expiresAt() == null ? null : "FILE");
+                })
+                .filter(r -> switch (bucket) {
+                    case "expired" -> r.endsOn() != null && r.endsOn().isBefore(today);
+                    case "expiring" -> r.endsOn() != null && !r.endsOn().isBefore(today) && !r.endsOn().isAfter(soon);
+                    case "active" -> r.endsOn() == null || r.endsOn().isAfter(soon);
+                    default -> true;
+                })
+                // soonest end first; no end date last
+                .sorted(Comparator.comparing(FileRowResponse::endsOn, Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(FileRowResponse::fileName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
+                .toList();
+
+        int safeSize = Math.clamp(size, 1, 100);
+        int safePage = Math.max(page, 0);
+        int from = Math.min(safePage * safeSize, rows.size());
+        int to = Math.min(from + safeSize, rows.size());
+        return new PageResponse<>(rows.subList(from, to), safePage, safeSize, rows.size(),
+                (rows.size() + safeSize - 1) / safeSize);
+    }
+
+    /** Attached document id → end date of its contract including extensions (contracts with no end date left out). */
+    private Map<UUID, LocalDate> endDatesByDocument() {
+        List<EmploymentContract> all = contractRepository.findAllForList();
+        Map<UUID, List<EmploymentContract>> extensions = extensionsByParent(all);
+        Map<UUID, LocalDate> ends = new HashMap<>();
+        for (EmploymentContract c : all) {
+            if (c.getDocument() == null) continue;
+            EmploymentContract root = c.isExtension() ? c.getParent() : c;
+            LocalDate end = effectiveEnd(root, extensions.getOrDefault(root.getId(), List.of()));
+            if (end != null) ends.merge(c.getDocument().getId(), end, (a, b) -> a.isAfter(b) ? a : b);
+        }
+        return ends;
     }
 
     private static LocalDate effectiveEnd(EmploymentContract c, List<EmploymentContract> extensions) {

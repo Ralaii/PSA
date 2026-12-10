@@ -2,7 +2,7 @@ import { ClipboardList } from "lucide-react";
 import Panel from "../ui/Panel";
 import EmptyState from "../ui/EmptyState";
 import { Button } from "@/components/ui/button";
-import { ListSkeleton } from "@/components/skeleton/shared/ListSkeleton";
+import CoeRequestTableSkeleton from "@/components/coe/CoeRequestTableSkeleton";
 import CoeRequestTable from "@/components/coe/CoeRequestTable";
 import { useCoeRequests } from "@/hooks/useHr";
 import { errorMessage } from "@/utils/apiError";
@@ -14,7 +14,13 @@ import { errorMessage } from "@/utils/apiError";
 function EmployeeCoeRequestsContent({ employeeNumber }) {
   const { data, isPending, isError, error, refetch } = useCoeRequests(employeeNumber);
 
-  if (isPending) return <ListSkeleton label="Loading COE requests…" rows={2} icon />;
+  if (isPending) {
+    return (
+      <Panel title="COE Logged Requests" flush>
+        <CoeRequestTableSkeleton rows={3} />
+      </Panel>
+    );
+  }
   if (isError) {
     return (
       <div className="space-y-3">

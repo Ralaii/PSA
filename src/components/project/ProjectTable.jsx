@@ -67,7 +67,13 @@ function ProjectTable({ projects, dimmed, isPending, isError, query, statusLabel
   const { search } = useLocation();
 
   if (isPending) {
-    return <TableSkeleton label="Loading projects…" headers={HEADERS} />;
+    return (
+      <TableSkeleton
+        label="Loading projects…"
+        thClassName={th}
+        headers={[{ label: "Project No.", cell: "mono" }, "Name", { label: "Status", cell: "badge" }, "Start Date", "Target End"]}
+      />
+    );
   }
   if (isError) {
     return (

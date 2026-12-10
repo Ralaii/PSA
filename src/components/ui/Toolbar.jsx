@@ -20,7 +20,9 @@ function getScroller(el) {
   return window;
 }
 
-export function Toolbar({ left, right }) {
+// solid: stays opaque when stuck, for pages that stack another sticky bar under it (tabs) so the
+// two read as one header instead of a blurred bar over a solid one.
+export function Toolbar({ left, right, solid = false }) {
   const barRef = useRef(null);
   const [stuck, setStuck] = useState(false);
 
@@ -48,7 +50,7 @@ export function Toolbar({ left, right }) {
     <div
       ref={barRef}
       className={`@container sticky -top-3 z-10 -mx-3 -mt-6 flex h-14 items-center justify-between gap-2 pr-2 pl-5 transition-colors sm:-top-6 sm:-mx-6 sm:-mt-6 ${
-        stuck
+        stuck && !solid
           ? "border-b border-zinc-200/60 bg-zinc-100/70 backdrop-blur-md dark:border-zinc-800/60 dark:bg-zinc-900/70"
           : "bg-zinc-100 dark:bg-zinc-900"
       }`}

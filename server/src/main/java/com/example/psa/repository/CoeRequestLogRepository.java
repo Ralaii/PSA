@@ -13,34 +13,33 @@ import java.util.UUID;
 
 public interface CoeRequestLogRepository extends JpaRepository<CoeRequestLog, UUID> {
     @EntityGraph(attributePaths = {"loggedBy", "loggedBy.people"})
-    List<CoeRequestLog> findByEmployeeIdOrderByRequestedOnDescCreatedAtDesc(UUID employeeId);
+    List<CoeRequestLog> findByEmployeeIdAndDeletedAtIsNullOrderByRequestedOnDescCreatedAtDesc(UUID employeeId);
 
-    boolean existsByCoeNumberIgnoreCase(String coeNumber);
+    /** Only entries still in use count: a deleted entry frees its COE no. */
+    boolean existsByCoeNumberIgnoreCaseAndDeletedAtIsNull(String coeNumber);
 
-    /** Every logged request, newest first; `pattern` from LikePattern.contains ("" = all). */
-    @EntityGraph(attributePaths = {"employee", "employee.people", "loggedBy", "loggedBy.people"})
-    @Query(value = """
-        select r from CoeRequestLog r
-        join r.employee e
-        join e.people p
-        where :pattern = ''
+    boolean existsByReferenceNumberIgnoreCaseAndDeletedAtIsNull(String referenceNumber);
+
+    // The search shared by both queries below. `pattern` from LikePattern.contains ("" = all).
+    // deleted: false = entries in use, true = deleted ones. withPdf: only entries with a saved PDF.
+    String WHERE = """
+        where ((:deleted = false and r.deletedAt is null) or (:deleted = true and r.deletedAt is not null))
+          and (:withPdf = false or exists (select 1 from CoeRequestPdf f where f.coeRequestId = r.id))
+          and (:pattern = ''
            or lower(concat(p.firstName, ' ', p.lastName)) like :pattern escape '!'
            or lower(e.employeeNumber) like :pattern escape '!'
            or lower(r.referenceNumber) like :pattern escape '!'
            or lower(r.coeNumber) like :pattern escape '!'
-           or lower(coalesce(r.purpose, '')) like :pattern escape '!'
-        order by r.requestedOn desc, r.createdAt desc
-        """,
-            countQuery = """
-        select count(r) from CoeRequestLog r
-        join r.employee e
-        join e.people p
-        where :pattern = ''
-           or lower(concat(p.firstName, ' ', p.lastName)) like :pattern escape '!'
-           or lower(e.employeeNumber) like :pattern escape '!'
-           or lower(r.referenceNumber) like :pattern escape '!'
-           or lower(r.coeNumber) like :pattern escape '!'
-           or lower(coalesce(r.purpose, '')) like :pattern escape '!'
-        """)
-    Page<CoeRequestLog> search(@Param("pattern") String pattern, Pageable pageable);
+           or lower(coalesce(r.purpose, '')) like :pattern escape '!')
+        """;
+
+    /** Newest first; deleted entries are listed by when they were deleted. */
+    @EntityGraph(attributePaths = {"employee", "employee.people", "loggedBy", "loggedBy.people", "deletedBy", "deletedBy.people"})
+    @Query(value = "select r from CoeRequestLog r join r.employee e join e.people p " + WHERE
+            + " order by r.deletedAt desc nulls last, r.requestedOn desc, r.createdAt desc",
+            countQuery = "select count(r) from CoeRequestLog r join r.employee e join e.people p " + WHERE)
+    Page<CoeRequestLog> search(@Param("pattern") String pattern,
+                               @Param("deleted") boolean deleted,
+                               @Param("withPdf") boolean withPdf,
+                               Pageable pageable);
 }

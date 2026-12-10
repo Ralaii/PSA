@@ -39,7 +39,7 @@ function JobPostingDetail() {
     );
   };
 
-  if (isPending) return <DetailPageSkeleton label="Loading job posting…" />;
+  if (isPending) return <DetailPageSkeleton label="Loading job posting…" avatar="round" actions={2} />;
   if (isError) return <p className="p-4">Failed to load job posting.</p>;
 
   const handleChangeStatus = (status) => {

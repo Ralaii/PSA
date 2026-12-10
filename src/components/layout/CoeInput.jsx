@@ -184,22 +184,21 @@ export function CoeWorkspace({ employeeNumber, picker = null, asCard = false }) 
                 type="button"
                 variant="outline"
                 className="mt-4 w-full"
-                disabled={!body.referenceNumber || !body.coeNumber}
+                disabled={!ready}
                 onClick={() => setLogOpen(true)}
               >
                 <ClipboardList className="size-4" />
                 Log request
               </Button>
               <p className="mt-1 text-xs text-muted-foreground">
-                Previews aren&apos;t logged. Click this when someone asked for the COE (walk-in or email).
+                Previews aren&apos;t logged. Click this when someone asked for the COE (walk-in or email); the COE shown is saved with the entry.
               </p>
               <CoeRequestLog employeeNumber={employeeNumber} />
               <LogCoeRequestDialog
                 open={logOpen}
                 onOpenChange={setLogOpen}
                 employeeNumber={employeeNumber}
-                referenceNumber={body.referenceNumber}
-                coeNumber={body.coeNumber}
+                coe={body}
               />
             </>
           )}

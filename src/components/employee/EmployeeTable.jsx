@@ -7,10 +7,19 @@ const th =
   "whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 
 const HEADERS = ["Employee No.", "Name", "Position", "Department", "Status", { label: "Actions", className: "text-right" }];
+// the loading placeholder, cell by cell like EmployeeRow
+const SKELETON = [
+  { label: "Employee No.", cell: "mono" },
+  { label: "Name", cell: "avatar", pad: "px-4 py-2.5" },
+  "Position",
+  "Department",
+  { label: "Status", cell: "badge" },
+  { label: "Actions", className: "text-right", cell: "button", align: "right", pad: "px-4 py-2" },
+];
 
 function EmployeeTable({ items, isPending, isError, dimmed, query, statusLabel, onAdd, onPreviewCoe, detailEmployee }) {
   if (isPending) {
-    return <TableSkeleton label="Loading employees…" headers={HEADERS} lastAlignRight />;
+    return <TableSkeleton label="Loading employees…" headers={SKELETON} thClassName={th} />;
   }
   if (isError) {
     return (

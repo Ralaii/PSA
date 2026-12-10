@@ -14,6 +14,7 @@ public record CoeRequestLogResponse(
         String referenceNumber,
         String coeNumber,
         String loggedBy,
-        Instant createdAt
+        Instant createdAt,
+        boolean hasPdf
 ) {
 }

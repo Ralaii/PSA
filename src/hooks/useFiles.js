@@ -9,11 +9,20 @@ export const fileKeys = {
   list: (params) => ["files", "list", params],
 };
 
-export const useFiles = (params) =>
+export const useFiles = (params, { enabled = true } = {}) =>
   useQuery({
     queryKey: fileKeys.list(params),
     queryFn: () => fileService.list(params),
     placeholderData: keepPreviousData,
+    enabled,
+  });
+
+export const useContractFiles = (params, { enabled = true } = {}) =>
+  useQuery({
+    queryKey: [...fileKeys.all, "contracts", params],
+    queryFn: () => fileService.listContracts(params),
+    placeholderData: keepPreviousData,
+    enabled,
   });
 
 export const useUploadFile = () =>

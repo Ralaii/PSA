@@ -4,9 +4,15 @@ const BASE = "/api/document/documents";
 
 // Files page (HR/ADMIN): every stored file, not only the signed-in user's.
 export const fileService = {
-  list: ({ q = "", type = "", expiry = "", page = 0, size = 25 } = {}) =>
+  list: ({ q = "", type = "", page = 0, size = 25 } = {}) =>
     api
-      .get(BASE, { params: { q: q || undefined, type: type || undefined, expiry: expiry || undefined, page, size } })
+      .get(BASE, { params: { q: q || undefined, type: type || undefined, page, size } })
+      .then((r) => r.data),
+
+  // Files › Contracts: status "", "active", "expiring" (within 30 days) or "expired", by the contract's end date
+  listContracts: ({ q = "", status = "", page = 0, size = 25 } = {}) =>
+    api
+      .get(`${BASE}/contracts`, { params: { q: q || undefined, status: status || undefined, page, size } })
       .then((r) => r.data),
 
   upload: ({ employeeId, type, expiresAt, file }) => {

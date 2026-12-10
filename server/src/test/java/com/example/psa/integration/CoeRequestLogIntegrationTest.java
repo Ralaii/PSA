@@ -12,9 +12,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,6 +24,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -104,6 +107,11 @@ class CoeRequestLogIntegrationTest extends IntegrationTest {
         mvc.perform(post("/api/hr/coe-requests/" + emp).cookie(admin).with(csrf()).with(randomIp())
                         .contentType(MediaType.APPLICATION_JSON).content(body("EMAIL", today, "R9-" + tag, "d-" + tag, null)))
                 .andExpect(status().isConflict());
+        // the reference no. is unique too (case ignored)
+        mvc.perform(post("/api/hr/coe-requests/" + emp).cookie(admin).with(csrf()).with(randomIp())
+                        .contentType(MediaType.APPLICATION_JSON).content(body("EMAIL", today, "r-" + tag, "E-" + tag, null)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Reference no.")));
 
         mvc.perform(post("/api/hr/coe-requests/" + emp).cookie(admin).with(csrf()).with(randomIp())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -114,21 +122,97 @@ class CoeRequestLogIntegrationTest extends IntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
+    private String log(Cookie as, String emp, String coe) throws Exception {
+        String json = mvc.perform(post("/api/hr/coe-requests/" + emp).cookie(as).with(csrf()).with(randomIp())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("WALK_IN", LocalDate.now().toString(), "R-" + coe, coe, null)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return JsonPath.read(json, "$.id");
+    }
+
     @Test
-    void anEntryLoggedByMistake_canBeDeleted() throws Exception {
+    void loggingSavesTheCoePdf_whichCanBeOpenedLater() throws Exception {
         Cookie hr = login(createUser(Role.HR));
         String emp = addEmployee(hr);
-        String tag = UUID.randomUUID().toString().substring(0, 8);
+        String coe = "PDF-" + UUID.randomUUID().toString().substring(0, 8);
         String json = mvc.perform(post("/api/hr/coe-requests/" + emp).cookie(hr).with(csrf()).with(randomIp())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(body("WALK_IN", LocalDate.now().toString(), "R-" + tag, "X-" + tag, null)))
-                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+                        .content("""
+                                {"channel":"EMAIL","requestedOn":"%s","referenceNumber":"R-%s","coeNumber":"%s",
+                                 "startDate":"2025-01-01","endDate":"2025-12-31","nameInitial":"jd"}
+                                """.formatted(LocalDate.now(), coe, coe)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.hasPdf").value(true))
+                .andReturn().getResponse().getContentAsString();
         String id = JsonPath.read(json, "$.id");
+
+        byte[] pdf = mvc.perform(get("/api/hr/coe-requests/" + id + "/pdf").cookie(hr).with(randomIp()))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", MediaType.APPLICATION_PDF_VALUE))
+                .andExpect(header().string("Content-Disposition", containsString("COE-" + coe + ".pdf")))
+                .andReturn().getResponse().getContentAsByteArray();
+        assertEquals("%PDF", new String(pdf, 0, 4, StandardCharsets.US_ASCII));
+
+        mvc.perform(get("/api/hr/coe-requests/" + emp).cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$[0].hasPdf").value(true));
+        // Files › COE lists only entries with a saved PDF
+        mvc.perform(get("/api/hr/coe-requests").param("q", coe).param("withPdf", "true").cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].hasPdf").value(true));
+
+        mvc.perform(get("/api/hr/coe-requests/" + UUID.randomUUID() + "/pdf").cookie(hr).with(randomIp()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deleting_hidesTheEntry_keepsItsPdf_andItCanBeRestored() throws Exception {
+        Cookie hr = login(createUser(Role.HR));
+        String emp = addEmployee(hr);
+        String coe = "DEL-" + UUID.randomUUID().toString().substring(0, 8);
+        String id = log(hr, emp, coe);
 
         mvc.perform(delete("/api/hr/coe-requests/" + id).cookie(hr).with(csrf()).with(randomIp()))
                 .andExpect(status().isNoContent());
         mvc.perform(get("/api/hr/coe-requests/" + emp).cookie(hr).with(randomIp()))
                 .andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(get("/api/hr/coe-requests").param("q", coe).cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(get("/api/hr/coe-requests").param("q", coe).param("deleted", "true").cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].deletedAt").isNotEmpty())
+                .andExpect(jsonPath("$.content[0].deletedBy").isNotEmpty());
+        mvc.perform(get("/api/hr/coe-requests/" + id + "/pdf").cookie(hr).with(randomIp()))
+                .andExpect(status().isOk());
+        // deleting twice: it's already gone from the log
+        mvc.perform(delete("/api/hr/coe-requests/" + id).cookie(hr).with(csrf()).with(randomIp()))
+                .andExpect(status().isNotFound());
+
+        mvc.perform(post("/api/hr/coe-requests/" + id + "/restore").cookie(hr).with(csrf()).with(randomIp()))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/hr/coe-requests/" + emp).cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].coeNumber").value(coe));
+        mvc.perform(post("/api/hr/coe-requests/" + id + "/restore").cookie(hr).with(csrf()).with(randomIp()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aDeletedCoeNumber_canBeLoggedAgain_andThenTheOldOneCantBeRestored() throws Exception {
+        Cookie hr = login(createUser(Role.HR));
+        String emp = addEmployee(hr);
+        String coe = "AGAIN-" + UUID.randomUUID().toString().substring(0, 8);
+        String first = log(hr, emp, coe);
+        mvc.perform(delete("/api/hr/coe-requests/" + first).cookie(hr).with(csrf()).with(randomIp()))
+                .andExpect(status().isNoContent());
+
+        String second = log(hr, emp, coe);
+
+        mvc.perform(post("/api/hr/coe-requests/" + first + "/restore").cookie(hr).with(csrf()).with(randomIp()))
+                .andExpect(status().isConflict());
+        mvc.perform(delete("/api/hr/coe-requests/" + second).cookie(hr).with(csrf()).with(randomIp()))
+                .andExpect(status().isNoContent());
+        mvc.perform(post("/api/hr/coe-requests/" + first + "/restore").cookie(hr).with(csrf()).with(randomIp()))
+                .andExpect(status().isNoContent());
     }
 
     @Test
@@ -163,6 +247,10 @@ class CoeRequestLogIntegrationTest extends IntegrationTest {
         mvc.perform(get("/api/hr/coe-requests/anyone").cookie(user).with(randomIp()))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/api/hr/coe-requests").cookie(user).with(randomIp()))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/hr/coe-requests/" + UUID.randomUUID() + "/pdf").cookie(user).with(randomIp()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/hr/coe-requests/" + UUID.randomUUID() + "/restore").cookie(user).with(csrf()).with(randomIp()))
                 .andExpect(status().isForbidden());
     }
 }

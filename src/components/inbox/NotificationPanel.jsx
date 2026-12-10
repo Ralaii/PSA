@@ -34,7 +34,7 @@ function NotificationPanel({ items, unreadCount, isPending, onRead, onMarkAllRea
 
       {/* List */}
       {isPending && visible.length === 0 ? (
-        <ListSkeleton label="Loading notifications…" rows={4} icon />
+        <ListSkeleton label="Loading notifications…" rows={4} icon lines={3} rowClassName="gap-2 px-3 py-3 sm:gap-3 sm:px-4" />
       ) : (
       <ul className="max-h-96 overflow-y-auto">
         {visible.length === 0 ? (

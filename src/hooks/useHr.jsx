@@ -34,11 +34,14 @@ export const coeRequestKeys = {
   allList: (params) => ["coe-requests", "all", params],
 };
 
-/** The COE request log across all employees, newest first (Employee page tab). */
-export function useAllCoeRequests({ page = 0, size = 25, q = "", enabled = true } = {}) {
+/**
+ * The COE request log across all employees, newest first (Employee page tab, Files › COE).
+ * deleted: only deleted entries; withPdf: only entries with a saved COE file.
+ */
+export function useAllCoeRequests({ page = 0, size = 25, q = "", deleted = false, withPdf = false, enabled = true } = {}) {
   return useQuery({
-    queryKey: coeRequestKeys.allList({ page, size, q }),
-    queryFn: () => coeRequestService.listAll({ page, size, q }),
+    queryKey: coeRequestKeys.allList({ page, size, q, deleted, withPdf }),
+    queryFn: () => coeRequestService.listAll({ page, size, q, deleted, withPdf }),
     placeholderData: keepPreviousData,
     enabled,
   });
@@ -66,5 +69,12 @@ export const useDeleteCoeRequest = () =>
   useToastMutation({
     mutationFn: (id) => coeRequestService.remove(id),
     invalidateKeys: coeRequestChanged,
-    messages: { loading: "Removing…", success: "Log entry removed", error: "Couldn't remove the entry" },
+    messages: { loading: "Deleting…", success: "Log entry deleted", error: "Couldn't delete the entry" },
+  });
+
+export const useRestoreCoeRequest = () =>
+  useToastMutation({
+    mutationFn: (id) => coeRequestService.restore(id),
+    invalidateKeys: coeRequestChanged,
+    messages: { loading: "Restoring…", success: "Log entry restored", error: "Couldn't restore the entry" },
   });
