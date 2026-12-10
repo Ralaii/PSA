@@ -9,7 +9,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** One COE someone asked for (walk-in or email), logged by staff. */
+/** One COE someone asked for (walk-in or email), logged by staff. Soft-deleted: see deletedAt. */
 @Entity
 @Table(name = "coe_requests")
 @Getter
@@ -45,6 +45,14 @@ public class CoeRequestLog {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+    /** Set when the entry is deleted; it stays (with its PDF) and can be restored. */
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "deleted_by")
+    private User deletedBy;
 
     @PrePersist
     void onCreate() {

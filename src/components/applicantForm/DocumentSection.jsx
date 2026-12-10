@@ -63,7 +63,8 @@ export default function DocumentsSection({ disabled }) {
       {message && <p className="text-sm text-destructive">{message}</p>}
 
       {isPending ? (
-        <ListSkeleton label="Loading documents…" rows={3} action className="rounded-md border" rowClassName="px-3 py-2.5" />
+        <ListSkeleton label="Loading documents…" rows={3} lines={1} className="rounded-md border" rowClassName="px-3 py-2"
+          trailing={["h-4 w-32", "h-4 w-28", "h-7 w-20 rounded-md", "h-7 w-16 rounded-md"]} />
       ) : docs.length === 0 ? (
         <p className="text-sm text-muted-foreground">No documents uploaded yet.</p>
       ) : (

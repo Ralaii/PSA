@@ -43,7 +43,12 @@ function Expiry({ expiresAt, today }) {
   return <span className="text-zinc-700 dark:text-zinc-300">{formatDate(expiresAt)}</span>;
 }
 
-function FilesTable({ files, isPending, isError, filtered, dimmed, onOpen, onTrash, onUpload }) {
+/**
+ * `byContractEnd` (Files › Contracts): the date column is "Ends", the date that decides the file's
+ * status: its contract's end (with extensions), or the "Expires on" typed at upload.
+ */
+function FilesTable({ files, isPending, isError, filtered, dimmed, onOpen, onTrash, onUpload, byContractEnd = false }) {
+  const dateLabel = byContractEnd ? "Ends" : "Expires";
   // the date doesn't need to change while the page is open
   const [today] = useState(() => new Date().toLocaleDateString("en-CA")); // YYYY-MM-DD, local day
 
@@ -51,8 +56,14 @@ function FilesTable({ files, isPending, isError, filtered, dimmed, onOpen, onTra
     return (
       <TableSkeleton
         label="Loading files…"
-        headers={["File", "Owner", "Uploaded", "Expires", { label: "", className: "text-right" }]}
-        lastAlignRight
+        headers={[
+          { label: "File", cell: "file" },
+          { label: "Owner", cell: "two", width: "w-52" },
+          { label: "Uploaded", width: "w-32" },
+          { label: dateLabel, cell: byContractEnd ? "two" : "text", width: "w-32" },
+          { label: "", cell: "icons", align: "right", width: "w-24" },
+        ]}
+        tableClassName="w-full min-w-[720px] table-fixed text-left text-sm"
       />
     );
   }
@@ -98,7 +109,7 @@ function FilesTable({ files, isPending, isError, filtered, dimmed, onOpen, onTra
             <th className={th}>File</th>
             <th className={th}>Owner</th>
             <th className={th}>Uploaded</th>
-            <th className={th}>Expires</th>
+            <th className={th}>{dateLabel}</th>
             <th className={th}><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
@@ -134,7 +145,20 @@ function FilesTable({ files, isPending, isError, filtered, dimmed, onOpen, onTra
                   )}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-zinc-700 dark:text-zinc-300">{formatDate(f.uploadedAt)}</td>
-                <td className="whitespace-nowrap px-4 py-3"><Expiry expiresAt={f.expiresAt} today={today} /></td>
+                <td className="whitespace-nowrap px-4 py-3">
+                  {byContractEnd ? (
+                    <>
+                      <Expiry expiresAt={f.endsOn} today={today} />
+                      {f.endsFrom && (
+                        <span className="block text-xs text-muted-foreground">
+                          {f.endsFrom === "CONTRACT" ? "Contract end" : "File expiry"}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <Expiry expiresAt={f.expiresAt} today={today} />
+                  )}
+                </td>
                 <td className="whitespace-nowrap px-4 py-3 text-right">
                   <button type="button" className={iconBtn} title="Open" aria-label={`Open ${f.fileName}`} onClick={() => onOpen(f)}>
                     <Eye className="size-4" />

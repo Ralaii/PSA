@@ -211,7 +211,15 @@ function AuditTrailTab() {
           </thead>
           <tbody>
             {isPending ? (
-              <SkeletonTableRows columns={4} rows={8} cellClassName="px-4 py-4" />
+              <SkeletonTableRows
+                rows={8}
+                columns={[
+                  { pad: "px-5 py-3" },
+                  { cell: "two", pad: "px-3 py-3" },
+                  { cell: "two", pad: "px-3 py-3" },
+                  { cell: "check", align: "right", pad: "w-10 py-3 pr-4" },
+                ]}
+              />
             ) : isError ? (
               <tr>
                 <td colSpan={4} className="px-5 py-10 text-center">

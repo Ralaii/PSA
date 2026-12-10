@@ -29,7 +29,16 @@ function JobPostingTable({ postings, isPending, isError, dimmed }) {
     return (
       <TableSkeleton
         label="Loading job postings…"
-        headers={["Title", "Branch", "Slots", "Status", "Posted By", "Posted", "Closes"]}
+        headers={[
+          { label: "Title", cell: "two" },
+          "Branch",
+          { label: "Slots", cell: "num" },
+          { label: "Status", cell: "badge" },
+          "Posted By",
+          { label: "Posted", className: "whitespace-nowrap" },
+          { label: "Closes", className: "whitespace-nowrap" },
+        ]}
+        tableClassName="w-full min-w-[820px] text-left text-sm"
         className="overflow-x-auto rounded-lg border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
         theadClassName="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800"
         thClassName={th}

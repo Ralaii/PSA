@@ -18,6 +18,11 @@ public record CoeRequestLogListItem(
         String referenceNumber,
         String coeNumber,
         String loggedBy,
-        Instant createdAt
+        Instant createdAt,
+        /* a saved PDF of the issued COE exists (entries logged before files were kept have none) */
+        boolean hasPdf,
+        /* only set when listing deleted entries */
+        Instant deletedAt,
+        String deletedBy
 ) {
 }

@@ -18,8 +18,8 @@ function NotificationList({
   let content;
 
   if (isPending) {
-    return <ListSkeleton label="Loading notifications…" rows={6} icon action
-      className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900" />;
+    return <ListSkeleton label="Loading notifications…" rows={6} check icon lines={3} rowClassName="gap-2 px-3 py-3 sm:gap-3 sm:px-4"
+      className="overflow-hidden rounded-xl border border-zinc-200 bg-white divide-zinc-200 dark:border-zinc-700 dark:bg-zinc-900 dark:divide-zinc-700" />;
   }
   else if (isError) content = <StatusRow className="text-red-500">Failed to load notifications.</StatusRow>;
   else if (items.length === 0) content = <StatusRow>No notifications found.</StatusRow>;

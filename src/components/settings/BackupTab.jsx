@@ -28,7 +28,7 @@ function BackupTab() {
           <div className="min-w-0 space-y-1 text-sm">
             <p className="font-medium text-zinc-900 dark:text-zinc-100">Last backup</p>
             {isPending ? (
-              <Skeleton className="h-4 w-48" />
+              <Skeleton className="my-0.5 h-4 w-48" />
             ) : isError ? (
               <p className="text-destructive">Couldn&apos;t load backup details.</p>
             ) : data.lastBackupAt ? (

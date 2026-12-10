@@ -78,7 +78,8 @@ function JobPostingApplicantsContent({ job }) {
       </div>
 
       {isPending && (
-        <ListSkeleton label="Loading applicants…" rows={4} icon />
+        <ListSkeleton label="Loading applicants…" rows={4} icon rowClassName="px-5 py-3"
+          trailing={["h-4 w-20", "h-5 w-20 rounded-full", "h-4 w-10", "h-4 w-20"]} />
       )}
       {isError && (
         <p className="p-8 text-center text-sm text-muted-foreground">

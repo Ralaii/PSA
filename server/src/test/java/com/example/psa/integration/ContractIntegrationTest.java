@@ -14,14 +14,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -283,5 +286,70 @@ class ContractIntegrationTest extends IntegrationTest {
         Cookie user = login(createUser(Role.USER));
         mvc.perform(get("/api/contracts").cookie(user).with(randomIp()))
                 .andExpect(status().isForbidden());
+    }
+
+    private void uploadContractFile(String contractId, String fileName) throws Exception {
+        mvc.perform(multipart(base() + "/" + contractId + "/file")
+                        .file(new MockMultipartFile("file", fileName, "application/pdf", "%PDF-1.7 test".getBytes()))
+                        .cookie(hr).with(csrf()).with(randomIp()))
+                .andExpect(status().isOk());
+    }
+
+    private ResultActions contractFiles(String status) throws Exception {
+        return mvc.perform(get("/api/document/documents/contracts").param("q", lastName).param("status", status)
+                .cookie(hr).with(randomIp())).andExpect(status().isOk());
+    }
+
+    @Test
+    void filesContracts_goByTheContractsEndDate_withExtensions_andFallBackToTheFilesExpiry() throws Exception {
+        LocalDate today = LocalDate.now();
+        String current = JsonPath.read(send(post(base()), contract(today.minusDays(10).toString(), today.plusDays(10).toString()))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+        uploadContractFile(current, "current.pdf");
+
+        // ends in 10 days: expiring soon, taken from the contract
+        contractFiles("expiring")
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].fileName").value("current.pdf"))
+                .andExpect(jsonPath("$.content[0].endsOn").value(today.plusDays(10).toString()))
+                .andExpect(jsonPath("$.content[0].endsFrom").value("CONTRACT"));
+        // the Contracts page row points at the file
+        mvc.perform(get("/api/contracts").param("q", lastName).param("sort", "endDesc").cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$.content[0].id").value(current))
+                .andExpect(jsonPath("$.content[0].fileId").isNotEmpty())
+                .andExpect(jsonPath("$.content[1].fileId").doesNotExist());
+
+        // the first contract (2024, from the employee record) has ended
+        String first = JsonPath.read(mvc.perform(get(base()).cookie(hr).with(randomIp()))
+                .andReturn().getResponse().getContentAsString(), "$.contracts[1].id");
+        uploadContractFile(first, "old.pdf");
+        contractFiles("expired")
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].fileName").value("old.pdf"));
+
+        // an extension to +70 days makes the current one active again
+        send(post(base() + "/" + current + "/extensions"),
+                "{\"startDate\":\"%s\",\"endDate\":\"%s\"}".formatted(today.plusDays(11), today.plusDays(70)))
+                .andExpect(status().isCreated());
+        contractFiles("expiring").andExpect(jsonPath("$.totalElements").value(0));
+        contractFiles("active")
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].endsOn").value(today.plusDays(70).toString()));
+
+        // a contract PDF not attached to any contract goes by its "Expires on"; without one it counts as active
+        mvc.perform(multipart("/api/document/documents")
+                        .file(new MockMultipartFile("file", "loose.pdf", "application/pdf", "%PDF-1.7 loose".getBytes()))
+                        .param("employeeId", employeeId).param("type", "CONTRACT")
+                        .param("expiresAt", today.plusDays(5).toString())
+                        .cookie(hr).with(csrf()).with(randomIp()))
+                .andExpect(status().is2xxSuccessful());
+        contractFiles("expiring")
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].fileName").value("loose.pdf"))
+                .andExpect(jsonPath("$.content[0].endsFrom").value("FILE"));
+        contractFiles("").andExpect(jsonPath("$.totalElements").value(3));
+
+        mvc.perform(get("/api/document/documents/contracts").param("status", "soon").cookie(hr).with(randomIp()))
+                .andExpect(status().isBadRequest());
     }
 }

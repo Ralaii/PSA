@@ -5,6 +5,7 @@ import com.example.psa.dto.response.document.DocumentFile;
 import com.example.psa.dto.response.document.DocumentResponse;
 import com.example.psa.enums.DocumentType;
 import com.example.psa.security.JwtUtil.TokenClaims;
+import com.example.psa.service.ContractService;
 import com.example.psa.service.DocumentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ContentDisposition;
@@ -30,6 +31,7 @@ import java.util.UUID;
 @PreAuthorize("isAuthenticated()")
 public class DocumentController {
     private final DocumentService documentService;
+    private final ContractService contractService;
 
     @PostMapping(path = "/user/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<CreatedResponse> upload(
@@ -57,10 +59,19 @@ public class DocumentController {
     @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
     public PageResponse<FileRowResponse> listFiles(@RequestParam(required = false) String q,
                                                    @RequestParam(required = false) DocumentType type,
-                                                   @RequestParam(required = false) String expiry,
                                                    @RequestParam(defaultValue = "0") int page,
                                                    @RequestParam(defaultValue = "25") int size) {
-        return documentService.listFiles(q, type, expiry, page, size);
+        return documentService.listFiles(q, type, page, size);
+    }
+
+    /** Files › Contracts: contract PDFs by status (active, expiring, expired; empty = all). */
+    @GetMapping("/documents/contracts")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
+    public PageResponse<FileRowResponse> listContractFiles(@RequestParam(required = false) String q,
+                                                           @RequestParam(required = false) String status,
+                                                           @RequestParam(defaultValue = "0") int page,
+                                                           @RequestParam(defaultValue = "25") int size) {
+        return contractService.listContractFiles(q, status, page, size);
     }
 
     @PostMapping(path = "/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

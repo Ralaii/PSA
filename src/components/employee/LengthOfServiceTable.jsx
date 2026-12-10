@@ -19,6 +19,16 @@ const HEADERS = [
   "Length of service",
   { label: "Days", className: "text-right" },
 ];
+// the loading placeholder, cell by cell like the rows below
+const SKELETON = [
+  { label: "#", cell: "num" },
+  { label: "Employee No.", cell: "mono" },
+  "Name",
+  "Position",
+  "Hired",
+  "Length of service",
+  { label: "Days", className: "text-right", cell: "num", align: "right" },
+];
 
 /**
  * Current personnel ranked by recorded service: every contract and extension, gaps excluded.
@@ -26,7 +36,7 @@ const HEADERS = [
  */
 function LengthOfServiceTable({ items, startRank = 1, isPending, isError, dimmed, query, reviewOnly, detailEmployee }) {
   if (isPending) {
-    return <TableSkeleton label="Loading length of service…" headers={HEADERS} lastAlignRight />;
+    return <TableSkeleton label="Loading length of service…" headers={SKELETON} thClassName={th} />;
   }
   if (isError) {
     return (

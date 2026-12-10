@@ -43,40 +43,23 @@ class DocumentServiceFilesTest {
             "%PDF-1.7 test".getBytes());
 
     @Test
-    void listFiles_expiring_meansTodayThroughThe30thDay() {
+    void listFiles_searchesByType_withoutAnExpiryWindow_andNeverPassesNulls() {
         when(documentRepository.findFiles(any(), any(), anyBoolean(), any(), any(), any())).thenReturn(Page.empty());
-        LocalDate today = LocalDate.now();
 
-        service.listFiles(" Juan ", DocumentType.CONTRACT, "expiring", 0, 25);
+        service.listFiles(" Juan ", DocumentType.CONTRACT, 0, 25);
 
         verify(documentRepository).findFiles(eq("%juan%"), eq(EnumSet.of(DocumentType.CONTRACT)),
-                eq(false), eq(today), eq(today.plusDays(31)), any());
-    }
-
-    @Test
-    void listFiles_expired_meansBeforeToday() {
-        when(documentRepository.findFiles(any(), any(), anyBoolean(), any(), any(), any())).thenReturn(Page.empty());
-
-        service.listFiles(null, null, "expired", 0, 25);
-
-        verify(documentRepository).findFiles(eq(""), eq(EnumSet.allOf(DocumentType.class)),
-                eq(false), any(), eq(LocalDate.now()), any());
-    }
-
-    @Test
-    void listFiles_all_skipsTheExpiryWindow_andNeverPassesNulls() {
-        when(documentRepository.findFiles(any(), any(), anyBoolean(), any(), any(), any())).thenReturn(Page.empty());
-
-        service.listFiles(null, null, null, 0, 25);
-
-        verify(documentRepository).findFiles(eq(""), eq(EnumSet.allOf(DocumentType.class)),
                 eq(true), notNull(), notNull(), any());
     }
 
     @Test
-    void listFiles_rejectsUnknownExpiryFilter() {
-        assertThatThrownBy(() -> service.listFiles(null, null, "soon", 0, 25))
-                .isInstanceOf(BadRequestException.class);
+    void listFiles_noType_meansEveryType() {
+        when(documentRepository.findFiles(any(), any(), anyBoolean(), any(), any(), any())).thenReturn(Page.empty());
+
+        service.listFiles(null, null, 0, 25);
+
+        verify(documentRepository).findFiles(eq(""), eq(EnumSet.allOf(DocumentType.class)),
+                eq(true), notNull(), notNull(), any());
     }
 
     @Test

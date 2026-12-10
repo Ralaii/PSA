@@ -233,7 +233,7 @@ function BranchesTab() {
         <AddBranchForm all={all} />
 
         {isPending ? (
-          <ListSkeleton label="Loading branches…" rows={4} action rowClassName="px-5 py-3" />
+          <ListSkeleton label="Loading branches…" rows={4} action={2} rowClassName="px-5 py-3" />
         ) : isError ? (
           <div className="space-y-3 px-5 py-8">
             <p className="text-sm text-destructive">{errorMessage(error)}</p>

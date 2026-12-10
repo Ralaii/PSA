@@ -226,6 +226,26 @@ public class HrService {
     public byte[] generateCoePdf(UUID actorUserId, String employeeNumber, CoeRequest request) {
         Employee emp = employeeRepository.findByEmployeeNumber(employeeNumber)
                 .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + employeeNumber));
+        RenderedCoe coe = renderCoe(emp, request);
+
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("employeeNumber", emp.getEmployeeNumber());
+        details.put("coeNumber", request.coeNumber());
+        details.put("referenceNumber", request.referenceNumber());
+        details.put("signatory", coe.signatoryName());
+        if (coe.footerLogoName() != null) details.put("footerLogo", coe.footerLogoName());
+        auditService.log(actorUserId, new AuditEntry(AuditAction.GENERATE, "COE", emp.getId(), details));
+        return coe.pdf();
+    }
+
+    /** A COE PDF and what went into it (for audit details). */
+    record RenderedCoe(byte[] pdf, String signatoryName, String footerLogoName) {}
+
+    /**
+     * Builds the COE PDF with today's data, settings and logos. No audit entry: the caller logs what it
+     * did with it (preview above, or the COE request log, which saves the file).
+     */
+    RenderedCoe renderCoe(Employee emp, CoeRequest request) {
         LocalDate from = request.startDate();
         LocalDate to = request.endDate();
 
@@ -255,15 +275,7 @@ public class HrService {
                 "headerRightLogo", logoResolver.headerRight(),
                 "footerQrLogo", logoResolver.footerQr()
         ));
-
-        Map<String, Object> details = new LinkedHashMap<>();
-        details.put("employeeNumber", emp.getEmployeeNumber());
-        details.put("coeNumber", request.coeNumber());
-        details.put("referenceNumber", request.referenceNumber());
-        details.put("signatory", signatory.signatoryName());
-        if (footerLogo != null) details.put("footerLogo", footerLogo.name());
-        auditService.log(actorUserId, new AuditEntry(AuditAction.GENERATE, "COE", emp.getId(), details));
-        return pdf;
+        return new RenderedCoe(pdf, signatory.signatoryName(), footerLogo == null ? null : footerLogo.name());
     }
 
     private String honorific(Employee emp) {

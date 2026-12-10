@@ -29,8 +29,9 @@ export function useContractList(params) {
   });
 }
 
-// a contract change can move the employee's current period, position and category
-const changed = [contractKeys.all, employeeKeys.all, settingsKeys.auditAll];
+// a contract change can move the employee's current period, position and category,
+// and the status of its file on Files › Contracts (which goes by the contract's end date)
+const changed = [contractKeys.all, employeeKeys.all, fileKeys.all, settingsKeys.auditAll];
 
 export const useSaveContract = (employeeId) =>
   useToastMutation({

@@ -21,7 +21,9 @@ function MainLayout({ children }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar user={user} onMenuClick={() => setMobileOpen(true)} />
         <EmailVerifyBanner />
-        <main className="flex-1 overflow-y-auto p-3 sm:p-6">
+        {/* relative: absolutely positioned bits (sr-only text, hidden picker inputs) stay inside this
+            scroller instead of stretching the whole page and giving it a second scrollbar */}
+        <main className="relative flex-1 overflow-y-auto p-3 sm:p-6">
           {children ?? <Outlet context={{ user }} />}
         </main>
       </div>

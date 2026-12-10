@@ -331,7 +331,8 @@ function AccountsTab() {
         </div>
 
         {isPending ? (
-          <ListSkeleton label="Loading accounts…" rows={5} action rowClassName="px-5 py-3" />
+          <ListSkeleton label="Loading accounts…" rows={5} rowClassName="gap-x-4 px-5 py-3"
+            trailing={["h-8 w-24 rounded-md", "mr-16 h-5 w-16 rounded-full", "h-8 w-40 rounded-md"]} />
         ) : isError ? (
           <div className="space-y-3 px-5 py-8">
             <p className="text-sm text-destructive">{errorMessage(error)}</p>

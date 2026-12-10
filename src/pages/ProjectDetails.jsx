@@ -67,7 +67,7 @@ function ProjectDetails() {
     );
   };
 
-  if (isPending) return <DetailPageSkeleton label="Loading project…" />;
+  if (isPending) return <DetailPageSkeleton label="Loading project…" actions={4} />;
   if (isError) return <ProjectLoadError />;
 
   const members = project.members ?? [];

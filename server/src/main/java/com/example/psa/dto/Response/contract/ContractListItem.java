@@ -17,6 +17,8 @@ public record ContractListItem(
         LocalDate effectiveEndDate,
         int extensionCount,
         boolean unsatisfactory,
-        ContractStatus status
+        ContractStatus status,
+        /* the scanned contract attached to it; null = none uploaded yet */
+        UUID fileId
 ) implements Serializable {
 }

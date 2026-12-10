@@ -16,8 +16,7 @@ function EmployeeEditToolbar({
 }) {
   return (
     <Toolbar
-      className="top-0 border-b"
-      innerClassName="mx-auto max-w-5xl px-4"
+      solid
       left={
         <>
           <ToolButton icon={<ArrowLeft className="size-5" />} label={backLabel} onClick={onBack} />

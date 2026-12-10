@@ -12,11 +12,12 @@ import {
 import { Input } from "@/components/ui/input";
 import PositionCombobox from "@/components/ui/PositionCombobox";
 import { Field } from "@/components/employeeEdit/FormField";
-import { useSaveContract } from "@/hooks/useContracts";
+import { useContractFile, useSaveContract } from "@/hooks/useContracts";
 import { useEmployee } from "@/hooks/useEmployees";
 import SurveyPicker from "./SurveyPicker";
 import RehireWarning from "./RehireWarning";
-import { addDays } from "./contractUtils";
+import { addDays, pdfProblem } from "./contractUtils";
+import { PdfPicker } from "./contractUi";
 
 const blank = (suggestedStart) => ({
   title: "",
@@ -27,6 +28,7 @@ const blank = (suggestedStart) => ({
   trainingEnd: "",
   trainingHours: "",
   projects: [],
+  contractFile: "",
 });
 
 const fromContract = (c) => ({
@@ -83,6 +85,8 @@ function ContractFormDialog({
   picker = null, locked = false,
 }) {
   const save = useSaveContract(employeeId);
+  const attach = useContractFile(employeeId);
+  const busy = save.isPending || attach.isPending;
   const form = useForm({ defaultValues: blank() });
   const { register, control, handleSubmit, reset, formState: { errors } } = form;
 
@@ -119,7 +123,12 @@ function ContractFormDialog({
       projectEmployeeNums: Object.fromEntries(v.projects.map((p) => [p.id, numFor(p).trim()])),
     };
     try {
-      await save.mutateAsync({ id: contract?.id, body });
+      const saved = await save.mutateAsync({ id: contract?.id, body });
+      // a new contract's PDF goes on right after it's saved; if that upload fails the contract
+      // still stands and its card offers Upload, so close either way
+      if (!contract && v.contractFile) {
+        await attach.mutateAsync({ contractId: saved.id, file: v.contractFile }).catch(() => {});
+      }
       onOpenChange(false);
     } catch {
       // the toast shows the server's message (e.g. overlapping dates)
@@ -127,7 +136,7 @@ function ContractFormDialog({
   });
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !save.isPending && onOpenChange(o)}>
+    <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{contract ? "Edit contract" : "Add contract"}</DialogTitle>
@@ -219,15 +228,29 @@ function ContractFormDialog({
                 validate: (v) => !v || !trainingStart || v >= trainingStart || "Training can't end before it starts.",
               })} />
           </Field>
+
+          {!contract && (
+            <div className="md:col-span-2">
+              <Field label="Contract file (optional)" error={errors.contractFile}
+                hint="The signed contract as a PDF. You can also upload it later from the contract's card.">
+                <Controller name="contractFile" control={control}
+                  rules={{ validate: (f) => (f ? pdfProblem(f) ?? true : true) }}
+                  render={({ field }) => (
+                    <PdfPicker file={field.value || null} onChange={(f) => field.onChange(f ?? "")}
+                      invalid={!!errors.contractFile} />
+                  )} />
+              </Field>
+            </div>
+          )}
           </fieldset>
         </form>
 
         <DialogFooter>
-          <Button type="button" variant="outline" size="lg" onClick={() => onOpenChange(false)} disabled={save.isPending}>
+          <Button type="button" variant="outline" size="lg" onClick={() => onOpenChange(false)} disabled={busy}>
             Cancel
           </Button>
-          <Button type="submit" form="contract-form" size="lg" disabled={save.isPending || locked}>
-            {save.isPending ? "Saving…" : contract ? "Save changes" : "Add contract"}
+          <Button type="submit" form="contract-form" size="lg" disabled={busy || locked}>
+            {busy ? "Saving…" : contract ? "Save changes" : "Add contract"}
           </Button>
         </DialogFooter>
       </DialogContent>

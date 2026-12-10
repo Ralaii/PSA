@@ -186,6 +186,7 @@ public final class HrSpreadsheets {
                 join people p on p.id = e.people_id
                 left join users lu on lu.id = r.logged_by
                 left join people lp on lp.id = lu.people_id
+                where r.deleted_at is null
                 order by r.requested_on desc, r.created_at desc
                 """,
                 rs -> Arrays.asList(date(rs, "requested_on"), str(rs, "employee_number"), str(rs, "employee"),

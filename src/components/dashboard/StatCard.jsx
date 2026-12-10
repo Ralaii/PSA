@@ -11,6 +11,8 @@ function StatCard({ label, value, hint, isPending }) {
         <p className="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">{value}</p>
       )}
       {hint && !isPending && <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{hint}</p>}
+      {/* keeps the card the same height while loading */}
+      {hint && isPending && <Skeleton aria-hidden="true" className="mt-1.5 h-3 w-24" />}
     </Card>
   );
 }

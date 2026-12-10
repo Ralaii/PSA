@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CalendarPlus, FileText, MessageSquareText, Pencil, Plus, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ListSkeleton } from "@/components/skeleton/shared/ListSkeleton";
+import { ContractsSkeleton } from "@/components/skeleton/employee/ContractsSkeleton";
 import { useContracts } from "@/hooks/useContracts";
 import { formatDate, formatEnum } from "@/lib/format";
 import { formatServiceLength } from "@/utils/employee";
@@ -138,7 +138,7 @@ function EmployeeContractsContent({ employee }) {
   const [upload, setUpload] = useState(null); // contract or extension
   const [remarksFor, setRemarksFor] = useState(null);
 
-  if (isPending) return <ListSkeleton label="Loading contracts…" rows={2} icon />;
+  if (isPending) return <ContractsSkeleton />;
   if (isError) {
     return (
       <div className="space-y-3">

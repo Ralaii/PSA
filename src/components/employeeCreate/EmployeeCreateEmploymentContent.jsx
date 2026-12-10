@@ -8,6 +8,8 @@ import PositionCombobox from "@/components/ui/PositionCombobox";
 import { useBranches } from "@/hooks/useBranch";
 import { Field, SectionTitle } from "@/components/employeeEdit/FormField";
 import { createRules as rules } from "@/config/employee/employeeCreateForm";
+import { PdfPicker } from "@/components/contracts/contractUi";
+import { pdfProblem } from "@/components/contracts/contractUtils";
 
 function EmployeeCreateEmploymentContent({ form }) {
   const { register, control, setValue, getValues, formState: { errors } } = form;
@@ -120,6 +122,22 @@ function EmployeeCreateEmploymentContent({ form }) {
             {...register("contractEndDate", rules.contractEndDate)}
           />
         </Field>
+        <div className="md:col-span-2">
+          <Field
+            label="Contract file (optional)"
+            error={errors.contractFile}
+            hint="Attached to this first contract. You can also upload it later from their Contracts tab."
+          >
+            <Controller
+              name="contractFile"
+              control={control}
+              rules={{ validate: (f) => (f ? pdfProblem(f) ?? true : true) }}
+              render={({ field }) => (
+                <PdfPicker file={field.value || null} onChange={(f) => field.onChange(f ?? "")} invalid={!!errors.contractFile} />
+              )}
+            />
+          </Field>
+        </div>
       </div>
     </div>
   );

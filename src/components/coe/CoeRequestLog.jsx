@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { FileText, Trash2 } from "lucide-react";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { useCoeRequests, useDeleteCoeRequest } from "@/hooks/useHr";
 import { formatDate } from "@/lib/format";
+import CoeRequestPdfDialog from "./CoeRequestPdfDialog";
 
 const CHANNEL_LABEL = { WALK_IN: "Walk-in", EMAIL: "Email" };
 
@@ -22,6 +23,8 @@ function CoeRequestLog({ employeeNumber }) {
     if (!confirmOpen || !toDelete || remove.isPending) return;
     remove.mutate(toDelete.id, { onSuccess: () => setConfirmOpen(false) });
   };
+  const [viewing, setViewing] = useState(null);
+  const [viewOpen, setViewOpen] = useState(false);
   const rows = data ?? [];
 
   return (
@@ -45,11 +48,20 @@ function CoeRequestLog({ employeeNumber }) {
                 <p className="font-mono text-xs">Ref {r.referenceNumber} · COE {r.coeNumber}</p>
                 {r.purpose && <p className="text-muted-foreground">{r.purpose}</p>}
                 {r.loggedBy && <p className="text-xs text-muted-foreground">Logged by {r.loggedBy}</p>}
+                {r.hasPdf && (
+                  <button
+                    type="button"
+                    onClick={() => { setViewing(r); setViewOpen(true); }}
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-blue-700 hover:underline dark:text-blue-300"
+                  >
+                    <FileText className="size-3.5" /> View COE
+                  </button>
+                )}
               </div>
               <button
                 type="button"
                 onClick={() => askDelete(r)}
-                aria-label={`Remove the log entry for COE ${r.coeNumber}`}
+                aria-label={`Delete the log entry for COE ${r.coeNumber}`}
                 className="cursor-pointer rounded p-1 text-muted-foreground hover:bg-hover hover:text-red-600"
               >
                 <Trash2 className="size-4" />
@@ -62,13 +74,16 @@ function CoeRequestLog({ employeeNumber }) {
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="Remove this log entry?"
-        description={toDelete ? `COE ${toDelete.coeNumber} will be removed from the request log. Use this only for an entry logged by mistake.` : ""}
-        confirmLabel="Remove"
+        title="Delete this log entry?"
+        description={toDelete
+          ? `COE ${toDelete.coeNumber} will be hidden from the request log. Use this for an entry logged by mistake; you can restore it from Employee › COE Request Log › Deleted.`
+          : ""}
+        confirmLabel="Delete"
         destructive
         loading={remove.isPending}
         onConfirm={confirmDelete}
       />
+      <CoeRequestPdfDialog row={viewing} open={viewOpen} onOpenChange={setViewOpen} />
     </div>
   );
 }

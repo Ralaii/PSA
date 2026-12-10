@@ -4,7 +4,7 @@ import EmployeeToolbar from "../components/employee/EmployeeToolbar";
 import { EMPLOYEE_TABS } from "@/config/employee/employeeTabs";
 import EmployeeTable from "../components/employee/EmployeeTable";
 import CoeTab from "../components/employee/CoeTab";
-import CoeRequestLogTab from "../components/employee/CoeRequestLogTab";
+import CoeRequestLogTab, { CoeLogViewFilter } from "../components/employee/CoeRequestLogTab";
 import { useAllCoeRequests } from "../hooks/useHr";
 import LengthOfServiceTable from "../components/employee/LengthOfServiceTable";
 import ReviewFilter from "../components/employee/ReviewFilter";
@@ -17,7 +17,7 @@ import { EMPLOYEE_STATUS, EMPLOYEE_STATUS_FILTERS } from "@/config/employee/empl
 
 const PAGE_SIZE = 25;
 // Status lives in the URL so it survives opening an employee and coming back.
-const FILTER_DEFAULTS = { q: "", status: "ALL", review: "" };
+const FILTER_DEFAULTS = { q: "", status: "ALL", review: "", deleted: "" };
 const STATUS_VALUES = new Set(EMPLOYEE_STATUS_FILTERS.map((f) => f.value));
 const TAB_VALUES = EMPLOYEE_TABS.map((t) => t.value);
 
@@ -73,7 +73,10 @@ function Employee() {
 
   // COE Request Log tab: every logged request, its own page, same search box
   const [coeLogPage, setCoeLogPage] = useState(0);
-  const coeLog = useAllCoeRequests({ page: coeLogPage, size: PAGE_SIZE, q, enabled: tab === "coe-log" });
+  const coeLogDeleted = values.deleted === "1";
+  const coeLog = useAllCoeRequests({
+    page: coeLogPage, size: PAGE_SIZE, q, deleted: coeLogDeleted, enabled: tab === "coe-log",
+  });
   const coeLogRows = coeLog.data?.content ?? [];
   const coeLogPager = usePagination(coeLogRows, PAGE_SIZE, {
     resetKey,
@@ -143,13 +146,17 @@ function Employee() {
             />
           </div>
         ) : tab === "coe-log" ? (
-          <CoeRequestLogTab
-            rows={coeLogRows}
-            isPending={coeLog.isPending}
-            isError={coeLog.isError}
-            dimmed={coeLog.isPlaceholderData}
-            query={q}
-          />
+          <div className="space-y-3">
+            <CoeLogViewFilter deleted={coeLogDeleted} onChange={(v) => set("deleted", v ? "1" : "")} />
+            <CoeRequestLogTab
+              rows={coeLogRows}
+              isPending={coeLog.isPending}
+              isError={coeLog.isError}
+              dimmed={coeLog.isPlaceholderData}
+              query={q}
+              deleted={coeLogDeleted}
+            />
+          </div>
         ) : (
           <CoeTab />
         )}
