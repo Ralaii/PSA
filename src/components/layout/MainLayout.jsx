@@ -9,7 +9,7 @@ function MainLayout({ children }) {
   const { collapsed, setCollapsed, mobileOpen, setMobileOpen } = useSidebarState();
 
   return (
-    <div className="flex h-screen overflow-hidden bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-white">
+    <div className="flex h-screen overflow-hidden bg-[#F4F6FA] text-zinc-900 dark:bg-zinc-950 dark:text-white">
       <Sidebar
         role={user.role}
         collapsed={collapsed}

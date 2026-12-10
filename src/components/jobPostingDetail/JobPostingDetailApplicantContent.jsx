@@ -67,7 +67,7 @@ function JobPostingApplicantsContent({ job }) {
               aria-pressed={filter === c.value}
               className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-none shrink-0 ${
                 filter === c.value
-                  ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                  ? "bg-psa-navy text-white dark:bg-zinc-100 dark:text-zinc-900"
                   : "bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700"
               }`}
             >

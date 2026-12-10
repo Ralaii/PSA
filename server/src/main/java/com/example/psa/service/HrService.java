@@ -16,6 +16,7 @@ import com.example.psa.entity.*;
 import com.example.psa.enums.ApplicationStatus;
 import com.example.psa.enums.Gender;
 import com.example.psa.enums.JobPostingStatus;
+import com.example.psa.exception.DuplicateResourceException;
 import com.example.psa.exception.ResourceNotFoundException;
 import com.example.psa.pdf.CoeLogoResolver;
 import tools.jackson.core.type.TypeReference;
@@ -184,6 +185,13 @@ public class HrService {
             if (employeeOpt.isEmpty()) missing.add("Employee not found: " + request.employeeId());
             if (projectOpt.isEmpty()) missing.add("Project not found: " + projectId);
             throw new EntityNotFoundException(String.join("; ", missing));
+        }
+
+        String projectEmployeeNum = request.projectEmployeeNumOrNull();
+        if (projectEmployeeNum != null
+                && hrRepository.existsByProject_IdAndProjectEmployeeNum(projectId, projectEmployeeNum)) {
+            throw new DuplicateResourceException(
+                    "Project employee no. " + projectEmployeeNum + " is already used in this project.");
         }
 
         ProjectAssignment pa = request.toEntity();

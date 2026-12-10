@@ -138,7 +138,7 @@ function AcceptInvite() {
         <button
           type="submit"
           disabled={accept.isPending}
-          className="w-full cursor-pointer rounded-lg bg-zinc-900 px-3 py-2.5 font-medium text-white transition hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-900/40 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:focus:ring-zinc-100/40 dark:focus:ring-offset-zinc-900"
+          className="w-full cursor-pointer rounded-lg bg-psa-navy px-3 py-2.5 font-medium text-white transition hover:bg-psa-blue focus:outline-none focus:ring-2 focus:ring-psa-blue/40 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:focus:ring-zinc-100/40 dark:focus:ring-offset-zinc-900"
         >
           {accept.isPending ? "Creating account..." : "Create account"}
         </button>

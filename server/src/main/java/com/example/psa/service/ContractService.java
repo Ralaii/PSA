@@ -148,7 +148,7 @@ public class ContractService {
         c.setCreatedBy(userRepository.getReferenceById(actorUserId));
         apply(c, req);
         contractRepository.save(c);
-        addToSurveys(e, c);
+        addToSurveys(e, c, req);
 
         all.add(c);
         syncEmployee(e, all);
@@ -172,7 +172,7 @@ public class ContractService {
         checkNoOverlap(all, c, req.startDate(), req.endDate());
 
         apply(c, req);
-        addToSurveys(e, c);
+        addToSurveys(e, c, req);
         syncEmployee(e, all);
         auditService.log(actorUserId, new AuditEntry(AuditAction.UPDATE, "CONTRACT", c.getId(), summary(e, c)));
         return toResponse(c, ext, LocalDate.now());
@@ -362,23 +362,43 @@ public class ContractService {
 
     /**
      * The person becomes a member of each survey on the contract (as Add Project Member does),
-     * for the contract's dates and position. Existing memberships are left as they are, and a
-     * survey taken off a contract keeps its membership (end it from the project if needed).
+     * for the contract's dates and position, with the employee number that survey gives them.
+     * Existing memberships keep their dates and position; a number given here fills in or
+     * corrects theirs. A survey taken off a contract keeps its membership (end it from the
+     * project if needed).
      */
-    private void addToSurveys(Employee e, EmploymentContract c) {
-        boolean added = false;
+    private void addToSurveys(Employee e, EmploymentContract c, ContractRequest req) {
+        boolean changed = false;
         for (Project p : c.getProjects()) {
-            if (projectAssignmentRepository.existsByEmployeeIdAndProjectId(e.getId(), p.getId())) continue;
-            ProjectAssignment pa = new ProjectAssignment();
-            pa.setEmployee(e);
-            pa.setProject(p);
-            pa.setProjectPosition(c.getPosition().getName());
-            pa.setStartDate(c.getStartDate());
-            pa.setEndDate(c.getEndDate());
-            projectAssignmentRepository.save(pa);
-            added = true;
+            String num = req.projectEmployeeNumFor(p.getId());
+            if (num != null && projectAssignmentRepository
+                    .existsByProjectIdAndProjectEmployeeNumAndEmployeeIdNot(p.getId(), num, e.getId())) {
+                throw new DuplicateResourceException("Project employee no. " + num
+                        + " is already used in " + p.getName() + ".");
+            }
+
+            List<ProjectAssignment> existing = projectAssignmentRepository.findByEmployeeIdAndProjectId(e.getId(), p.getId());
+            if (existing.isEmpty()) {
+                ProjectAssignment pa = new ProjectAssignment();
+                pa.setEmployee(e);
+                pa.setProject(p);
+                pa.setProjectEmployeeNum(num);
+                pa.setProjectPosition(c.getPosition().getName());
+                pa.setStartDate(c.getStartDate());
+                pa.setEndDate(c.getEndDate());
+                projectAssignmentRepository.save(pa);
+                changed = true;
+            } else if (num != null) {
+                // the number is unique within a project, so only the latest membership carries it
+                ProjectAssignment latest = existing.stream()
+                        .max(Comparator.comparing(ProjectAssignment::getStartDate)).orElseThrow();
+                if (!num.equals(latest.getProjectEmployeeNum())) {
+                    latest.setProjectEmployeeNum(num);
+                    changed = true;
+                }
+            }
         }
-        if (added) redisCache.evictAllAfterCommit("projectDetail", "employee");
+        if (changed) redisCache.evictAllAfterCommit("projectDetail", "employee");
     }
 
     private void apply(EmploymentContract c, ContractRequest req) {

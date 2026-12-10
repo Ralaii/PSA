@@ -5,7 +5,7 @@ const chip =
 const idle =
   "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100";
 const active =
-  "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900";
+  "border-psa-navy bg-psa-navy text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900";
 
 function EmployeeStatusFilter({ value, onChange }) {
   return (

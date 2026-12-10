@@ -2,10 +2,10 @@ import { NavLink } from "react-router";
 import { sidebarItems } from "./sidebarItems";
 
 const linkClass = ({ isActive }) =>
-  `flex items-center gap-3 overflow-hidden rounded-lg px-4 py-2 text-zinc-900 transition dark:text-zinc-100 ${
+  `flex items-center gap-3 overflow-hidden rounded-lg px-4 py-2 text-white transition ${
     isActive
-      ? "bg-zinc-300 font-medium dark:bg-zinc-700"
-      : "hover:bg-zinc-100 dark:hover:bg-zinc-800"
+      ? "bg-psa-blue font-medium"
+      : "text-blue-100 hover:bg-white/10 hover:text-white"
   }`;
 
 function SidebarLinks({ role, collapsed, onNavigate }) {

@@ -235,6 +235,50 @@ class ContractIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void theSurveysEmployeeNumber_goesOnTheMembership_andIsUniqueInThatSurvey() throws Exception {
+        UUID projectId = RlsContext.asSystem(() -> {
+            Project p = new Project();
+            p.setName("Survey " + lastName);
+            p.setDescription("test");
+            return projectRepository.save(p).getId();
+        });
+        String withNum = """
+                {"positionId":"%s","startDate":"2025-01-01","endDate":"2025-06-30","projectIds":["%s"],
+                 "projectEmployeeNums":{"%s":"%s"}}
+                """;
+        String json = send(post(base()), withNum.formatted(positionId, projectId, projectId, "  LFS-001 "))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String contractId = JsonPath.read(json, "$.id");
+        org.junit.jupiter.api.Assertions.assertEquals("LFS-001", membershipNum(projectId, employeeId));
+
+        // editing the contract corrects the number on the existing membership
+        send(put(base() + "/" + contractId), withNum.formatted(positionId, projectId, projectId, "LFS-002"))
+                .andExpect(status().isOk());
+        org.junit.jupiter.api.Assertions.assertEquals("LFS-002", membershipNum(projectId, employeeId));
+
+        // someone else can't take that number in the same survey
+        String tag = UUID.randomUUID().toString().substring(0, 8);
+        String other = JsonPath.read(send(post("/api/employees"), """
+                {"firstName":"Otto","lastName":"Other%s","email":"%s@example.test","employeeNumber":"EMP-%s",
+                 "hireDate":"2024-01-15","contractEndDate":"2024-12-31","positionId":"%s"}
+                """.formatted(tag, tag, tag, positionId))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString(), "$.id");
+        send(post("/api/employees/" + other + "/contracts"), withNum.formatted(positionId, projectId, projectId, "LFS-002"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(containsString("LFS-002")));
+    }
+
+    private String membershipNum(UUID projectId, String empId) {
+        return RlsContext.asSystem(() -> projectAssignmentRepository.findAll().stream()
+                .filter(a -> a.getProject().getId().equals(projectId)
+                        && a.getEmployee().getId().toString().equals(empId))
+                .map(a -> a.getProjectEmployeeNum())
+                .findFirst().orElse(null));
+    }
+
+    @Test
     void nonStaffCantSeeContracts() throws Exception {
         Cookie user = login(createUser(Role.USER));
         mvc.perform(get("/api/contracts").cookie(user).with(randomIp()))

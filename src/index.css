@@ -16,6 +16,69 @@
 
 
 
+/*
+ * PSA color scheme: navy is the main color, blue for active states, red only
+ * for warnings, gold for highlights. The app styles with Tailwind's zinc / blue
+ * / red / amber classes, so those palettes are re-pointed here instead of
+ * editing every component: zinc becomes a navy-tinted neutral (Ink #1A2233,
+ * Muted #5B6475, Line #D9DEE8, Ground #F4F6FA), blue-600 is PSA Blue, blue-800
+ * PSA Navy, red-600 PSA Red, amber-400 PSA Gold.
+ */
+@theme {
+    --color-psa-navy: #0B3B7A;
+    --color-psa-blue: #1351B4;
+    --color-psa-red: #C8102E;
+    --color-psa-gold: #F2B705;
+
+    --color-zinc-50: #F7F9FC;
+    --color-zinc-100: #F0F3F8;
+    --color-zinc-200: #D9DEE8;
+    --color-zinc-300: #C2C9D6;
+    --color-zinc-400: #8E97A9;
+    --color-zinc-500: #5B6475;
+    --color-zinc-600: #485164;
+    --color-zinc-700: #343D50;
+    --color-zinc-800: #232B3C;
+    --color-zinc-900: #1A2233;
+    --color-zinc-950: #0F1522;
+
+    --color-blue-50: #EEF4FD;
+    --color-blue-100: #DCE8FA;
+    --color-blue-200: #B9D0F4;
+    --color-blue-300: #8AB1EC;
+    --color-blue-400: #5A8FE0;
+    --color-blue-500: #2F6ED0;
+    --color-blue-600: #1351B4;
+    --color-blue-700: #0F4699;
+    --color-blue-800: #0B3B7A;
+    --color-blue-900: #0A2F60;
+    --color-blue-950: #071F40;
+
+    --color-red-50: #FDF0F2;
+    --color-red-100: #FADDE2;
+    --color-red-200: #F4B9C3;
+    --color-red-300: #EC8A9B;
+    --color-red-400: #E25670;
+    --color-red-500: #D72A47;
+    --color-red-600: #C8102E;
+    --color-red-700: #A70D27;
+    --color-red-800: #870B20;
+    --color-red-900: #6E0C1C;
+    --color-red-950: #3D050E;
+
+    --color-amber-50: #FEF9E7;
+    --color-amber-100: #FDF0C2;
+    --color-amber-200: #FBE28A;
+    --color-amber-300: #F7CF47;
+    --color-amber-400: #F2B705;
+    --color-amber-500: #D9A204;
+    --color-amber-600: #B38403;
+    --color-amber-700: #8A6304;
+    --color-amber-800: #6B4D07;
+    --color-amber-900: #57400A;
+    --color-amber-950: #332402;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
@@ -60,74 +123,73 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.82 0 0); /* darker than --border so fields stand out on white */
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    --background: #FFFFFF;
+    --foreground: #1A2233;
+    --card: #FFFFFF;
+    --card-foreground: #1A2233;
+    --popover: #FFFFFF;
+    --popover-foreground: #1A2233;
+    --primary: #0B3B7A;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F0F3F8;
+    --secondary-foreground: #0B3B7A;
+    --muted: #F0F3F8;
+    --muted-foreground: #5B6475;
+    --accent: #EEF4FD;
+    --accent-foreground: #0B3B7A;
+    --destructive: #C8102E;
+    --border: #D9DEE8;
+    --input: #C2C9D6; /* darker than --border so fields stand out on white */
+    --ring: #1351B4;
+    --chart-1: #0B3B7A;
+    --chart-2: #1351B4;
+    --chart-3: #F2B705;
+    --chart-4: #5A8FE0;
+    --chart-5: #C8102E;
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --sidebar: #0B3B7A;
+    --sidebar-foreground: #FFFFFF;
+    --sidebar-primary: #1351B4;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: rgb(255 255 255 / 10%);
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: rgb(255 255 255 / 12%);
+    --sidebar-ring: #F2B705;
 }
 
 .dark {
 
-    --background: oklch(0.145 0 0);
-    --sidebar-ring: oklch(0.556 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --background: #0F1522;
+    --sidebar-ring: #F2B705;
+    --foreground: #F7F9FC;
+    --card: #1A2233;
+    --card-foreground: #F7F9FC;
+    --popover: #1A2233;
+    --popover-foreground: #F7F9FC;
+    --primary: #5A8FE0;
+    --primary-foreground: #0F1522;
+    --secondary: #232B3C;
+    --secondary-foreground: #F7F9FC;
+    --muted: #232B3C;
+    --muted-foreground: #8E97A9;
+    --accent: #232B3C;
+    --accent-foreground: #F7F9FC;
+    --destructive: #E25670;
+    --border: rgb(255 255 255 / 10%);
+    --input: rgb(255 255 255 / 15%);
+    --ring: #5A8FE0;
+    --chart-1: #5A8FE0;
+    --chart-2: #8AB1EC;
+    --chart-3: #F2B705;
+    --chart-4: #2F6ED0;
+    --chart-5: #E25670;
+    --sidebar: #071F40;
+    --sidebar-foreground: #FFFFFF;
+    --sidebar-primary: #1351B4;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: rgb(255 255 255 / 10%);
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: rgb(255 255 255 / 10%);
 
     color-scheme: dark;
     scrollbar-color: var(--muted-foreground) var(--background);

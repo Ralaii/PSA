@@ -22,7 +22,7 @@ function NoAccess() {
           type="button"
           onClick={() => logout()}
           disabled={isLoggingOut}
-          className="mt-5 w-full cursor-pointer rounded-lg bg-zinc-900 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="mt-5 w-full cursor-pointer rounded-lg bg-psa-navy py-2 text-sm font-medium text-white transition hover:bg-psa-blue disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
           {isLoggingOut ? "Logging out..." : "Log out"}
         </button>
