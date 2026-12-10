@@ -1,7 +1,5 @@
 package com.example.psa.config;
 
-import com.example.psa.security.*;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -19,6 +17,14 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.session.SessionManagementFilter;
 import org.springframework.web.cors.CorsConfigurationSource;
 
+import com.example.psa.security.CsrfCookieFilter;
+import com.example.psa.security.JwtFilter;
+import com.example.psa.security.RateLimitFilter;
+import com.example.psa.security.RestAccessDeniedHandler;
+import com.example.psa.security.RestAuthenticationEntryPoint;
+
+import lombok.RequiredArgsConstructor;
+
 @Configuration
 @RequiredArgsConstructor
 @EnableMethodSecurity
@@ -26,7 +32,10 @@ public class SecurityConfig {
 
     /** Reachable without signing in (and without a CSRF token: there is no session to ride on yet). */
     private static final String[] PUBLIC_POSTS = {
-            "/api/auth/login", "/api/auth/token", "/api/auth/register", "/api/auth/logout",
+            "/api/auth/login", "/api/auth/token", "/api/auth/logout",
+            // Self-registration is off (accounts come from invite links); anything not listed
+            // here or below is denied, so this blocks it. Put it back to turn sign-up on again.
+            // "/api/auth/register",
             "/api/auth/invitations/*/accept",
             "/api/auth/password/forgot",
             "/api/auth/password/reset/*",

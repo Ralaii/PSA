@@ -1,8 +1,10 @@
 package com.example.psa.integration;
 
+import com.example.psa.dto.request.RegisterRequest;
 import com.example.psa.entity.User;
 import com.example.psa.enums.Role;
 import com.example.psa.security.RlsContext;
+import com.example.psa.service.AuthService;
 import com.example.psa.service.MailService;
 import com.example.psa.support.IntegrationTest;
 import jakarta.servlet.http.Cookie;
@@ -38,6 +40,7 @@ class EmailVerificationIntegrationTest extends IntegrationTest {
 
     @MockitoBean MailService mailService;
     @Autowired PlatformTransactionManager txManager;
+    @Autowired AuthService authService;
 
     @BeforeEach
     void mailIsSetUp() {
@@ -67,11 +70,9 @@ class EmailVerificationIntegrationTest extends IntegrationTest {
         String tag = UUID.randomUUID().toString().substring(0, 8);
         String email = "signup-" + tag + "@example.test";
         String username = "su" + tag;
-        mvc.perform(post("/api/auth/register").with(randomIp()).contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"firstName":"Sam","lastName":"Signup","email":"%s","username":"%s","password":"%s"}
-                        """.formatted(email, username, PASSWORD)))
-                .andExpect(status().is2xxSuccessful());
+        // the /register endpoint is turned off; sign up through the service it called
+        RlsContext.asSystem(() -> authService.register(
+                new RegisterRequest(username, PASSWORD, "Sam", "Signup", email)));
 
         String token = emailedToken(email);
         assertThat(verified(username)).isFalse();

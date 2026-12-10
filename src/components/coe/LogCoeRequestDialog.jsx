@@ -63,7 +63,7 @@ function LogForm({ employeeNumber, referenceNumber, coeNumber, onDone, onCancel 
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Requested by" htmlFor="coeChannel">
+          <Field label="Requested via" htmlFor="coeChannel">
             <FormSelect id="coeChannel" value={channel} onChange={setChannel} options={CHANNELS} />
           </Field>
           <Field label="Date requested" htmlFor="coeRequestedOn">
