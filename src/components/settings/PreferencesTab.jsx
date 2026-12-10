@@ -1,4 +1,4 @@
-import { Check, Monitor, Moon, PanelLeft, RotateCcw, Sparkles, Sun } from "lucide-react";
+import { Check, Monitor, Moon, PanelLeft, RotateCcw, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSettings } from "@/context/SettingContext";
 import { SettingRow, SettingsSection, Toggle } from "./SettingsUi";
@@ -115,51 +115,6 @@ function ThemePicker() {
   );
 }
 
-// ---------- Motion ----------
-
-const MOTION_OPTIONS = [
-  { value: "system", label: "Match device" },
-  { value: "on", label: "Reduce" },
-  { value: "off", label: "Full" },
-];
-
-function MotionPicker() {
-  const { motion, setMotion, systemReducedMotion } = useSettings();
-  return (
-    <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-      <div className="min-w-0">
-        <p id="motion-label" className="font-medium text-zinc-900 dark:text-zinc-100">Animations</p>
-        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-          Reduce turns off sliding, fading and smooth scrolling.
-          {motion === "system" && ` Your device ${systemReducedMotion ? "asks for reduced motion" : "allows full motion"}.`}
-        </p>
-      </div>
-      <div role="radiogroup" aria-labelledby="motion-label"
-        className="inline-flex shrink-0 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
-        {MOTION_OPTIONS.map((o) => {
-          const selected = motion === o.value;
-          return (
-            <button
-              key={o.value}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => setMotion(o.value)}
-              className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition ${
-                selected
-                  ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white"
-                  : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-              }`}
-            >
-              {o.label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 // ---------- tab ----------
 
 function PreferencesTab() {
@@ -199,10 +154,6 @@ function PreferencesTab() {
             disabled={!deviceCanHover}
           />
         </SettingRow>
-      </SettingsSection>
-
-      <SettingsSection icon={Sparkles} title="Motion" description="Animation and movement on screen.">
-        <MotionPicker />
       </SettingsSection>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-5 dark:border-zinc-800">
