@@ -1,7 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router";
 import MainLayout from "./components/layout/MainLayout";
 import Login from "./pages/Login";
-import Register from "./pages/Register";
 import AcceptInvite from "./pages/AcceptInvite";
 import AuthLayout from "./components/layout/AuthLayout";
 import Dashboard from "./pages/Dashboard";
@@ -26,7 +25,7 @@ import EmployeeEdit from "./pages/EmployeeEdit";
 import EmployeeCreate from "./pages/EmployeeCreate";
 import NoAccess from "./pages/NoAccess";
 // Turned-off pages (routes commented out below); bring their imports back with the routes:
-// Inbox, InboxDetail (./pages), UserDashboard, UserApplication, UserProfile (./pages/user),
+// Register, Inbox, InboxDetail (./pages), UserDashboard, UserApplication, UserProfile (./pages/user),
 // JobPosting, JobPostingDetail (./pages/hr), ApplicantForm (./pages/applicant), ROLE (./config/constant/role)
 import { NO_ACCESS_PATH, ADMIN_ROLES, STAFF_ROLES } from "./config/constant/role";
 
@@ -41,7 +40,8 @@ function App() {
         <Route element={<GuestRoute/>}>
           <Route element={<AuthLayout/>}>
             <Route path="/login" element={<Login/>}/>
-            <Route path="/register" element={<Register/>}/>
+            {/* Self-registration is off: accounts come from invite links */}
+            {/* <Route path="/register" element={<Register/>}/> */}
             <Route path="/invite/:token" element={<AcceptInvite/>}/>
             <Route path="/forgot-password" element={<ForgotPassword/>}/>
             <Route path="/reset-password/:token" element={<ResetPassword/>}/>
