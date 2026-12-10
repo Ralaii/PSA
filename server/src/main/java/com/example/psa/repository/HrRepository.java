@@ -11,6 +11,9 @@ import java.util.List;
 import java.util.UUID;
 
 public interface HrRepository extends JpaRepository<ProjectAssignment, UUID> {
+    /** The project employee number is unique within its project (UNIQUE (project_id, project_employee_num)). */
+    boolean existsByProject_IdAndProjectEmployeeNum(UUID projectId, String projectEmployeeNum);
+
     @Query("""
         select new com.example.psa.dto.pdf.CoeProjectLine(p.name, pa.projectPosition, pa.startDate, pa.endDate)
         from ProjectAssignment pa

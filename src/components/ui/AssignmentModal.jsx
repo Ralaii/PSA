@@ -51,6 +51,7 @@ function AssignmentModal({
     mode: "onChange",
     defaultValues: {
       picked: null,
+      projectEmployeeNum: initial.projectEmployeeNum ?? "",
       projectPosition: initial.projectPosition ?? "",
       startDate: initial.startDate ?? todayISO(),
       endDate: initial.endDate ?? "",
@@ -64,6 +65,7 @@ function AssignmentModal({
   const submit = (values) => {
     onSubmit({
       picked: values.picked,
+      projectEmployeeNum: values.projectEmployeeNum.trim(),
       projectPosition: values.projectPosition.trim(),
       startDate: values.startDate,
       endDate: values.endDate || null,
@@ -107,6 +109,21 @@ function AssignmentModal({
               sub={card.sub}
             />
           )}
+
+          {/* The project gives the member its own employee number, separate from their PSA one */}
+          <div className="space-y-2.5">
+            <Label htmlFor={`${uid}-empnum`}>Project Employee No.</Label>
+            <Input
+              id={`${uid}-empnum`}
+              placeholder="Enter Project Employee ID"
+              autoComplete="off"
+              className="h-11"
+              {...register("projectEmployeeNum", {
+                validate: (v) => v.trim() !== "" || "Enter the member's project employee number.",
+              })}
+            />
+            <FieldError message={errors.projectEmployeeNum?.message} />
+          </div>
 
           <div className="space-y-2.5">
             <Label htmlFor={`${uid}-position`}>Project Position</Label>

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import PositionCombobox from "@/components/ui/PositionCombobox";
 import { Field } from "@/components/employeeEdit/FormField";
 import { useSaveContract } from "@/hooks/useContracts";
+import { useEmployee } from "@/hooks/useEmployees";
 import SurveyPicker from "./SurveyPicker";
 import RehireWarning from "./RehireWarning";
 import { addDays } from "./contractUtils";
@@ -40,6 +41,38 @@ const fromContract = (c) => ({
 });
 
 /**
+ * The employee number each chosen survey gives this person: separate from their PSA employee
+ * number, and saved on their membership in that survey. Prefilled when they're already a member.
+ */
+function SurveyNumbers({ projects, numFor, showMissing, onChange }) {
+  return (
+    <div className="mt-1 space-y-2 rounded-lg border border-border p-3">
+      <p className="text-xs text-muted-foreground">Project employee no. given by each survey</p>
+      {projects.map((p) => {
+        const value = numFor(p);
+        return (
+          <div key={p.id} className="grid gap-1.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)] sm:items-center sm:gap-3">
+            <label htmlFor={`project-emp-num-${p.id}`} className="truncate text-sm" title={p.name}>
+              {p.name}
+              {p.projectNumber && <span className="text-muted-foreground"> · {p.projectNumber}</span>}
+            </label>
+            <Input
+              id={`project-emp-num-${p.id}`}
+              placeholder="Project employee no."
+              autoComplete="off"
+              maxLength={255}
+              value={value}
+              aria-invalid={showMissing && !value.trim()}
+              onChange={(e) => onChange(p.id, e.target.value)}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
  * Add a contract, or edit one (`contract` set). `latestEnd` suggests the day after the
  * person's latest contract as the new start.
  */
@@ -52,6 +85,18 @@ function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEn
     if (!open) return;
     reset(contract ? fromContract(contract) : { ...blank(latestEnd ? addDays(latestEnd, 1) : ""), ...defaults });
   }, [open, contract, latestEnd, defaults, reset]);
+
+  // the number each survey already gave this person (their latest membership there)
+  const { data: employee } = useEmployee(employeeId);
+  const knownNums = useMemo(() => {
+    const latest = {};
+    for (const m of employee?.projects ?? []) {
+      const prev = latest[m.projectId];
+      if (m.projectEmployeeNum && (!prev || (m.startDate ?? "") >= (prev.startDate ?? ""))) latest[m.projectId] = m;
+    }
+    return Object.fromEntries(Object.entries(latest).map(([id, m]) => [id, m.projectEmployeeNum]));
+  }, [employee]);
+  const numFor = (p) => p.projectEmployeeNum ?? knownNums[p.id] ?? "";
 
   const start = useWatch({ control, name: "startDate" });
   const trainingStart = useWatch({ control, name: "trainingStart" });
@@ -66,6 +111,7 @@ function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEn
       trainingEnd: v.trainingEnd || null,
       trainingHours: v.trainingHours === "" ? null : Number(v.trainingHours),
       projectIds: v.projects.map((p) => p.id),
+      projectEmployeeNums: Object.fromEntries(v.projects.map((p) => [p.id, numFor(p).trim()])),
     };
     try {
       await save.mutateAsync({ id: contract?.id, body });
@@ -130,9 +176,28 @@ function ContractFormDialog({ open, onOpenChange, employeeId, contract, latestEn
           </Field>
 
           <div className="md:col-span-2">
-            <Field label="Survey(s) covered" htmlFor="surveys" hint="One or more projects. Saving adds this person to each one as a member.">
+            <Field label="Survey(s) covered" htmlFor="surveys" error={errors.projects}
+              hint="One or more projects. Saving adds this person to each one as a member.">
               <Controller name="projects" control={control}
-                render={({ field }) => <SurveyPicker id="surveys" value={field.value} onChange={field.onChange} />} />
+                rules={{
+                  validate: (list) =>
+                    list.every((p) => numFor(p).trim() !== "") || "Enter the project employee no. for each survey.",
+                }}
+                render={({ field }) => (
+                  <>
+                    <SurveyPicker id="surveys" value={field.value} onChange={field.onChange} />
+                    {field.value.length > 0 && (
+                      <SurveyNumbers
+                        projects={field.value}
+                        numFor={numFor}
+                        showMissing={!!errors.projects}
+                        onChange={(id, num) =>
+                          field.onChange(field.value.map((p) => (p.id === id ? { ...p, projectEmployeeNum: num } : p)))
+                        }
+                      />
+                    )}
+                  </>
+                )} />
             </Field>
           </div>
 

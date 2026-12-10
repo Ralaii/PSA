@@ -31,7 +31,7 @@ function ServerErrorModal({
           type="button"
           onClick={onRetry}
           disabled={retrying}
-          className="w-full cursor-pointer rounded-lg bg-zinc-900 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="w-full cursor-pointer rounded-lg bg-psa-navy py-2 text-sm font-medium text-white transition hover:bg-psa-blue disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
           {retrying ? "Retrying..." : "Try again"}
         </button>

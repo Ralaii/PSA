@@ -53,7 +53,7 @@ function Sidebar({ role, collapsed, setCollapsed, mobileOpen, onCloseMobile }) {
       <aside
         onMouseEnter={scheduleHover}
         onMouseLeave={cancelHover}
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden border-r border-zinc-300 bg-zinc-200 p-3 transition-[width,box-shadow,transform] duration-300 ease-in-out md:translate-x-0 dark:border-zinc-700 dark:bg-zinc-900 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden border-t-[3px] border-r border-t-psa-gold border-r-blue-900 bg-psa-navy p-3 transition-[width,box-shadow,transform] duration-300 ease-in-out md:translate-x-0 dark:border-r-white/10 dark:bg-blue-950 ${
           expanded ? "md:w-64" : "md:w-20"
         } ${mobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full"} ${
           rail && peeking ? "shadow-xl" : ""
@@ -63,7 +63,7 @@ function Sidebar({ role, collapsed, setCollapsed, mobileOpen, onCloseMobile }) {
           <button
             onClick={handleToggle}
             aria-label={rail ? "Expand sidebar" : "Collapse sidebar"}
-            className="ml-[10px] shrink-0 cursor-pointer rounded-lg p-2 text-xl text-zinc-900 transition hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            className="ml-[10px] shrink-0 cursor-pointer rounded-lg p-2 text-xl text-white transition hover:bg-white/10"
           >
             {rail ? <GoSidebarExpand /> : <GoSidebarCollapse />}
           </button>
@@ -71,7 +71,7 @@ function Sidebar({ role, collapsed, setCollapsed, mobileOpen, onCloseMobile }) {
           <img
             src={record_track}
             alt="Record Track Logo"
-            className={`absolute right-2 h-10 w-auto shrink-0 transition-opacity duration-200 bg-zinc-300 rounded-full ${
+            className={`absolute right-2 h-10 w-auto shrink-0 transition-opacity duration-200 bg-white rounded-full ${
               expanded ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           />

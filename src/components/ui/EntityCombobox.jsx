@@ -46,7 +46,7 @@ function EntityCombobox({ id, picker, value, onChange, autoFocus = false }) {
       <ComboboxInput
         id={id}
         placeholder={picker.placeholder}
-        className="h-10 w-full"
+        className="h-11 w-full"
         showClear
         autoFocus={autoFocus}
       />
