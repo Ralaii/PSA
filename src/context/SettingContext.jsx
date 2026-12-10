@@ -13,7 +13,7 @@ const KEYS = {
   theme: "theme",                 // "light" | "dark"; missing = follow the system
   hoverExpand: "sidebarHoverExpand",
   collapsed: "sidebarCollapsed",
-  reduceMotion: "reduceMotion",   // "true" | "false"; missing = follow the system
+  reduceMotion: "reduceMotion",   // no longer set; cleared on load (animations follow the device)
 };
 
 const read = (key) => {
@@ -47,16 +47,11 @@ export function SettingsProvider({ children }) {
   });
   const [hoverExpand, setHoverExpand] = useState(() => read(KEYS.hoverExpand) !== "false");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => read(KEYS.collapsed) === "true");
-  // "on" | "off" | "system"
-  const [motion, setMotion] = useState(() => {
-    const m = read(KEYS.reduceMotion);
-    return m === "true" ? "on" : m === "false" ? "off" : "system";
-  });
 
   const systemDark = useMediaQuery(DARK_QUERY);
-  const systemReducedMotion = useMediaQuery(MOTION_QUERY);
+  // animations follow the device's "reduce motion" setting; there is no in-app choice
+  const reduceMotion = useMediaQuery(MOTION_QUERY);
   const isDark = theme === "dark" || (theme === "system" && systemDark);
-  const reduceMotion = motion === "on" || (motion === "system" && systemReducedMotion);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDark);
@@ -65,8 +60,10 @@ export function SettingsProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle("reduce-motion", reduceMotion);
-    write(KEYS.reduceMotion, motion === "system" ? null : String(motion === "on"));
-  }, [reduceMotion, motion]);
+  }, [reduceMotion]);
+
+  // drop a choice saved by the old Motion setting, so it can't stick with no way to change it
+  useEffect(() => write(KEYS.reduceMotion, null), []);
 
   useEffect(() => write(KEYS.hoverExpand, String(hoverExpand)), [hoverExpand]);
   useEffect(() => write(KEYS.collapsed, String(sidebarCollapsed)), [sidebarCollapsed]);
@@ -75,16 +72,15 @@ export function SettingsProvider({ children }) {
     setTheme("system");
     setHoverExpand(true);
     setSidebarCollapsed(false);
-    setMotion("system");
   }, []);
 
   const value = useMemo(() => ({
     theme, setTheme, isDark,
     hoverExpand, setHoverExpand,
     sidebarCollapsed, setSidebarCollapsed,
-    motion, setMotion, reduceMotion, systemReducedMotion,
+    reduceMotion,
     resetPreferences,
-  }), [theme, isDark, hoverExpand, sidebarCollapsed, motion, reduceMotion, systemReducedMotion, resetPreferences]);
+  }), [theme, isDark, hoverExpand, sidebarCollapsed, reduceMotion, resetPreferences]);
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
