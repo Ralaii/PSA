@@ -1,6 +1,9 @@
 package com.example.psa.integration;
 
+import com.example.psa.dto.request.RegisterRequest;
 import com.example.psa.entity.User;
+import com.example.psa.service.AuthService;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.example.psa.enums.AccountStatus;
 import com.example.psa.enums.Role;
 import com.example.psa.security.RlsContext;
@@ -21,15 +24,26 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class AccountRejectIntegrationTest extends IntegrationTest {
 
-    private User signUp() throws Exception {
+    @Autowired AuthService authService;
+
+    /** A pending sign-up. The /register endpoint is turned off, so this goes through the service it called. */
+    private User signUp() {
         String tag = UUID.randomUUID().toString().substring(0, 8);
         String username = "su" + tag;
+        RlsContext.asSystem(() -> authService.register(
+                new RegisterRequest(username, PASSWORD, "Sign", "Up", tag + "@su.test")));
+        return userRepository.findByUsername(username).orElseThrow();
+    }
+
+    @Test
+    void theRegisterEndpoint_isTurnedOff() throws Exception {
+        String tag = UUID.randomUUID().toString().substring(0, 8);
         mvc.perform(post("/api/auth/register").with(randomIp())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"" + username + "\",\"password\":\"" + PASSWORD
+                        .content("{\"username\":\"su" + tag + "\",\"password\":\"" + PASSWORD
                                 + "\",\"firstName\":\"Sign\",\"lastName\":\"Up\",\"email\":\"" + tag + "@su.test\"}"))
-                .andExpect(status().isOk());
-        return userRepository.findByUsername(username).orElseThrow();
+                .andExpect(result -> assertThat(result.getResponse().getStatus()).isIn(401, 403));
+        assertThat(userRepository.findByUsername("su" + tag)).isEmpty();
     }
 
     @Test
