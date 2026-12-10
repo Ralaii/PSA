@@ -1,7 +1,7 @@
 package com.example.psa.enums;
 
 public enum RehireEligibility {
-    ELIGIBILITY,
+    ELIGIBLE,
     CONDITIONAL,
     NOT_ELIGIBLE
 }
