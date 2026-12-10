@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/format";
 
 const th = "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 const iconBtn =
-  "inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
+  "inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-zinc-500 transition hover:bg-hover hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -106,7 +106,7 @@ function FilesTable({ files, isPending, isError, filtered, dimmed, onOpen, onTra
           {files.map((f) => {
             const meta = [documentTypeLabel(f.type), formatSize(f.sizeBytes)].filter(Boolean).join(" · ");
             return (
-              <tr key={f.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+              <tr key={f.id} className="hover:bg-hover dark:hover:bg-zinc-800/40">
                 <td className="max-w-0 px-4 py-3">
                   <button type="button" onClick={() => onOpen(f)} className="flex w-full cursor-pointer items-center gap-3 text-left">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">

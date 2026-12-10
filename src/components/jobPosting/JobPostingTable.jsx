@@ -67,7 +67,7 @@ function JobPostingTable({ postings, isPending, isError, dimmed }) {
           {postings.map((p) => {
             const to = `/job-postings/${p.id}`;
             return (
-              <tr key={p.id} className="transition-colors hover:bg-muted/40">
+              <tr key={p.id} className="transition-colors hover:bg-hover">
                 <td className="p-0">
                   <CellLink to={to} focusable>
                     <span className="font-medium">{p.title}</span>

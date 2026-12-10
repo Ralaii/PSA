@@ -12,7 +12,7 @@ const formatPeriod = (start, end) =>
 function ProjectTile({ project, past }) {
   return (
     <li
-      className={`group relative flex flex-col rounded-xl border border-zinc-200 p-4 transition-colors hover:border-blue-300 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:border-blue-500/40 dark:hover:bg-zinc-800/40 ${
+      className={`group relative flex flex-col rounded-xl border border-zinc-200 p-4 transition-colors hover:border-blue-300 hover:bg-hover dark:border-zinc-800 dark:hover:border-blue-500/40 dark:hover:bg-zinc-800/40 ${
         past ? "opacity-75" : ""
       }`}
     >

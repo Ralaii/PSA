@@ -99,7 +99,7 @@ function ProjectTable({ projects, dimmed, isPending, isError, query, statusLabel
             // Keep the list's filters in the URL so "Back to projects" returns to them.
             const to = `/project/${p.id}${search}`;
             return (
-              <tr key={p.id} className="transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+              <tr key={p.id} className="transition-colors hover:bg-hover dark:hover:bg-zinc-800/50">
                 <td className="whitespace-nowrap p-0">
                   <CellLink to={to} className={`${cell} font-mono text-xs`}>
                     {p.projectNumber}

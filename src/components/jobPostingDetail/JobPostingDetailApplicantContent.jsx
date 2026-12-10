@@ -146,7 +146,7 @@ function JobPostingApplicantsContent({ job }) {
                   type="button"
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
                   disabled={page === 0}
-                  className="cursor-pointer rounded-md border px-3 py-1 hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cursor-pointer rounded-md border px-3 py-1 hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Previous
                 </button>
@@ -154,7 +154,7 @@ function JobPostingApplicantsContent({ job }) {
                   type="button"
                   onClick={() => setPage((p) => p + 1)}
                   disabled={page + 1 >= data.totalPages}
-                  className="cursor-pointer rounded-md border px-3 py-1 hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cursor-pointer rounded-md border px-3 py-1 hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
                 </button>

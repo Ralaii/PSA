@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { coeRequestService, previewCoe } from "@/services/hrService";
 import { useToastMutation } from "@/hooks/useToastMutation";
 import { dashboardKeys } from "@/hooks/useDashboard";
@@ -31,7 +31,18 @@ export function useCoePreview(employeeNumber) {
 export const coeRequestKeys = {
   all: ["coe-requests"],
   forEmployee: (employeeNumber) => ["coe-requests", employeeNumber],
+  allList: (params) => ["coe-requests", "all", params],
 };
+
+/** The COE request log across all employees, newest first (Employee page tab). */
+export function useAllCoeRequests({ page = 0, size = 25, q = "", enabled = true } = {}) {
+  return useQuery({
+    queryKey: coeRequestKeys.allList({ page, size, q }),
+    queryFn: () => coeRequestService.listAll({ page, size, q }),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
 
 /** COEs this person asked for (walk-in or email), newest first. */
 export function useCoeRequests(employeeNumber) {

@@ -8,8 +8,11 @@ import { pillTabClass as tabClass } from "@/components/ui/pillTabs";
 import { EMPLOYEE_TABS } from "@/config/employee/employeeTabs";
 
 
-// tabs that list employees: they get the page search and the pager
-const LIST_TABS = new Set(["records", "service"]);
+// tabs that list rows: they get the page search and the pager
+const LIST_TABS = new Set(["records", "service", "coe-log"]);
+const SEARCH_PLACEHOLDER = {
+  "coe-log": "Search name, employee no., COE or ref no.",
+};
 
 function EmployeeToolbar({ tab, onTabChange, pager, disabled = false, onAdd, search, onSearch }) {
   const isList = LIST_TABS.has(tab);
@@ -20,7 +23,7 @@ function EmployeeToolbar({ tab, onTabChange, pager, disabled = false, onAdd, sea
           {isList && onSearch && (
             <>
               <ToolbarSearch value={search} onChange={onSearch} label="Search employees"
-                placeholder="Search name, employee no. or position" className="w-56 lg:w-72" />
+                placeholder={SEARCH_PLACEHOLDER[tab] ?? "Search name, employee no. or position"} className="w-56 lg:w-72" />
               <span className="mx-1 h-5 w-px shrink-0 bg-zinc-200 dark:bg-zinc-700" aria-hidden="true" />
             </>
           )}

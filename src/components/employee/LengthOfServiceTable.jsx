@@ -63,7 +63,7 @@ function LengthOfServiceTable({ items, startRank = 1, isPending, isError, dimmed
           {items.map((r, i) => {
             const to = detailEmployee(r);
             return (
-              <tr key={r.id} className="transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+              <tr key={r.id} className="transition-colors hover:bg-hover dark:hover:bg-zinc-800/50">
                 <td className="p-0">
                   <CellLink to={to} className={`${cell} tabular-nums text-zinc-400`}>{startRank + i}</CellLink>
                 </td>

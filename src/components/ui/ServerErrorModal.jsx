@@ -10,7 +10,7 @@ function ServerErrorModal({
   showLogin = true,
 }) {
   const outlineBtn =
-    "w-full cursor-pointer rounded-lg border border-zinc-300 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800";
+    "w-full cursor-pointer rounded-lg border border-zinc-300 py-2 text-sm font-medium text-zinc-700 transition hover:bg-hover dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800";
 
   return (
     <Modal role="alertdialog" labelledBy="server-error-title" className="text-center">

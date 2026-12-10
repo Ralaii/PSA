@@ -13,6 +13,7 @@ import com.example.psa.repository.CoeFooterLogoRepository;
 import com.example.psa.repository.CoeSettingsRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SettingsService {
@@ -61,15 +63,13 @@ public class SettingsService {
         return CoeSettingsResponse.from(coeSettingsRepository.saveAndFlush(s));
     }
 
-    /** For the COE renderer: fails with a clear message until a signatory is set. */
+    /**
+     * For the COE renderer. Works before a signatory is set: the COE then prints a blank line
+     * to sign over, so it can still be previewed (and signed by hand) right after setup.
+     */
     @Transactional(readOnly = true)
-    public CoeSettingsResponse requireCoeSignatory() {
-        CoeSettingsResponse s = cachedCoeSettings();
-        if (!s.hasSignatory()) {
-            throw new BadRequestException(
-                    "No COE signatory yet. Set one in Settings > COE signatory.");
-        }
-        return s;
+    public CoeSettingsResponse coeSignatory() {
+        return cachedCoeSettings();
     }
 
     // ---- COE footer logos (left side of the footer) ----
@@ -187,8 +187,14 @@ public class SettingsService {
         );
     }
 
+    /**
+     * The settings row, or the V10 defaults when it's missing (data wiped or restored without
+     * it), so Settings and the COE preview still work. Saving the settings recreates the row.
+     */
     private CoeSettings load() {
-        return coeSettingsRepository.findById(CoeSettings.ID)
-                .orElseThrow(() -> new IllegalStateException("COE settings row is missing (see V10 migration)."));
+        return coeSettingsRepository.findById(CoeSettings.ID).orElseGet(() -> {
+            log.warn("coe_settings row is missing; using the defaults until the settings are saved");
+            return CoeSettings.defaults();
+        });
     }
 }

@@ -16,7 +16,7 @@ function CopyButton({ text, label }) {
       onClick={copy}
       aria-label={copied ? `${label} copied` : `Copy ${label}`}
       title={copied ? "Copied" : "Copy"}
-      className="cursor-pointer rounded p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+      className="cursor-pointer rounded p-1 text-zinc-400 transition-colors hover:bg-hover hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
     >
       {copied ? <Check className="size-4 text-emerald-600" /> : <Copy className="size-4" />}
     </button>

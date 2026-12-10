@@ -29,7 +29,7 @@ function MemberRow({ member }) {
     <li>
       <Link
         to={`/employee/${member.employeeId}`}
-        className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-zinc-50 focus-visible:bg-zinc-50 focus-visible:outline-none dark:hover:bg-zinc-800/50 dark:focus-visible:bg-zinc-800/50"
+        className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-hover focus-visible:bg-zinc-50 focus-visible:outline-none dark:hover:bg-zinc-800/50 dark:focus-visible:bg-zinc-800/50"
       >
         <div
           className={`flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${

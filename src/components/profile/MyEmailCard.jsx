@@ -9,7 +9,7 @@ import { useChangeEmail, useEmailStatus, useSendVerification } from "@/hooks/use
 import { FieldError } from "@/components/auth/authUi";
 
 const btn =
-  "cursor-pointer rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:hover:bg-zinc-800";
+  "cursor-pointer rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-hover disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:hover:bg-zinc-800";
 const primaryBtn =
   "cursor-pointer rounded-md bg-psa-navy px-3 py-1.5 text-sm font-medium text-white hover:bg-psa-blue disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
 

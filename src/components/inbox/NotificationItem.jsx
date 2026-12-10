@@ -32,8 +32,8 @@ function NotificationItem({
         selected
           ? "bg-blue-100 dark:bg-blue-500/15"
           : n.read
-            ? "bg-slate-100/70 hover:bg-slate-100 dark:bg-zinc-900/70 dark:hover:bg-zinc-900"
-            : "bg-white hover:bg-zinc-50 dark:bg-zinc-950 dark:hover:bg-zinc-900"
+            ? "bg-slate-100/70 hover:bg-hover dark:bg-zinc-900/70 dark:hover:bg-zinc-900"
+            : "bg-white hover:bg-hover dark:bg-zinc-950 dark:hover:bg-zinc-900"
       }`}
     >
       {/* Checkbox is a sibling of the row button, never inside it */}

@@ -43,7 +43,7 @@ function ConfirmDialog({
             type="button"
             onClick={() => close(false)}
             disabled={loading}
-            className="cursor-pointer rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-muted disabled:opacity-50"
+            className="cursor-pointer rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-hover disabled:opacity-50"
           >
             {cancelLabel}
           </button>

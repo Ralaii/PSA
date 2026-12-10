@@ -175,7 +175,7 @@ function PositionsTab() {
                 type="button"
                 aria-label="Clear search"
                 onClick={() => setQ("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-hover dark:hover:bg-zinc-800"
               >
                 <X className="size-4" />
               </button>

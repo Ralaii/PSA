@@ -25,7 +25,7 @@ public record CoeSettingsResponse(
         );
     }
 
-    /** The COE can't be issued without someone to sign it. */
+    /** Name and position both set. Without them the COE still prints, with a blank line to sign over. */
     public boolean hasSignatory() {
         return signatoryName != null && !signatoryName.isBlank()
                 && signatoryPosition != null && !signatoryPosition.isBlank();

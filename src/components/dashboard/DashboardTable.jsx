@@ -30,7 +30,7 @@ function DashboardTable({ title, headers, rows = [], isPending, isError, emptyTe
               <tr
                 key={r.key}
                 onClick={() => navigate(r.to)}
-                className="cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
+                className="cursor-pointer hover:bg-hover dark:hover:bg-zinc-800/50"
               >
                 {r.cells.map((c, i) => (
                   <td key={i} className="px-5 py-3 text-zinc-800 dark:text-zinc-200">{c}</td>

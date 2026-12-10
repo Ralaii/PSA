@@ -9,6 +9,9 @@ export const previewCoe = async (employeeNumber, body) => {
 };
 // COE request log: COEs someone actually asked for (walk-in or email)
 export const coeRequestService = {
+  // the log across all employees: { content, totalElements, ... }
+  listAll: ({ page = 0, size = 25, q = "" } = {}) =>
+    api.get("/api/hr/coe-requests", { params: { page, size, q } }).then((r) => r.data),
   list: (employeeNumber) =>
     api.get(`/api/hr/coe-requests/${encodeURIComponent(employeeNumber)}`).then((r) => r.data),
   log: (employeeNumber, body) =>

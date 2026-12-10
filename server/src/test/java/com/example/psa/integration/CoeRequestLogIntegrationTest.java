@@ -132,9 +132,37 @@ class CoeRequestLogIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void theWholeLog_listsEveryone_withThePerson_andIsSearchable() throws Exception {
+        Cookie hr = login(createUser(Role.HR));
+        String emp = addEmployee(hr);
+        String tag = UUID.randomUUID().toString().substring(0, 8);
+        mvc.perform(post("/api/hr/coe-requests/" + emp).cookie(hr).with(csrf()).with(randomIp())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("WALK_IN", LocalDate.now().toString(), "R-" + tag, "ALL-" + tag, "Visa")))
+                .andExpect(status().isCreated());
+
+        // found by the COE number, with who it was for
+        mvc.perform(get("/api/hr/coe-requests").param("q", "all-" + tag).cookie(hr).with(randomIp()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].coeNumber").value("ALL-" + tag))
+                .andExpect(jsonPath("$.content[0].employeeNumber").value(emp))
+                .andExpect(jsonPath("$.content[0].employeeName").value(org.hamcrest.Matchers.startsWith("Cora Req")))
+                .andExpect(jsonPath("$.content[0].employeeId").isNotEmpty())
+                .andExpect(jsonPath("$.content[0].loggedBy").isNotEmpty());
+        // and by the employee number
+        mvc.perform(get("/api/hr/coe-requests").param("q", emp).cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$.totalElements").value(1));
+        mvc.perform(get("/api/hr/coe-requests").param("q", "nothing-" + tag).cookie(hr).with(randomIp()))
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
     void nonStaffCantLogOrList() throws Exception {
         Cookie user = login(createUser(Role.USER));
         mvc.perform(get("/api/hr/coe-requests/anyone").cookie(user).with(randomIp()))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/hr/coe-requests").cookie(user).with(randomIp()))
                 .andExpect(status().isForbidden());
     }
 }
